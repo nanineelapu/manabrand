@@ -371,6 +371,19 @@ export async function getDealBoxPass(): Promise<{ active: boolean; plan: DealPla
   } catch { return { active: false, plan: null, expiresAt: null }; }
 }
 
+/** Small, cacheable info used by the product page to decide whether to show the "Members pay ₹X" chip.
+ *  `active` means the shopper currently has a Deal Box pass. Signed-out callers see `active: false`. */
+export async function getMemberDealContext(productId: string): Promise<{ eligible: boolean; discountPct: number; memberPrice: number | null; active: boolean }> {
+  try {
+    const { getDealBox } = await import("@/lib/data");
+    const cfg = await getDealBox();
+    const eligible = cfg.memberDealIds.includes(productId);
+    if (!eligible) return { eligible: false, discountPct: cfg.memberDiscountPct, memberPrice: null, active: false };
+    const pass = await getDealBoxPass();
+    return { eligible, discountPct: cfg.memberDiscountPct, memberPrice: null, active: pass.active };
+  } catch { return { eligible: false, discountPct: 50, memberPrice: null, active: false }; }
+}
+
 export interface DealBoxPassRow { id: string; plan: DealPlan; amount: number; startedAt: string; expiresAt: string; active: boolean }
 /** All passes the current shopper has ever bought, newest first. The first row with `active: true` is their current pass. */
 export async function getMyDealBoxPasses(): Promise<DealBoxPassRow[]> {
