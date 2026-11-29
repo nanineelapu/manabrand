@@ -29,7 +29,7 @@ export function AdminShell({ notifications, badges, user, children }: { notifica
         { href: "/admin/returns", label: "Exchanges", icon: RotateCcw, badge: badges.returns },
         { href: "/admin/reviews", label: "Reviews", icon: MessageSquareWarning, badge: badges.reviews },
       ]},
-      { label: "Marketing", items: [{ href: "/admin/coupons", label: "Coupons", icon: TicketPercent }, { href: "/admin/banners", label: "Banners", icon: ImageIcon }, { href: "/admin/deal-box", label: "Deal Box", icon: Gift }, { href: "/admin/content", label: "Site content", icon: PenSquare }] },
+      { label: "Marketing", items: [{ href: "/admin/coupons", label: "Coupons", icon: TicketPercent }, { href: "/admin/banners", label: "Banners", icon: ImageIcon }, { href: "/admin/deal-box", label: "Deal Box", icon: Gift }, { href: "/admin/referrals", label: "Referrals", icon: Users }, { href: "/admin/content", label: "Site content", icon: PenSquare }] },
       { label: "System", items: [{ href: "/admin/team", label: "Team", icon: ShieldCheck }, { href: "/admin/settings", label: "Settings", icon: Settings }] },
     ],
     tabs: [

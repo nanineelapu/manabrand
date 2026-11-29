@@ -393,8 +393,64 @@ export async function getMyReferral(): Promise<ReferralSummary> {
     const invited = (invitedRows as unknown as { count: number } | null)?.count ?? 0;
     const converted = (rewards ?? []).length;
     const earnedInr = (rewards as { reward_inr: number }[] ?? []).reduce((a, r) => a + (r.reward_inr || 0), 0);
-    const shareMessage = `Shop fashion on ManaBrand — use my link to get ₹100 off your first order: ${link}`;
+    const shareMessage = `Shop fashion on ManaBrand — use my link to get ₹50 off your first order: ${link}`;
     return { code, link, shareMessage, invited, converted, earnedInr };
+  } catch { return empty; }
+}
+
+/* ============================================================ referrals — admin */
+export interface AdminReferralRow { id: string; referrer: { id: string; name: string; email: string; code: string | null }; referred: { id: string; name: string; email: string; createdAt: string }; firstOrderId: string | null; firstOrderNumber: string | null; reward: number; createdAt: string }
+export interface AdminReferralInviter { id: string; name: string; email: string; code: string; invited: number; converted: number; earnedInr: number }
+/** Admin view: every awarded referral + every customer who has sent at least one invite. Read-only.
+ *  Must be called from an admin-guarded page (the page checks the actor's role). */
+export async function adminGetReferrals(): Promise<{ awarded: AdminReferralRow[]; inviters: AdminReferralInviter[]; totalRewardInr: number }> {
+  const empty = { awarded: [], inviters: [], totalRewardInr: 0 };
+  try {
+    const supabase = await createClient();
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user || (user.app_metadata as { role?: string })?.role !== "admin") return empty;
+    const admin = createAdminClient();
+    const [{ data: refs }, { data: profs }] = await Promise.all([
+      admin.from("referrals").select("id, referrer_id, referred_id, first_order_id, reward_inr, created_at").order("created_at", { ascending: false }).limit(500),
+      admin.from("profiles").select("id, full_name, email, referral_code, referred_by").eq("role", "customer"),
+    ]);
+    const rows = (refs ?? []) as { id: string; referrer_id: string; referred_id: string; first_order_id: string | null; reward_inr: number; created_at: string }[];
+    const people = (profs ?? []) as { id: string; full_name: string | null; email: string | null; referral_code: string | null; referred_by: string | null }[];
+    const byId = new Map(people.map((p) => [p.id, p]));
+    const orderIds = rows.map((r) => r.first_order_id).filter(Boolean) as string[];
+    const { data: orders } = orderIds.length ? await admin.from("orders").select("id, number").in("id", orderIds) : { data: [] };
+    const orderNo = new Map(((orders ?? []) as { id: string; number: string }[]).map((o) => [o.id, o.number]));
+
+    const awarded: AdminReferralRow[] = rows.map((r) => {
+      const er = byId.get(r.referrer_id); const ed = byId.get(r.referred_id);
+      return {
+        id: r.id,
+        referrer: { id: r.referrer_id, name: er?.full_name ?? "—", email: er?.email ?? "—", code: er?.referral_code ?? null },
+        referred: { id: r.referred_id, name: ed?.full_name ?? "—", email: ed?.email ?? "—", createdAt: r.created_at },
+        firstOrderId: r.first_order_id,
+        firstOrderNumber: r.first_order_id ? orderNo.get(r.first_order_id) ?? null : null,
+        reward: r.reward_inr,
+        createdAt: r.created_at,
+      };
+    });
+
+    const invitedCount = new Map<string, number>();
+    for (const p of people) if (p.referred_by) invitedCount.set(p.referred_by, (invitedCount.get(p.referred_by) ?? 0) + 1);
+    const convertedByReferrer = new Map<string, { n: number; earned: number }>();
+    for (const r of rows) {
+      const prev = convertedByReferrer.get(r.referrer_id) ?? { n: 0, earned: 0 };
+      prev.n += 1; prev.earned += r.reward_inr;
+      convertedByReferrer.set(r.referrer_id, prev);
+    }
+    const inviterIds = new Set<string>([...invitedCount.keys(), ...convertedByReferrer.keys()]);
+    const inviters: AdminReferralInviter[] = [...inviterIds].map((id) => {
+      const p = byId.get(id); const c = convertedByReferrer.get(id);
+      return { id, name: p?.full_name ?? "—", email: p?.email ?? "—", code: p?.referral_code ?? "", invited: invitedCount.get(id) ?? 0, converted: c?.n ?? 0, earnedInr: c?.earned ?? 0 };
+    }).sort((a, b) => b.invited - a.invited || b.converted - a.converted);
+
+    // Each row grants the reward to BOTH sides, so total payout = reward × 2.
+    const totalRewardInr = rows.reduce((a, r) => a + (r.reward_inr || 0), 0) * 2;
+    return { awarded, inviters, totalRewardInr };
   } catch { return empty; }
 }
 

@@ -6,7 +6,7 @@ import { ReferralLanding } from "./landing";
 
 export async function generateMetadata({ params }: { params: Promise<{ code: string }> }) {
   const { code } = await params;
-  return pageMeta({ path: `/r/${code}`, title: "You’ve been invited to ManaBrand", description: "Install the app and save ₹100 on your first order." });
+  return pageMeta({ path: `/r/${code}`, title: "You’ve been invited to ManaBrand", description: "Install the app and save ₹50 on your first order." });
 }
 
 /** Referral landing: /r/CODE — validates the code, stores it in a cookie so the sign-up form can pick it up,

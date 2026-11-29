@@ -27,7 +27,7 @@ export function ReferralLanding({ code, inviterName }: { code: string; inviterNa
       </div>
 
       <h1 className="font-display text-3xl font-black leading-tight tracking-tight">
-        {inviterName ? <>{inviterName.split(" ")[0]} sent you ₹100</> : <>You’ve got ₹100 to spend on ManaBrand</>}
+        {inviterName ? <>{inviterName.split(" ")[0]} sent you ₹50</> : <>You’ve got ₹50 to spend on ManaBrand</>}
       </h1>
       <p className="mt-2 text-sm text-muted">Install the ManaBrand app and create an account to unlock your reward on your first order.</p>
 
@@ -68,7 +68,7 @@ export function ReferralLanding({ code, inviterName }: { code: string; inviterNa
           <span className="grid size-10 place-items-center rounded-full bg-primary text-white"><Gift className="size-5" /></span>
           <div className="min-w-0"><p className="text-[12px] font-bold uppercase tracking-[0.14em] text-primary">Step 3</p><p className="text-[16px] font-bold">Place your first order</p></div>
         </div>
-        <p className="mt-3 text-sm text-fg/75">₹100 lands in your wallet after your first paid order — {inviterName ? `${inviterName.split(" ")[0]} also earns ₹100` : "your friend earns ₹100 too"}.</p>
+        <p className="mt-3 text-sm text-fg/75">₹50 lands in your wallet after your first paid order — {inviterName ? `${inviterName.split(" ")[0]} also earns ₹50` : "your friend earns ₹50 too"}.</p>
       </section>
 
       {installed && (
