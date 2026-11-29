@@ -1,7 +1,7 @@
 import "server-only";
 import { createAdminClient } from "@/lib/supabase/server";
 import { siteUrl } from "@/lib/supabase/env";
-import { SUPPORT_EMAIL, sendEmail } from "./send";
+import { ADMIN_ORDER_EMAILS, SUPPORT_EMAIL, sendEmail } from "./send";
 import * as t from "./templates";
 
 /**
@@ -23,21 +23,28 @@ export const notifyOrderPlaced = (orderId: string) => safe(async () => {
   if (!o) return;
   const b = await buyerOf(o.user_id); if (!b) return;
   const items = (o.order_items ?? []) as { name: string; qty: number; price: number; color: string | null; option_value: string }[];
-  await sendEmail({ to: b.email, ...t.orderConfirmedEmail({
+  const mail = t.orderConfirmedEmail({
     name: b.full_name, number: o.number, total: o.total, paymentMethod: o.payment_method, siteUrl: siteUrl(), address: o.address,
     subtotal: o.subtotal, discount: o.discount, shipping: o.shipping_fee, wallet: o.wallet_used || undefined,
     items: items.map((i) => ({ name: i.name, qty: i.qty, price: i.price, size: i.option_value, color: i.color ?? undefined })),
-  }) });
+  });
+  // the shopper always gets their copy; admins get notified only when ADMIN_ORDER_EMAIL is set (comma-separated for multiple)
+  await sendEmail({ to: b.email, ...mail });
+  const admins = ADMIN_ORDER_EMAILS();
+  if (admins.length) await sendEmail({ to: admins, subject: `[Order] ${o.number} · ₹${o.total} · ${o.payment_method.toUpperCase()}`, html: mail.html, text: mail.text, replyTo: b.email });
 });
 
-/** Order moved to shipped / out for delivery / delivered / cancelled → tell the customer (respects "order updates" preference). */
+/** Order moved to shipped / out for delivery / delivered / cancelled → tell the customer (respects "order updates" preference). Admins listed in ADMIN_ORDER_EMAIL also get a copy. */
 export const notifyOrderStatus = (orderId: string, status: string) => safe(async () => {
   if (!t.EMAIL_STATUSES.includes(status)) return;
   const { data: o } = await createAdminClient().from("orders").select("number, user_id, awb, courier").eq("id", orderId).single();
   if (!o) return;
-  const b = await buyerOf(o.user_id); if (!b || !b.notify_orders) return;
+  const b = await buyerOf(o.user_id); if (!b) return;
   const m = t.orderStatusEmail({ name: b.full_name, number: o.number, status, awb: o.awb, courier: o.courier, siteUrl: siteUrl() });
-  if (m) await sendEmail({ to: b.email, ...m });
+  if (!m) return;
+  if (b.notify_orders) await sendEmail({ to: b.email, ...m });
+  const admins = ADMIN_ORDER_EMAILS();
+  if (admins.length) await sendEmail({ to: admins, subject: `[Order ${status}] ${o.number}`, html: m.html, text: m.text });
 });
 
 /** Return request decided / progressed → tell the customer. */

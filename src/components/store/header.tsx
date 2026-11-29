@@ -9,6 +9,7 @@ import { IconButton } from "@/components/ui/button";
 import { Sheet } from "@/components/ui/sheet";
 import { useUi, useWishlist } from "@/lib/stores";
 import { useBagCount } from "./store-data";
+import { WalletChip } from "./wallet-chip";
 import { useMounted } from "@/lib/stores/hydrate";
 import { cn } from "@/lib/utils";
 import type { CmsLink, HeaderItem } from "@/lib/cms/types";
@@ -75,6 +76,9 @@ export function StoreHeader({ items, accountLabel = "Account" }: Props) {
           </Link>
           <Link href="/account" aria-label={accountLabel} title={accountLabel} className="hidden size-11 place-items-center rounded-full hover:bg-white/10 lg:grid"><User className="size-[20px]" /></Link>
 
+          {/* ManaBrand wallet — only shows for signed-in shoppers with a non-zero balance */}
+          {mounted && <WalletChip />}
+
           {/* 2. Bag: on mobile "Bag", on desktop "Order now" */}
           <Link href={mounted && bag > 0 ? "/checkout" : "/shop"} prefetch aria-label={`Bag${mounted && bag ? `, ${bag} items in bag` : ""}`}
             className="inline-flex h-9.5 items-center gap-1.5 rounded-full bg-primary px-3 text-[13px] font-bold text-white transition-colors hover:bg-primary-hover sm:h-10 sm:gap-2 sm:px-4 sm:text-[14px] lg:h-11 lg:pl-5 lg:pr-4.5 lg:text-[15px]">
@@ -117,6 +121,7 @@ export function MobileMenu({ items, quickLinks = [] }: Props) {
         <Logo />
         <button onClick={close} className="h-9 rounded-full bg-bg-subtle px-4 text-sm font-medium">Close</button>
       </div>
+      <div className="pt-4"><WalletChip variant="mobile" /></div>
       <nav className="py-2" aria-label="Menu">
         {items.filter((it) => it.showOn !== "desktop").map((it) => it.dropdown ? (
           <details key={it.href + it.label} className="group border-b border-line">

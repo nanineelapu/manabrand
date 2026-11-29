@@ -120,7 +120,7 @@ export async function emailCustomer(userId: string, subject: string, message: st
     const { data } = await createAdminClient().from("profiles").select("email, full_name").eq("id", userId).maybeSingle();
     const c = data as { email: string; full_name: string } | null;
     if (!c?.email) return { ok: false, error: "This customer has no email address." };
-    const res = await sendEmail({ to: c.email, replyTo: SUPPORT_EMAIL(), ...adminMessageEmail({ name: c.full_name, subject: subj, message: body, siteUrl: siteUrl() }) });
+    const res = await sendEmail({ to: c.email, replyTo: SUPPORT_EMAIL()[0], ...adminMessageEmail({ name: c.full_name, subject: subj, message: body, siteUrl: siteUrl() }) });
     return res.ok ? { ok: true } : { ok: false, error: "The email could not be sent. Check the Resend settings." };
   });
 }
