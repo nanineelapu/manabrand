@@ -23,7 +23,7 @@ const lockedMsg = (m: number) => `Too many attempts. Try again in ${m} minute${m
 
 /* ============================================================== REGISTER */
 export async function registerCustomer(input: {
-  name: string; phone: string; email: string; pin: string; confirmPin: string; next?: string;
+  name: string; phone: string; email: string; pin: string; confirmPin: string; next?: string; ref?: string;
 }): Promise<AuthResult> {
   if (!ready()) return { ok: false, error: NOT_CONFIGURED };
 
@@ -74,6 +74,16 @@ export async function registerCustomer(input: {
       });
     } catch {
       // Harmless: database trigger may have already inserted it, or table not yet migrated
+    }
+
+    // Referral: if a valid short code came in, link this new profile to the referrer
+    const ref = (input.ref ?? "").trim().toUpperCase().slice(0, 16);
+    if (/^[A-Z0-9]{4,16}$/.test(ref)) {
+      try {
+        const { data: inviter } = await admin.from("profiles").select("id").eq("referral_code", ref).neq("id", newUser.user.id).maybeSingle();
+        const inviterId = (inviter as { id: string } | null)?.id;
+        if (inviterId) await admin.from("profiles").update({ referred_by: inviterId }).eq("id", newUser.user.id);
+      } catch { /* a bad code never blocks sign-up */ }
     }
   }
 

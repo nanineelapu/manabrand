@@ -371,6 +371,33 @@ export async function getMyDealBoxPasses(): Promise<DealBoxPassRow[]> {
   } catch { return []; }
 }
 
+/* ============================================================ referrals */
+export interface ReferralSummary { code: string; link: string; shareMessage: string; invited: number; converted: number; earnedInr: number }
+/** The current customer's referral code, share-ready link and simple stats. Never throws. */
+export async function getMyReferral(): Promise<ReferralSummary> {
+  const empty: ReferralSummary = { code: "", link: "", shareMessage: "", invited: 0, converted: 0, earnedInr: 0 };
+  try {
+    const supabase = await createClient();
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) return empty;
+    const [{ data: me }, { data: invitedRows }, { data: rewards }] = await Promise.all([
+      supabase.from("profiles").select("referral_code").eq("id", user.id).maybeSingle(),
+      // RLS: a customer can read their own profile only, so count via admin for the "invited" number
+      createAdminClient().from("profiles").select("id", { count: "exact", head: true }).eq("referred_by", user.id),
+      supabase.from("referrals").select("reward_inr").eq("referrer_id", user.id),
+    ]);
+    const code = (me as { referral_code: string | null } | null)?.referral_code ?? "";
+    if (!code) return empty;
+    const site = process.env.NEXT_PUBLIC_SITE_URL?.trim() || "https://manabrand.co.in";
+    const link = `${site.replace(/\/+$/, "")}/r/${code}`;
+    const invited = (invitedRows as unknown as { count: number } | null)?.count ?? 0;
+    const converted = (rewards ?? []).length;
+    const earnedInr = (rewards as { reward_inr: number }[] ?? []).reduce((a, r) => a + (r.reward_inr || 0), 0);
+    const shareMessage = `Shop fashion on ManaBrand — use my link to get ₹100 off your first order: ${link}`;
+    return { code, link, shareMessage, invited, converted, earnedInr };
+  } catch { return empty; }
+}
+
 /* ============================================================ wallet (read-only)
  *  A tiny read-only lookup so the product page can show the "best price with your wallet" line without being made
  *  dynamic. Signed-out visitors get 0. Never throws. */

@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useState, useTransition } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { useEffect, useState, useTransition } from "react";
 import { AlertCircle, Eye, EyeOff, Gift, Lock, Mail, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Checkbox, Field, Input } from "@/components/ui/form";
@@ -121,11 +121,20 @@ export function LoginForm({
 /* ==================================================================== REGISTER */
 export function RegisterForm({ next }: { next?: string }) {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const [pending, start] = useTransition();
   const [error, setError] = useState<string>();
   const [fields, setFields] = useState<Record<string, string>>({});
   const [v, setV] = useState({ name: "", phone: "", email: "", pin: "", confirmPin: "", terms: false });
   const [welcomeData, setWelcomeData] = useState<{ open: boolean; name: string; target: string } | null>(null);
+  const [ref, setRef] = useState<string>("");
+
+  // Referral code comes from (1) ?ref=XXX in the URL or (2) the mb_ref cookie set by /r/[code]
+  useEffect(() => {
+    const q = (searchParams?.get("ref") ?? "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 16);
+    if (q) { setRef(q); return; }
+    try { const m = document.cookie.match(/(?:^|;\s*)mb_ref=([A-Z0-9]{4,16})/i); if (m) setRef(m[1].toUpperCase()); } catch { /* ignore */ }
+  }, [searchParams]);
 
   const set = (k: keyof typeof v, val: string | boolean) => { setV((p) => ({ ...p, [k]: val })); setFields((e) => ({ ...e, [k]: "" })); };
 
@@ -145,7 +154,7 @@ export function RegisterForm({ next }: { next?: string }) {
         if (pending) return;
         setError(undefined); setFields({});
         start(async () => {
-          const res = await registerCustomer({ name: v.name, phone: v.phone, email: v.email, pin: v.pin, confirmPin: v.confirmPin, next });
+          const res = await registerCustomer({ name: v.name, phone: v.phone, email: v.email, pin: v.pin, confirmPin: v.confirmPin, next, ref: ref || undefined });
           if (res.ok) {
             const sep = res.redirectTo.includes("?") ? "&" : "?";
             const target = `${res.redirectTo}${sep}welcome_wallet=1`;
@@ -172,6 +181,12 @@ export function RegisterForm({ next }: { next?: string }) {
             <p className="text-xs opacity-90">Instant ₹{WELCOME_CREDIT} in your wallet — use ₹200 to ₹350 on each order of ₹999 or more.</p>
           </div>
         </div>
+        {ref && (
+          <div className="flex items-center gap-3 rounded-xl border border-primary/25 bg-primary/5 p-3 text-primary">
+            <Gift className="size-4" />
+            <p className="text-[13px] font-semibold">Invited with code <span className="font-mono tracking-wider">{ref}</span> — ₹100 lands in your wallet after your first order.</p>
+          </div>
+        )}
         <FormError message={error} />
         <Field label="Full name" htmlFor="rn" error={fields.name}><Input id="rn" autoComplete="name" value={v.name} onChange={(e) => set("name", e.target.value)} invalid={!!fields.name} /></Field>
         <Field label="Mobile number" htmlFor="rp" error={fields.phone} hint="You’ll sign in with this number.">
