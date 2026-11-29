@@ -176,3 +176,37 @@ export const sellerDecisionEmail = (o: { store: string; owner: string; status: "
              : h("An update on your store") + p(`Hi ${esc(o.owner.split(" ")[0])}, your store <b>${esc(o.store)}</b> has been marked as <b>${esc(o.status)}</b>. Please write to us at ${SUPPORT.email} and we will explain.`),
   }));
 };
+
+/* ------------------------------------------------------- mana deal box pass */
+/** Confirmation after a shopper pays for a Mana Deal Box pass. Uses the brand shell + a pink "pass card". */
+export const dealBoxPassEmail = (o: { name: string; planLabel: string; amount: number; expiresAt: string; siteUrl: string }): Mail => {
+  const until = new Date(o.expiresAt).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" });
+  return mail(`Mana Deal Box pass active · ${o.planLabel}`, layout({
+    title: "Your Deal Box pass is active", preheader: `${o.planLabel} pass · active until ${until}.`, siteUrl: o.siteUrl,
+    reason: "You are receiving this because you joined the Mana Deal Box.",
+    body: h("Welcome to the Deal Box 👑") +
+      p(`Hi ${esc(o.name.split(" ")[0])}, your Mana Deal Box pass is now active. Enjoy members-only deals, free delivery and early access to new drops.`) +
+      `<div style="margin:6px 0 18px;padding:18px;border:2px solid ${BRAND.pink};border-radius:14px;background:linear-gradient(135deg,rgba(224,36,122,0.08),rgba(224,36,122,0.02))">
+        <div style="font-size:12px;font-weight:700;letter-spacing:2px;color:${BRAND.pink};text-transform:uppercase">Your pass</div>
+        <div style="margin-top:6px;font-size:24px;font-weight:900;color:${BRAND.ink}">${esc(o.planLabel)}</div>
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:12px">
+          <tr><td style="color:${BRAND.muted};font-size:13px;padding:4px 0">Active until</td><td align="right" style="font-weight:700;padding:4px 0">${esc(until)}</td></tr>
+          <tr><td style="color:${BRAND.muted};font-size:13px;padding:4px 0">Paid</td><td align="right" style="font-weight:700;padding:4px 0">${inr(o.amount)}</td></tr>
+        </table>
+      </div>` +
+      `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:6px 0 14px">
+        <tr><td style="padding:6px 0;color:${BRAND.ink}">🎁  Daily members-only Deal Box</td></tr>
+        <tr><td style="padding:6px 0;color:${BRAND.ink}">🚚  Free delivery on every order</td></tr>
+        <tr><td style="padding:6px 0;color:${BRAND.ink}">⚡  Early access to new styles and festive drops</td></tr>
+      </table>` +
+      button(`${o.siteUrl}/shop`, "Shop with free delivery"),
+  }));
+};
+
+/** Admin notification: a shopper bought a Deal Box pass. */
+export const dealBoxPassAdminEmail = (o: { planLabel: string; amount: number; buyerEmail: string; buyerName: string; siteUrl: string }): Mail => mail(`[Deal Box] ${o.planLabel} · ${inr(o.amount)} · ${o.buyerEmail}`, layout({
+  title: "New Deal Box pass sold", preheader: `${o.buyerName} · ${o.planLabel} · ${inr(o.amount)}`, siteUrl: o.siteUrl,
+  body: h("A new Deal Box pass was sold") +
+    p(`<b>${esc(o.buyerName)}</b> &lt;${esc(o.buyerEmail)}&gt; just paid <b>${inr(o.amount)}</b> for a <b>${esc(o.planLabel)}</b> pass.`) +
+    button(`${o.siteUrl}/admin/customers`, "Open admin"),
+}));

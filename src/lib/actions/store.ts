@@ -329,19 +329,19 @@ export async function confirmDealBoxPayment(input: { plan: DealPlan; rzpOrderId:
       user_id: actor.id, plan: input.plan, amount, started_at: new Date().toISOString(), expires_at: expiresAt, payment_id: input.paymentId, rzp_order_id: input.rzpOrderId,
     });
     if (error) throw new Error(error.message);
-    // fire-and-forget confirmation email, reusing the order-confirmed template style
+    // fire-and-forget confirmation email, using the branded templates
     try {
       const { sendEmail, ADMIN_ORDER_EMAILS } = await import("@/lib/email/send");
+      const { dealBoxPassAdminEmail, dealBoxPassEmail } = await import("@/lib/email/templates");
+      const { siteUrl } = await import("@/lib/supabase/env");
       const { data: prof } = await db.from("profiles").select("email, full_name").eq("id", actor.id).single();
       const buyer = prof as { email: string; full_name: string } | null;
       if (buyer?.email) {
-        const until = new Date(expiresAt).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" });
-        const subject = `Mana Deal Box pass active · ${PLAN_LABEL[input.plan]}`;
-        const html = `<p>Hi ${buyer.full_name || "there"},</p><p>Your Mana Deal Box pass is now active. Enjoy free delivery, early access and today’s members-only deals.</p><p><b>Plan:</b> ${PLAN_LABEL[input.plan]} · ₹${amount}<br/><b>Active until:</b> ${until}</p><p>— ManaBrand</p>`;
-        const text = `Hi ${buyer.full_name || "there"},\n\nYour Mana Deal Box pass is now active.\nPlan: ${PLAN_LABEL[input.plan]} · ₹${amount}\nActive until: ${until}\n\n— ManaBrand`;
-        await sendEmail({ to: buyer.email, subject, html, text });
+        const site = siteUrl();
+        const planLabel = PLAN_LABEL[input.plan];
+        await sendEmail({ to: buyer.email, ...dealBoxPassEmail({ name: buyer.full_name || "there", planLabel, amount, expiresAt, siteUrl: site }) });
         const admins = ADMIN_ORDER_EMAILS();
-        if (admins.length) await sendEmail({ to: admins, subject: `[Deal Box] ${PLAN_LABEL[input.plan]} · ₹${amount} · ${buyer.email}`, html, text });
+        if (admins.length) await sendEmail({ to: admins, ...dealBoxPassAdminEmail({ planLabel, amount, buyerEmail: buyer.email, buyerName: buyer.full_name || "", siteUrl: site }) });
       }
     } catch { /* email never blocks a successful payment */ }
     revalidatePath("/account");
