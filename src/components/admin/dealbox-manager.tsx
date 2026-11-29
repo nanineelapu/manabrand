@@ -31,8 +31,12 @@ export function DealBoxManager({ initial, products }: { initial: DealBoxConfig; 
             <Field label="Opens (India time)" htmlFor="db-s"><Select id="db-s" value={c.startHour} onChange={(e) => setC({ ...c, startHour: Number(e.target.value) })}>{HOURS.slice(0, 23).map((o) => <option key={o.h} value={o.h}>{o.label}</option>)}</Select></Field>
             <Field label="Closes (India time)" htmlFor="db-e" error={bad}><Select id="db-e" value={c.endHour} onChange={(e) => setC({ ...c, endHour: Number(e.target.value) })}>{HOURS.slice(1).map((o) => <option key={o.h} value={o.h}>{o.label}</option>)}</Select></Field>
           </div>
-          <Field label="Yearly pass price (₹)" htmlFor="db-p"><Input id="db-p" inputMode="numeric" value={String(c.price)} onChange={(e) => setC({ ...c, price: Number(e.target.value.replace(/\D/g, "")) || 0 })} /></Field>
-          <p className="rounded-ctl bg-bg-subtle p-3 text-[13px] text-muted">Shoppers will see: <b className="text-fg">{c.allDay ? "Open 24/7" : `Opens every day, ${magicLabel(c)}`}</b> · <b className="text-fg">₹{c.price} / year</b>.</p>
+          <div className="grid grid-cols-3 gap-3">
+            <Field label="1 month (₹)" htmlFor="db-pm"><Input id="db-pm" inputMode="numeric" value={String(c.plans.monthly)} onChange={(e) => setC({ ...c, plans: { ...c.plans, monthly: Number(e.target.value.replace(/\D/g, "")) || 0 } })} /></Field>
+            <Field label="3 months (₹)" htmlFor="db-pq"><Input id="db-pq" inputMode="numeric" value={String(c.plans.quarterly)} onChange={(e) => setC({ ...c, plans: { ...c.plans, quarterly: Number(e.target.value.replace(/\D/g, "")) || 0 } })} /></Field>
+            <Field label="1 year (₹)" htmlFor="db-py"><Input id="db-py" inputMode="numeric" value={String(c.plans.yearly)} onChange={(e) => setC({ ...c, plans: { ...c.plans, yearly: Number(e.target.value.replace(/\D/g, "")) || 0 } })} /></Field>
+          </div>
+          <p className="rounded-ctl bg-bg-subtle p-3 text-[13px] text-muted">Shoppers will see: <b className="text-fg">{c.allDay ? "Open 24/7" : `Opens every day, ${magicLabel(c)}`}</b> · <b className="text-fg">₹{c.plans.monthly} / 1 mo · ₹{c.plans.quarterly} / 3 mo · ₹{c.plans.yearly} / 1 yr</b>.</p>
           <Button loading={busy} disabled={!!bad} onClick={() => act(() => saveSetting("dealbox", c as unknown as Record<string, unknown>), { success: "Deal Box saved", refresh: true })}>Save Deal Box</Button>
         </div>
       </Panel>

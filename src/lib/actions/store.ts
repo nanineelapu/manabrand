@@ -288,6 +288,77 @@ export async function confirmPayment(input: { orderId: string; rzpOrderId: strin
   });
 }
 
+/* ============================================================ Mana Deal Box pass (Razorpay) */
+import type { DealPlan } from "@/lib/magic-hours";
+import { PLAN_DAYS, PLAN_LABEL } from "@/lib/magic-hours";
+
+/** Start payment for a Mana Deal Box pass. Reads the live plan prices from the admin setting so one place changes them. */
+export async function startDealBoxPayment(plan: DealPlan): Promise<Result<{ key: string; rzpOrderId: string; amount: number; name: string; email: string; phone: string; plan: DealPlan; priceInr: number }>> {
+  return guarded(["customer"], async (actor) => {
+    if (!onlinePaymentsLive()) return { ok: false, error: "Online payment isn’t available yet — please try again shortly." };
+    if (!["monthly", "quarterly", "yearly"].includes(plan)) return { ok: false, error: "Pick a valid pass." };
+    const { getDealBox } = await import("@/lib/data");
+    const cfg = await getDealBox();
+    const priceInr = cfg.plans[plan];
+    if (!priceInr || priceInr < 1) return { ok: false, error: "This pass isn’t available right now." };
+    const receipt = `DB-${plan.slice(0, 3).toUpperCase()}-${Date.now().toString(36).slice(-10)}`.slice(0, 40);
+    const rz = await createRzpOrder({ amountInr: priceInr, receipt, notes: { kind: "dealbox_pass", plan, user_id: actor.id } });
+    if (!rz.ok) return { ok: false, error: "We couldn’t start the payment. Please try again in a moment." };
+    const supabase = await createClient();
+    const { data: prof } = await supabase.from("profiles").select("full_name, email, phone").eq("id", actor.id).single();
+    const p = prof as { full_name: string; email: string; phone: string | null } | null;
+    return { ok: true, key: (process.env.RAZORPAY_KEY_ID?.trim() ?? ""), rzpOrderId: rz.data.id, amount: rz.data.amount, plan, priceInr, name: p?.full_name ?? "", email: p?.email ?? "", phone: p?.phone ?? "" };
+  });
+}
+
+/** Payment window returned success — verify the signature server-side, then grant the pass. Idempotent on payment_id. */
+export async function confirmDealBoxPayment(input: { plan: DealPlan; rzpOrderId: string; paymentId: string; signature: string }): Promise<Result<{ plan: DealPlan; expiresAt: string }>> {
+  return guarded(["customer"], async (actor) => {
+    if (!["monthly", "quarterly", "yearly"].includes(input.plan) || !input.rzpOrderId || !input.paymentId || !input.signature) return { ok: false, error: "Payment details are missing." };
+    if (!verifyCheckoutSignature(input.rzpOrderId, input.paymentId, input.signature)) return { ok: false, error: "We couldn’t verify this payment. If money was deducted it will be refunded automatically." };
+    const { getDealBox } = await import("@/lib/data");
+    const cfg = await getDealBox();
+    const amount = cfg.plans[input.plan];
+    const db = createAdminClient();
+    // idempotent: if this payment already granted a pass, do not grant another
+    const { data: existing } = await db.from("dealbox_passes").select("expires_at").eq("payment_id", input.paymentId).maybeSingle();
+    if (existing) return { ok: true, plan: input.plan, expiresAt: (existing as { expires_at: string }).expires_at };
+    const days = PLAN_DAYS[input.plan];
+    const expiresAt = new Date(Date.now() + days * 86400e3).toISOString();
+    const { error } = await db.from("dealbox_passes").insert({
+      user_id: actor.id, plan: input.plan, amount, started_at: new Date().toISOString(), expires_at: expiresAt, payment_id: input.paymentId, rzp_order_id: input.rzpOrderId,
+    });
+    if (error) throw new Error(error.message);
+    // fire-and-forget confirmation email, reusing the order-confirmed template style
+    try {
+      const { sendEmail, ADMIN_ORDER_EMAILS } = await import("@/lib/email/send");
+      const { data: prof } = await db.from("profiles").select("email, full_name").eq("id", actor.id).single();
+      const buyer = prof as { email: string; full_name: string } | null;
+      if (buyer?.email) {
+        const until = new Date(expiresAt).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" });
+        const subject = `Mana Deal Box pass active · ${PLAN_LABEL[input.plan]}`;
+        const html = `<p>Hi ${buyer.full_name || "there"},</p><p>Your Mana Deal Box pass is now active. Enjoy free delivery, early access and today’s members-only deals.</p><p><b>Plan:</b> ${PLAN_LABEL[input.plan]} · ₹${amount}<br/><b>Active until:</b> ${until}</p><p>— ManaBrand</p>`;
+        const text = `Hi ${buyer.full_name || "there"},\n\nYour Mana Deal Box pass is now active.\nPlan: ${PLAN_LABEL[input.plan]} · ₹${amount}\nActive until: ${until}\n\n— ManaBrand`;
+        await sendEmail({ to: buyer.email, subject, html, text });
+        const admins = ADMIN_ORDER_EMAILS();
+        if (admins.length) await sendEmail({ to: admins, subject: `[Deal Box] ${PLAN_LABEL[input.plan]} · ₹${amount} · ${buyer.email}`, html, text });
+      }
+    } catch { /* email never blocks a successful payment */ }
+    revalidatePath("/account");
+    return { ok: true, plan: input.plan, expiresAt };
+  });
+}
+
+/** Does this shopper have an active Deal Box pass right now? Used by the home section to swap the join button for a "Member" chip. */
+export async function getDealBoxPass(): Promise<{ active: boolean; plan: DealPlan | null; expiresAt: string | null }> {
+  try {
+    const supabase = await createClient();
+    const { data } = await supabase.from("dealbox_passes").select("plan, expires_at").gt("expires_at", new Date().toISOString()).order("expires_at", { ascending: false }).limit(1).maybeSingle();
+    const row = data as { plan: DealPlan; expires_at: string } | null;
+    return { active: !!row, plan: row?.plan ?? null, expiresAt: row?.expires_at ?? null };
+  } catch { return { active: false, plan: null, expiresAt: null }; }
+}
+
 /* ============================================================ wallet (read-only)
  *  A tiny read-only lookup so the product page can show the "best price with your wallet" line without being made
  *  dynamic. Signed-out visitors get 0. Never throws. */

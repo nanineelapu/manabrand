@@ -2,23 +2,36 @@
  * "Magic hours": the daily window when the Mana Deal Box opens for members.
  * The hours, price and picked products are edited by the admin in Admin → Deal Box (stored in the `dealbox` setting).
  */
+export type DealPlan = "monthly" | "quarterly" | "yearly";
+export interface DealPlanPrices { monthly: number; quarterly: number; yearly: number }
 export interface DealBoxConfig {
   enabled: boolean;
   /** true = open 24 hours a day, every day (no countdown). false = only during the daily magic hours below. */
   allDay: boolean;
   startHour: number;   // 0–23, India time
   endHour: number;     // 0–23, India time (must be after startHour)
-  price: number;       // yearly pass price in ₹
+  /** Three subscription tiers in ₹. */
+  plans: DealPlanPrices;
   productIds: string[];
 }
-export const DEFAULT_DEALBOX: DealBoxConfig = { enabled: true, allDay: true, startHour: 20, endHour: 22, price: 699, productIds: [] };
+export const DEFAULT_DEALBOX: DealBoxConfig = { enabled: true, allDay: true, startHour: 20, endHour: 22, plans: { monthly: 49, quarterly: 99, yearly: 399 }, productIds: [] };
+
+/** How many days each plan buys (used to compute expires_at server-side). */
+export const PLAN_DAYS: Record<DealPlan, number> = { monthly: 30, quarterly: 90, yearly: 365 };
+export const PLAN_LABEL: Record<DealPlan, string> = { monthly: "1 month", quarterly: "3 months", yearly: "1 year" };
 
 /** Merge whatever is stored with the defaults, and clamp the values so a bad save can never break the page. */
-export function normalizeDealBox(raw: Partial<DealBoxConfig> | null | undefined): DealBoxConfig {
+export function normalizeDealBox(raw: (Partial<DealBoxConfig> & { price?: number }) | null | undefined): DealBoxConfig {
   const c = { ...DEFAULT_DEALBOX, ...(raw ?? {}) };
   const start = Math.min(22, Math.max(0, Math.floor(Number(c.startHour))));
   const end = Math.min(23, Math.max(start + 1, Math.floor(Number(c.endHour))));
-  return { enabled: Boolean(c.enabled), allDay: c.allDay !== false, startHour: start, endHour: end, price: Math.max(1, Math.round(Number(c.price) || DEFAULT_DEALBOX.price)), productIds: Array.isArray(c.productIds) ? c.productIds.slice(0, 12) : [] };
+  const pr = (raw?.plans ?? {}) as Partial<DealPlanPrices>;
+  const plans: DealPlanPrices = {
+    monthly: Math.max(1, Math.round(Number(pr.monthly) || DEFAULT_DEALBOX.plans.monthly)),
+    quarterly: Math.max(1, Math.round(Number(pr.quarterly) || DEFAULT_DEALBOX.plans.quarterly)),
+    yearly: Math.max(1, Math.round(Number(pr.yearly) || Number(raw?.price) || DEFAULT_DEALBOX.plans.yearly)),
+  };
+  return { enabled: Boolean(c.enabled), allDay: c.allDay !== false, startHour: start, endHour: end, plans, productIds: Array.isArray(c.productIds) ? c.productIds.slice(0, 12) : [] };
 }
 
 const IST = 5.5 * 3600e3;
