@@ -1,15 +1,17 @@
 import Link from "next/link";
-import { ChevronRight, Package, Wallet } from "lucide-react";
+import { ArrowRight, ChevronRight, Crown, Package, Wallet } from "lucide-react";
 import { AccountMenuList } from "@/components/store/account-nav";
 import { OrderCard } from "@/components/store/order-card";
 import { Avatar } from "@/components/ui/display";
 import { getCurrentCustomer, getMyOrders, getWallet } from "@/lib/data";
+import { getDealBoxPass } from "@/lib/actions/store";
+import { PLAN_LABEL } from "@/lib/magic-hours";
 import { formatDate, formatINR } from "@/lib/utils";
 
 export const metadata = { title: "My account" };
 
 export default async function AccountPage() {
-  const [me, orders, wallet] = await Promise.all([getCurrentCustomer(), getMyOrders(), getWallet()]);
+  const [me, orders, wallet, pass] = await Promise.all([getCurrentCustomer(), getMyOrders(), getWallet(), getDealBoxPass()]);
   const active = orders.filter((o) => !["delivered", "cancelled", "returned"].includes(o.status));
   return (
     <div className="space-y-6">
@@ -21,6 +23,27 @@ export default async function AccountPage() {
           <p className="truncate text-sm text-white/60">{me.email} · Member since {formatDate(me.joined, { month: "short", year: "numeric" })}</p>
         </div>
       </section>
+
+      {/* Mana Deal Box membership — pinned at the top so members and non-members both see it */}
+      {pass.active && pass.plan && pass.expiresAt ? (
+        <Link href="/account/deal-box" className="flex items-center gap-4 rounded-[24px] border border-primary/25 bg-gradient-to-r from-primary/10 via-primary/5 to-transparent p-4 transition-colors hover:border-primary/60 md:p-5">
+          <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-primary text-white"><Crown className="size-[22px]" strokeWidth={1.9} /></span>
+          <div className="min-w-0 flex-1">
+            <p className="text-[12px] font-bold uppercase tracking-[0.14em] text-primary">Deal Box member</p>
+            <p className="mt-0.5 truncate text-[14px] font-semibold">{PLAN_LABEL[pass.plan]} pass · until {formatDate(pass.expiresAt, { day: "numeric", month: "short", year: "numeric" })}</p>
+          </div>
+          <ArrowRight className="size-4 shrink-0 text-primary" />
+        </Link>
+      ) : (
+        <Link href="/#dealbox-heading" className="flex items-center gap-4 rounded-[24px] border border-line bg-card p-4 transition-colors hover:border-primary/60 md:p-5">
+          <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-bg-subtle text-muted"><Crown className="size-[22px]" strokeWidth={1.8} /></span>
+          <div className="min-w-0 flex-1">
+            <p className="text-[12px] font-bold uppercase tracking-[0.14em] text-muted">Join the Mana Deal Box</p>
+            <p className="mt-0.5 truncate text-[14px] font-semibold">Free delivery + daily deals · from ₹49</p>
+          </div>
+          <ArrowRight className="size-4 shrink-0 text-muted" />
+        </Link>
+      )}
 
       <div className="grid grid-cols-2 gap-3">
         <Link href="/account/orders" className="rounded-card border border-line bg-card p-3.5 text-center shadow-card transition-colors hover:border-line-strong md:p-5">

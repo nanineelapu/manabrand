@@ -359,6 +359,18 @@ export async function getDealBoxPass(): Promise<{ active: boolean; plan: DealPla
   } catch { return { active: false, plan: null, expiresAt: null }; }
 }
 
+export interface DealBoxPassRow { id: string; plan: DealPlan; amount: number; startedAt: string; expiresAt: string; active: boolean }
+/** All passes the current shopper has ever bought, newest first. The first row with `active: true` is their current pass. */
+export async function getMyDealBoxPasses(): Promise<DealBoxPassRow[]> {
+  try {
+    const supabase = await createClient();
+    const { data } = await supabase.from("dealbox_passes").select("id, plan, amount, started_at, expires_at").order("started_at", { ascending: false }).limit(30);
+    const now = Date.now();
+    return ((data ?? []) as { id: string; plan: DealPlan; amount: number; started_at: string; expires_at: string }[])
+      .map((r) => ({ id: r.id, plan: r.plan, amount: r.amount, startedAt: r.started_at, expiresAt: r.expires_at, active: new Date(r.expires_at).getTime() > now }));
+  } catch { return []; }
+}
+
 /* ============================================================ wallet (read-only)
  *  A tiny read-only lookup so the product page can show the "best price with your wallet" line without being made
  *  dynamic. Signed-out visitors get 0. Never throws. */

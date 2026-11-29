@@ -11,6 +11,7 @@ import { SectionHeader } from "@/components/ui/display";
 import { ProductRail } from "@/components/store/product-card";
 import { getHomeContent, getSiteContent } from "@/lib/cms";
 import { getCategories, getDealBox, getNewArrivals, getTrending, queryProducts } from "@/lib/data";
+import { getDealBoxPass } from "@/lib/actions/store";
 import { GROUPS, groupOf } from "@/lib/fashion";
 
 /** Home page metadata. Uses the hand-built SEO title that gives Google the "BRAND | Men's & Women's Fashion, Sarees..." look. */
@@ -26,8 +27,8 @@ const PROMOS = [
 ] as const;
 
 export default async function HomePage() {
-  const [cats, trending, fresh, c, site, deal] = await Promise.all([
-    getCategories(), getTrending(8), getNewArrivals(8), getHomeContent(), getSiteContent(), getDealBox(),
+  const [cats, trending, fresh, c, site, deal, pass] = await Promise.all([
+    getCategories(), getTrending(8), getNewArrivals(8), getHomeContent(), getSiteContent(), getDealBox(), getDealBoxPass(),
   ]);
   const picks = deal.productIds.length ? (await queryProducts({ ids: deal.productIds, pageSize: 12 })).items : [];
   const tile = (k: (typeof cats)[number]) => ({ name: k.name, slug: k.slug, photo: k.photo, count: k.productCount, soon: !groupOf(k.slug) && k.productCount === 0 });
@@ -77,7 +78,7 @@ export default async function HomePage() {
       </section>
 
       {/* Mana Deal Box: Exclusive VIP membership club */}
-      <ManaDealBox config={deal} picks={picks} />
+      <ManaDealBox config={deal} picks={picks} activePass={pass.active ? { plan: pass.plan!, expiresAt: pass.expiresAt! } : null} />
 
       {/* sits right above the big "Find your next look" card (rendered by the layout) */}
       <WhySection />

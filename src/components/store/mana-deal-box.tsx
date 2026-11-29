@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { ArrowRight, Check, Clock, Gift, Lock, Shield, Truck, X, Zap } from "lucide-react";
+import { ArrowRight, Check, Clock, Crown, Gift, Lock, Shield, Truck, X, Zap } from "lucide-react";
 import { SectionHeader } from "@/components/ui/display";
 import { clock, magicLabel, magicState, PLAN_LABEL, type DealBoxConfig, type DealPlan } from "@/lib/magic-hours";
 import { ProductRail } from "@/components/store/product-card";
@@ -76,7 +76,7 @@ function PlanCard({ plan, price, perMonth, best, busy, onPay }: { plan: DealPlan
 }
 
 /** Members-only pass: white section, three short perks, three pricing cards that go straight to Razorpay. */
-export function ManaDealBox({ config, picks = [] }: { config: DealBoxConfig; picks?: Product[] }) {
+export function ManaDealBox({ config, picks = [], activePass = null }: { config: DealBoxConfig; picks?: Product[]; activePass?: { plan: DealPlan; expiresAt: string } | null }) {
   const label = magicLabel(config);
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState<DealPlan | null>(null);
@@ -132,9 +132,26 @@ export function ManaDealBox({ config, picks = [] }: { config: DealBoxConfig; pic
     } finally { setBusy(null); }
   };
 
+  const untilStr = activePass ? new Date(activePass.expiresAt).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" }) : "";
+  const daysLeft = activePass ? Math.max(0, Math.ceil((new Date(activePass.expiresAt).getTime() - Date.now()) / 86400e3)) : 0;
+
   return (
     <section aria-labelledby="dealbox-heading" data-round className="bg-white text-black">
       <div className="container-page py-12 md:py-16">
+        {/* Active-member banner — shows ABOVE the section header when the shopper already has a pass */}
+        {activePass && (
+          <div className="mb-6 flex flex-col items-start gap-3 rounded-[22px] border border-primary/25 bg-gradient-to-r from-primary/10 via-primary/5 to-transparent p-4 sm:flex-row sm:items-center sm:justify-between sm:gap-4 md:mb-8 md:p-5" role="status">
+            <div className="flex min-w-0 items-center gap-3">
+              <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-primary text-white"><Crown className="size-[22px]" strokeWidth={1.9} /></span>
+              <div className="min-w-0">
+                <p className="text-[13px] font-bold uppercase tracking-[0.14em] text-primary">You’re a Deal Box member</p>
+                <p className="mt-0.5 text-[14px] text-black/75"><b className="text-black">{PLAN_LABEL[activePass.plan]}</b> pass · active until <b className="text-black">{untilStr}</b>{daysLeft > 0 && <span className="text-black/55"> · {daysLeft} day{daysLeft === 1 ? "" : "s"} left</span>}</p>
+              </div>
+            </div>
+            <Link href="/account/deal-box" className="inline-flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-full border border-primary bg-white px-4 text-[13px] font-bold text-primary hover:bg-primary hover:text-white">View pass <ArrowRight className="size-4" /></Link>
+          </div>
+        )}
+
         <SectionHeader id="dealbox-heading" eyebrow={config.allDay ? "Members only · 24/7" : "Members only · Daily"} title="Mana Deal Box" subtitle={config.allDay ? "Open 24/7 — members’ deals any time, every day." : `Opens every day in the magic hours, ${label}.`} />
 
         <div className="mt-7 grid grid-cols-[minmax(0,1fr)] gap-5 md:mt-9 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:items-stretch lg:gap-8">
@@ -152,21 +169,38 @@ export function ManaDealBox({ config, picks = [] }: { config: DealBoxConfig; pic
             </ul>
           </div>
 
-          {/* three plan cards */}
-          <div className="flex h-full flex-col rounded-[28px] border border-black/10 bg-neutral-50 p-5 md:p-6">
-            <p className="text-[13px] font-bold uppercase tracking-[0.14em] text-black/50">Pick your pass</p>
-            <div className="mt-4 grid gap-3 sm:grid-cols-3">
-              {(["monthly", "quarterly", "yearly"] as DealPlan[]).map((p) => (
-                <PlanCard key={p} plan={p} price={config.plans[p]} perMonth={perMonth[p]} best={p === bestPlan} busy={busy === p} onPay={() => payForPlan(p)} />
-              ))}
+          {/* right column: plan cards for non-members, member summary for members */}
+          {activePass ? (
+            <div className="flex h-full flex-col rounded-[28px] border border-primary/20 bg-gradient-to-br from-primary/5 to-neutral-50 p-5 md:p-6">
+              <p className="text-[13px] font-bold uppercase tracking-[0.14em] text-primary">Your pass</p>
+              <div className="mt-3 flex items-baseline gap-2">
+                <span className="text-4xl font-black tracking-tight">{PLAN_LABEL[activePass.plan]}</span>
+                <span className="text-sm font-medium text-black/55">active</span>
+              </div>
+              <p className="mt-1 text-[13px] text-black/60">Renews {untilStr}</p>
+              <ul className="mt-5 grid gap-2 text-[13px] text-black/75">
+                {[config.allDay ? "Deal box open 24/7" : `Daily deal box, ${label}`, "Free delivery on every order", "Early access to limited drops"].map((t) => (
+                  <li key={t} className="flex items-center gap-2.5"><Check className="size-4 shrink-0 text-primary" strokeWidth={3} />{t}</li>
+                ))}
+              </ul>
+              <Link href="/account/deal-box" className="mt-6 inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-primary text-[14px] font-bold text-white hover:bg-primary-hover">Manage my pass <ArrowRight className="size-4" /></Link>
             </div>
-            <ul className="mt-5 grid gap-2 text-[13px] text-black/75">
-              {[config.allDay ? "Deal box open 24/7" : `Daily deal box, ${label}`, "Free delivery on every order", "Early access to limited drops"].map((t) => (
-                <li key={t} className="flex items-center gap-2.5"><Check className="size-4 shrink-0 text-primary" strokeWidth={3} />{t}</li>
-              ))}
-            </ul>
-            <p className="mt-5 flex items-center justify-center gap-2 text-[11px] font-medium text-black/50"><Shield className="size-3.5" /> Secure payment by Razorpay <Lock className="size-3.5" /></p>
-          </div>
+          ) : (
+            <div className="flex h-full flex-col rounded-[28px] border border-black/10 bg-neutral-50 p-5 md:p-6">
+              <p className="text-[13px] font-bold uppercase tracking-[0.14em] text-black/50">Pick your pass</p>
+              <div className="mt-4 grid gap-3 sm:grid-cols-3">
+                {(["monthly", "quarterly", "yearly"] as DealPlan[]).map((p) => (
+                  <PlanCard key={p} plan={p} price={config.plans[p]} perMonth={perMonth[p]} best={p === bestPlan} busy={busy === p} onPay={() => payForPlan(p)} />
+                ))}
+              </div>
+              <ul className="mt-5 grid gap-2 text-[13px] text-black/75">
+                {[config.allDay ? "Deal box open 24/7" : `Daily deal box, ${label}`, "Free delivery on every order", "Early access to limited drops"].map((t) => (
+                  <li key={t} className="flex items-center gap-2.5"><Check className="size-4 shrink-0 text-primary" strokeWidth={3} />{t}</li>
+                ))}
+              </ul>
+              <p className="mt-5 flex items-center justify-center gap-2 text-[11px] font-medium text-black/50"><Shield className="size-3.5" /> Secure payment by Razorpay <Lock className="size-3.5" /></p>
+            </div>
+          )}
         </div>
       </div>
 
