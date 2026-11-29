@@ -12,9 +12,14 @@ export interface DealBoxConfig {
   endHour: number;     // 0–23, India time (must be after startHour)
   /** Three subscription tiers in ₹. */
   plans: DealPlanPrices;
+  /** "Today's picks for members" — a small rail shown inside the Deal Box section. */
   productIds: string[];
+  /** The products that ACTIVE members get discounted on, shown below the Deal Box and on /deal-box-deals. */
+  memberDealIds: string[];
+  /** Percent off applied at checkout for members on products in memberDealIds (1–90). */
+  memberDiscountPct: number;
 }
-export const DEFAULT_DEALBOX: DealBoxConfig = { enabled: true, allDay: true, startHour: 20, endHour: 22, plans: { monthly: 49, quarterly: 99, yearly: 399 }, productIds: [] };
+export const DEFAULT_DEALBOX: DealBoxConfig = { enabled: true, allDay: true, startHour: 20, endHour: 22, plans: { monthly: 49, quarterly: 99, yearly: 399 }, productIds: [], memberDealIds: [], memberDiscountPct: 50 };
 
 /** How many days each plan buys (used to compute expires_at server-side). */
 export const PLAN_DAYS: Record<DealPlan, number> = { monthly: 30, quarterly: 90, yearly: 365 };
@@ -31,7 +36,15 @@ export function normalizeDealBox(raw: (Partial<DealBoxConfig> & { price?: number
     quarterly: Math.max(1, Math.round(Number(pr.quarterly) || DEFAULT_DEALBOX.plans.quarterly)),
     yearly: Math.max(1, Math.round(Number(pr.yearly) || Number(raw?.price) || DEFAULT_DEALBOX.plans.yearly)),
   };
-  return { enabled: Boolean(c.enabled), allDay: c.allDay !== false, startHour: start, endHour: end, plans, productIds: Array.isArray(c.productIds) ? c.productIds.slice(0, 12) : [] };
+  const memberDealIds = Array.isArray(c.memberDealIds) ? c.memberDealIds.filter((x): x is string => typeof x === "string").slice(0, 48) : [];
+  const memberDiscountPct = Math.min(90, Math.max(1, Math.round(Number(c.memberDiscountPct) || DEFAULT_DEALBOX.memberDiscountPct)));
+  return { enabled: Boolean(c.enabled), allDay: c.allDay !== false, startHour: start, endHour: end, plans, productIds: Array.isArray(c.productIds) ? c.productIds.slice(0, 12) : [], memberDealIds, memberDiscountPct };
+}
+
+/** Compute the member-only price for a product. Pass the full config and the product's regular selling price. */
+export function memberPriceOf(cfg: Pick<DealBoxConfig, "memberDealIds" | "memberDiscountPct">, productId: string, regularPrice: number): number | null {
+  if (!cfg.memberDealIds.includes(productId)) return null;
+  return Math.max(1, Math.round(regularPrice * (1 - cfg.memberDiscountPct / 100)));
 }
 
 const IST = 5.5 * 3600e3;

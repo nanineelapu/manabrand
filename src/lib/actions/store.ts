@@ -43,6 +43,18 @@ export async function placeOrder(input: {
     }
     const row = (Array.isArray(data) ? data[0] : data) as { order_id: string; order_number: string; total: number };
 
+    // Mana Deal Box: active members get the admin-picked products at the configured % off.
+    // Runs AFTER place_order so wallet/coupon/shipping stay as they were — only the item prices and totals move.
+    try {
+      const admin = createAdminClient();
+      const mdc = await admin.rpc("apply_dealbox_member_discount", { p_order: row.order_id });
+      if (!mdc.error) {
+        // read the fresh total; if the discount changed anything, the order total is now lower
+        const { data: fresh } = await admin.from("orders").select("total").eq("id", row.order_id).maybeSingle();
+        if (fresh && typeof (fresh as { total: number }).total === "number") row.total = (fresh as { total: number }).total;
+      }
+    } catch { /* if the function doesn't exist yet (migration not run), fall through — order still works */ }
+
     if (row.total > 0 && input.method !== "cod" && !onlinePaymentsLive()) return { ok: false, error: "Online payment isn’t available yet — please choose Cash on delivery." };
 
     // PAYMENTS: cash on delivery is "pending" until delivery. If the order was 100% covered by wallet,

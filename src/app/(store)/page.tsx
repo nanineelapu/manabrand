@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Hero } from "@/components/store/hero";
 import { PopularCategories } from "@/components/store/popular-categories";
 import { ManaDealBox } from "@/components/store/mana-deal-box";
+import { MemberDealsRail } from "@/components/store/member-deals-rail";
 import { WhySection } from "@/components/store/why-section";
 import { SellOnMana } from "@/components/store/sell-on-mana";
 import { homeMeta, pageMeta } from "@/lib/seo";
@@ -30,7 +31,10 @@ export default async function HomePage() {
   const [cats, trending, fresh, c, site, deal, pass] = await Promise.all([
     getCategories(), getTrending(8), getNewArrivals(8), getHomeContent(), getSiteContent(), getDealBox(), getDealBoxPass(),
   ]);
-  const picks = deal.productIds.length ? (await queryProducts({ ids: deal.productIds, pageSize: 12 })).items : [];
+  const [picks, memberDealProducts] = await Promise.all([
+    deal.productIds.length ? queryProducts({ ids: deal.productIds, pageSize: 12 }).then((r) => r.items) : Promise.resolve([]),
+    deal.memberDealIds.length ? queryProducts({ ids: deal.memberDealIds, pageSize: 12 }).then((r) => r.items) : Promise.resolve([]),
+  ]);
   const tile = (k: (typeof cats)[number]) => ({ name: k.name, slug: k.slug, photo: k.photo, count: k.productCount, soon: !groupOf(k.slug) && k.productCount === 0 });
   const groups = [
     ...GROUPS.map((g) => ({ title: g.title, href: `/${g.id}`, tiles: cats.filter((k) => groupOf(k.slug) === g.id).map(tile) })),
@@ -79,6 +83,11 @@ export default async function HomePage() {
 
       {/* Mana Deal Box: Exclusive VIP membership club */}
       <ManaDealBox config={deal} picks={picks} activePass={pass.active ? { plan: pass.plan!, expiresAt: pass.expiresAt! } : null} />
+
+      {/* Members' 50% off rail — only rendered when the admin has picked at least one product */}
+      {memberDealProducts.length > 0 && (
+        <MemberDealsRail products={memberDealProducts} discountPct={deal.memberDiscountPct} isMember={pass.active} />
+      )}
 
       {/* sits right above the big "Find your next look" card (rendered by the layout) */}
       <WhySection />
