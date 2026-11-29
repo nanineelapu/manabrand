@@ -9,7 +9,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const [cats, cols, prods] = await Promise.all([getCategories(), getCollections(), queryProducts({ pageSize: 1000 })]);
   const at = (path: string, priority: number, changeFrequency: "daily" | "weekly" | "monthly" = "weekly") => ({ url: `${base}${path}`, priority, changeFrequency, lastModified: new Date() });
   return [
-    at("/", 1, "daily"), at("/shop", 0.9, "daily"), at("/new", 0.8, "daily"), at("/sale", 0.7, "daily"), at("/collections", 0.7),
+    at("/", 1, "daily"), at("/shop", 0.9, "daily"), at("/new", 0.8, "daily"), at("/sale", 0.7, "daily"), at("/collections", 0.7), at("/sellers", 0.7),
     ...GROUPS.map((g) => at(`/${g.id}`, 0.9, "daily")),
     ...cats.map((c) => at(`/category/${c.slug}`, 0.8)),
     ...cols.map((c) => at(`/collections/${c.slug}`, 0.6)),

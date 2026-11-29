@@ -13,11 +13,11 @@ import { getHomeContent, getSiteContent } from "@/lib/cms";
 import { getCategories, getDealBox, getNewArrivals, getTrending, queryProducts } from "@/lib/data";
 import { GROUPS, groupOf } from "@/lib/fashion";
 
-/** Home page metadata. Title and description come from the CMS when set; otherwise the honest defaults from pageMeta. */
+/** Home page metadata. Uses the hand-built SEO title that gives Google the "BRAND | Men's & Women's Fashion, Sarees..." look. */
 export async function generateMetadata() {
   const site = await getSiteContent();
   const base = homeMeta();
-  return pageMeta({ ...base, title: site.defaultTitle, description: site.description || base.description, rawTitle: true });
+  return pageMeta({ ...base, description: site.description?.trim() || base.description });
 }
 
 const PROMOS = [

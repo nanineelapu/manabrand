@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { DM_Sans, Montserrat } from "next/font/google";
 import { getSiteContent } from "@/lib/cms";
-import { JsonLd, organizationJsonLd, websiteJsonLd } from "@/lib/seo";
+import { JsonLd, organizationJsonLd, siteNavigationJsonLd, websiteJsonLd } from "@/lib/seo";
 import { StoreHydrator } from "@/lib/stores/hydrate";
 import { siteUrl } from "@/lib/supabase/env";
 import "./globals.css";
@@ -66,7 +66,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <link rel="dns-prefetch" href="https://images.unsplash.com" />
         <link rel="dns-prefetch" href="https://cdn.sanity.io" />
         {/* Google / Facebook read these JSON blocks to show the brand card, the site-wide search box, and link previews. */}
-        <JsonLd data={[organizationJsonLd(), websiteJsonLd()]} />
+        <JsonLd data={[organizationJsonLd(), websiteJsonLd(), ...siteNavigationJsonLd()]} />
       </head>
       <body className="min-h-dvh" suppressHydrationWarning>
         <StoreHydrator />

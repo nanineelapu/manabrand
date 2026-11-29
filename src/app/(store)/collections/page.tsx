@@ -3,7 +3,12 @@ import { ProductImage } from "@/components/brand/product-image";
 import { Breadcrumb } from "@/components/ui/display";
 import { getCollections } from "@/lib/data";
 
-export const metadata = { title: "Collections" };
+import { pageMeta } from "@/lib/seo";
+export const metadata = pageMeta({
+  title: "Fashion Collections — Curated Edits",
+  description: "Browse ManaBrand's curated fashion collections: wedding edits, street style, festive looks and seasonal drops from identity-verified local sellers. Delivered within 48 hours in Ichapuram.",
+  path: "/collections",
+});
 
 export default async function CollectionsPage() {
   const cols = await getCollections();

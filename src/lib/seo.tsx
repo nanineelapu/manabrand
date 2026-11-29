@@ -73,6 +73,30 @@ export function websiteJsonLd() {
   } as const;
 }
 
+/* ============================================================== SITE NAVIGATION
+ * Six top-level sections, declared as SiteNavigationElement nodes. Google uses this signal — together with the same
+ * sections being real links in the header and the sitemap — to choose which pages appear as "sitelinks" under the
+ * brand result (the arrow-rows in the reference screenshot). Not a guarantee, but it is the one honest input.
+ */
+export function siteNavigationJsonLd() {
+  const url = siteUrl();
+  const nav = [
+    { name: "Men's Fashion",   path: "/men",         desc: "Men's t-shirts, shirts, jeans, trousers and ethnic wear." },
+    { name: "Women's Fashion", path: "/women",       desc: "Women's tops, kurtis, sarees, dresses and ethnic wear." },
+    { name: "New Arrivals",    path: "/new",         desc: "The latest fashion drops from verified local sellers." },
+    { name: "Sale",            path: "/sale",        desc: "Discounted men's and women's clothing." },
+    { name: "Collections",     path: "/collections", desc: "Curated fashion edits — wedding, street style and more." },
+    { name: "Sellers",         path: "/sellers",     desc: "Identity-verified local fashion makers on ManaBrand." },
+  ];
+  return nav.map((n) => ({
+    "@context": "https://schema.org",
+    "@type": "SiteNavigationElement",
+    name: n.name,
+    description: n.desc,
+    url: `${url}${n.path}`,
+  }));
+}
+
 /* ================================================================= PRODUCT JSON-LD
  * Only real database values — never invented prices, ratings or stock. Google penalises fakes.
  */
@@ -157,9 +181,12 @@ export function JsonLd({ data }: { data: object | object[] }) {
 const CITY = AREA.town;
 
 export const homeMeta = (): MetaInput => ({
-  title: "Fashion, clothing & latest trends",
-  description: `Shop men's, women's and ethnic wear from verified local sellers in ${CITY}. 48-hour delivery, cash on delivery, and a ₹500 welcome wallet gift.`,
+  // Mirrors the layout Google loves on brand searches — "BRAND | What we sell, What we sell...": it feeds the title
+  // straight into the blue heading on the result card. Keep the brand name first so the <title> tag anchors the match.
+  title: "ManaBrand | Men's & Women's Fashion, Sarees, Kurtis, Shirts, Jeans & Ethnic Wear",
+  description: `${CITY}'s own online fashion marketplace. Shop men's shirts, t-shirts, jeans and ethnic wear, women's kurtis, sarees, dresses and tops from identity-verified local sellers — 48-hour delivery, cash on delivery, 7-day exchanges and a ₹500 welcome wallet gift.`,
   path: "/",
+  rawTitle: true,
 });
 
 export const groupMeta = (group: "men" | "women"): MetaInput => group === "men"
