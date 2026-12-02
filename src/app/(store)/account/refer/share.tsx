@@ -30,7 +30,7 @@ export function ReferralShare({ summary }: { summary: ReferralSummary }) {
       <section className="overflow-hidden rounded-[24px] border border-primary/25 bg-gradient-to-br from-primary/10 via-primary/5 to-transparent p-5 md:p-7">
         <div className="flex items-center gap-3">
           <span className="grid size-11 place-items-center rounded-2xl bg-primary text-white"><Gift className="size-[22px]" strokeWidth={1.9} /></span>
-          <div><p className="text-[12px] font-bold uppercase tracking-[0.14em] text-primary">Your referral link</p><p className="mt-0.5 text-lg font-black tracking-tight">Give ₹50, get ₹50</p></div>
+          <div><p className="text-[12px] font-bold uppercase tracking-[0.14em] text-primary">Your referral link</p><p className="mt-0.5 text-lg font-black tracking-tight">Earn ₹50 per friend</p></div>
         </div>
         <div className="mt-5 flex items-stretch gap-2 rounded-xl border border-primary/20 bg-white p-2">
           <div className="min-w-0 flex-1 overflow-hidden px-2 py-2.5">
@@ -63,7 +63,7 @@ export function ReferralShare({ summary }: { summary: ReferralSummary }) {
         <ol className="mt-2 list-decimal space-y-1 pl-5">
           <li>Share your link with a friend — they open it on their phone.</li>
           <li>They install the ManaBrand app and create an account from the same link.</li>
-          <li>When they place their first paid order, ₹50 lands in your wallet and theirs.</li>
+          <li>The moment they finish signing up, <b className="text-fg">₹50 lands in your wallet</b>. Your friend gets the usual ₹500 welcome credit.</li>
         </ol>
       </section>
     </div>

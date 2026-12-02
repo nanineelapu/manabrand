@@ -2,7 +2,7 @@
 -- 0017 · REFERRAL LINKS
 --  · every customer gets a short unique code (set on signup, never changes)
 --  · a new shopper can land with ?ref=CODE — their profile records who sent them
---  · when that shopper's first order is marked `paid`, both get wallet credit (see 0018 for the amount)
+--  · (0017 originally paid both sides on first paid order; superseded by 0020 — see that file for the new flow)
 -- Safe to run more than once.
 -- =============================================================================
 

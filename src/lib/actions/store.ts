@@ -418,7 +418,7 @@ export async function getMyReferral(): Promise<ReferralSummary> {
     const invited = (invitedRows as unknown as { count: number } | null)?.count ?? 0;
     const converted = (rewards ?? []).length;
     const earnedInr = (rewards as { reward_inr: number }[] ?? []).reduce((a, r) => a + (r.reward_inr || 0), 0);
-    const shareMessage = `Shop fashion on ManaBrand — use my link to get ₹50 off your first order: ${link}`;
+    const shareMessage = `Shop local fashion on ManaBrand — I'll earn ₹50 and you'll get a ₹500 welcome gift in your wallet: ${link}`;
     return { code, link, shareMessage, invited, converted, earnedInr };
   } catch { return empty; }
 }
@@ -473,8 +473,8 @@ export async function adminGetReferrals(): Promise<{ awarded: AdminReferralRow[]
       return { id, name: p?.full_name ?? "—", email: p?.email ?? "—", code: p?.referral_code ?? "", invited: invitedCount.get(id) ?? 0, converted: c?.n ?? 0, earnedInr: c?.earned ?? 0 };
     }).sort((a, b) => b.invited - a.invited || b.converted - a.converted);
 
-    // Each row grants the reward to BOTH sides, so total payout = reward × 2.
-    const totalRewardInr = rows.reduce((a, r) => a + (r.reward_inr || 0), 0) * 2;
+    // Only the referrer is paid now (friend gets the usual ₹500 welcome instead), so total payout = sum of rewards.
+    const totalRewardInr = rows.reduce((a, r) => a + (r.reward_inr || 0), 0);
     return { awarded, inviters, totalRewardInr };
   } catch { return empty; }
 }

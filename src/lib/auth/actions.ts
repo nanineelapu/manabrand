@@ -77,12 +77,18 @@ export async function registerCustomer(input: {
     }
 
     // Referral: if a valid short code came in, link this new profile to the referrer
+    // and immediately credit the referrer's wallet ₹50 (one-shot, deduplicated by the ledger's unique(referred_id)).
+    // The new user gets nothing extra beyond the welcome ₹500.
     const ref = (input.ref ?? "").trim().toUpperCase().slice(0, 16);
     if (/^[A-Z0-9]{4,16}$/.test(ref)) {
       try {
         const { data: inviter } = await admin.from("profiles").select("id").eq("referral_code", ref).neq("id", newUser.user.id).maybeSingle();
         const inviterId = (inviter as { id: string } | null)?.id;
-        if (inviterId) await admin.from("profiles").update({ referred_by: inviterId }).eq("id", newUser.user.id);
+        if (inviterId) {
+          await admin.from("profiles").update({ referred_by: inviterId }).eq("id", newUser.user.id);
+          const { error: awardErr } = await admin.rpc("award_referral_signup", { p_referred: newUser.user.id, p_referrer: inviterId });
+          if (awardErr) console.error("[register] referral reward failed:", awardErr.message);   // never blocks sign-up
+        }
       } catch { /* a bad code never blocks sign-up */ }
     }
   }

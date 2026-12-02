@@ -25,9 +25,9 @@ export function ReferralLanding({ code, inviterName }: { code: string; inviterNa
       </div>
 
       <h1 className="font-display text-3xl font-black leading-tight tracking-tight">
-        {inviterName ? <>{inviterName.split(" ")[0]} sent you ₹50</> : <>You’ve got ₹50 to spend on ManaBrand</>}
+        {inviterName ? <>{inviterName.split(" ")[0]} sent you a ManaBrand invite</> : <>You’ve been invited to ManaBrand</>}
       </h1>
-      <p className="mt-2 text-sm text-muted">Install the ManaBrand app and create an account to unlock your reward on your first order.</p>
+      <p className="mt-2 text-sm text-muted">Install the app and create an account to claim your <b className="text-fg">₹500 welcome gift</b> in the ManaBrand wallet.</p>
 
       {/* STEP 1 — Install */}
       <section className="mt-7 rounded-[24px] border border-line bg-card p-5 shadow-card">
@@ -64,9 +64,9 @@ export function ReferralLanding({ code, inviterName }: { code: string; inviterNa
       <section className="mt-4 rounded-[24px] border border-primary/25 bg-gradient-to-br from-primary/10 to-transparent p-5">
         <div className="flex items-center gap-3">
           <span className="grid size-10 place-items-center rounded-full bg-primary text-white"><Gift className="size-5" /></span>
-          <div className="min-w-0"><p className="text-[12px] font-bold uppercase tracking-[0.14em] text-primary">Step 3</p><p className="text-[16px] font-bold">Place your first order</p></div>
+          <div className="min-w-0"><p className="text-[12px] font-bold uppercase tracking-[0.14em] text-primary">Step 3</p><p className="text-[16px] font-bold">Claim ₹500 in your wallet</p></div>
         </div>
-        <p className="mt-3 text-sm text-fg/75">₹50 lands in your wallet after your first paid order — {inviterName ? `${inviterName.split(" ")[0]} also earns ₹50` : "your friend earns ₹50 too"}.</p>
+        <p className="mt-3 text-sm text-fg/75">Every new ManaBrand customer gets <b className="text-fg">₹500</b> in their wallet to spend on orders over ₹999. {inviterName ? `${inviterName.split(" ")[0]} earns ₹50 as a thank-you the moment you sign up.` : "Your friend earns ₹50 as a thank-you the moment you sign up."}</p>
       </section>
 
       {installed && (

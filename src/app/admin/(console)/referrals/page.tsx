@@ -11,28 +11,28 @@ export default async function AdminReferralsPage() {
 
   return (
     <>
-      <PageHeader title="Referrals" subtitle="Who invited whom, which invites converted, and how much ManaBrand has paid out." />
+      <PageHeader title="Referrals" subtitle="Who invited whom, when they signed up, and how much ManaBrand has paid out to referrers." />
 
       {/* top stats */}
       <div className="mb-6 grid grid-cols-2 gap-3 md:grid-cols-4">
         <Stat label="Total inviters" value={inviters.length} icon={<Users className="size-4" />} />
-        <Stat label="Successful referrals" value={awarded.length} icon={<Gift className="size-4" />} />
-        <Stat label="Total payout" value={formatINR(totalRewardInr)} sub="both sides combined" />
-        <Stat label="Per side" value={formatINR(awarded.length ? Math.round(totalRewardInr / (awarded.length * 2)) : 0)} sub="current reward" />
+        <Stat label="Signups via referral" value={awarded.length} icon={<Gift className="size-4" />} />
+        <Stat label="Total payout" value={formatINR(totalRewardInr)} sub="referrers only" />
+        <Stat label="Per referral" value={formatINR(awarded.length ? Math.round(totalRewardInr / awarded.length) : 0)} sub="current reward" />
       </div>
 
       <div className="grid gap-5 lg:grid-cols-[1.3fr_1fr]">
         {/* Awarded referrals */}
         <Panel title={`Awarded referrals (${awarded.length})`}>
-          <p className="mb-3 text-[13px] text-muted">Each row: the inviter, the new shopper and the first paid order that triggered the reward.</p>
+          <p className="mb-3 text-[13px] text-muted">Each row: the inviter, the new shopper they brought in, and the ₹ credited to the inviter when the friend signed up.</p>
           {awarded.length === 0 ? (
-            <p className="rounded-ctl bg-bg-subtle p-6 text-center text-sm text-muted">No referrals have converted yet. Rows appear once a referred shopper places their first paid order.</p>
+            <p className="rounded-ctl bg-bg-subtle p-6 text-center text-sm text-muted">No referrals yet. Rows appear the moment a referred shopper finishes signing up.</p>
           ) : (
             <ul className="divide-y divide-line overflow-hidden rounded-ctl border border-line">
               {awarded.map((r) => (
                 <li key={r.id} className="grid gap-2 px-4 py-3.5 md:grid-cols-[1.2fr_1.2fr_auto_auto] md:items-center">
                   <div className="min-w-0">
-                    <p className="text-[11px] font-semibold uppercase tracking-wider text-muted">Referrer</p>
+                    <p className="text-[11px] font-semibold uppercase tracking-wider text-muted">Referrer (paid)</p>
                     <Link href={`/admin/customers/${r.referrer.id}`} className="block truncate text-[14px] font-semibold hover:text-primary">{r.referrer.name}</Link>
                     <p className="truncate text-[12px] text-muted">{r.referrer.email}{r.referrer.code ? ` · ${r.referrer.code}` : ""}</p>
                   </div>
@@ -42,16 +42,13 @@ export default async function AdminReferralsPage() {
                     <p className="truncate text-[12px] text-muted">{r.referred.email}</p>
                   </div>
                   <div className="min-w-0 md:text-right">
-                    <p className="text-[11px] font-semibold uppercase tracking-wider text-muted">First order</p>
-                    {r.firstOrderId && r.firstOrderNumber ? (
-                      <Link href={`/admin/orders/${r.firstOrderId}`} className="text-[13px] font-semibold tabular hover:text-primary">{r.firstOrderNumber}</Link>
-                    ) : <p className="text-[13px] text-muted">—</p>}
-                    <p className="text-[12px] text-muted">{formatDate(r.createdAt, { day: "numeric", month: "short" })}</p>
+                    <p className="text-[11px] font-semibold uppercase tracking-wider text-muted">Signed up</p>
+                    <p className="text-[13px] font-semibold tabular">{formatDate(r.createdAt, { day: "numeric", month: "short", year: "numeric" })}</p>
                   </div>
                   <div className="md:text-right">
                     <p className="text-[11px] font-semibold uppercase tracking-wider text-muted">Paid out</p>
-                    <p className="text-[14px] font-bold tabular">{formatINR(r.reward * 2)}</p>
-                    <p className="text-[11px] text-muted">{formatINR(r.reward)} × 2</p>
+                    <p className="text-[14px] font-bold tabular">{formatINR(r.reward)}</p>
+                    <p className="text-[11px] text-muted">to referrer</p>
                   </div>
                 </li>
               ))}

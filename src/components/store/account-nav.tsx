@@ -10,7 +10,7 @@ export const accountLinks = [
   { href: "/account/orders", label: "My orders", icon: Package, hint: "Track or buy again" },
   { href: "/account/wallet", label: "Wallet", icon: Wallet, hint: "Balance and history" },
   { href: "/account/deal-box", label: "Mana Deal Box", icon: Crown, hint: "Your pass and perks" },
-  { href: "/account/refer", label: "Refer a friend", icon: Gift, hint: "Give ₹50, get ₹50" },
+  { href: "/account/refer", label: "Refer a friend", icon: Gift, hint: "Earn ₹50 per friend who signs up" },
   { href: "/wishlist", label: "Wishlist", icon: Heart, hint: "Pieces you’ve saved" },
   { href: "/account/addresses", label: "Addresses", icon: MapPin, hint: "Manage delivery addresses" },
   { href: "/account/profile", label: "Profile & security", icon: User, hint: "Name, email, phone" },

@@ -184,7 +184,7 @@ export function RegisterForm({ next }: { next?: string }) {
         {ref && (
           <div className="flex items-center gap-3 rounded-xl border border-primary/25 bg-primary/5 p-3 text-primary">
             <Gift className="size-4" />
-            <p className="text-[13px] font-semibold">Invited with code <span className="font-mono tracking-wider">{ref}</span> — ₹50 lands in your wallet after your first order.</p>
+            <p className="text-[13px] font-semibold">Invited with code <span className="font-mono tracking-wider">{ref}</span> — your ₹500 welcome gift is on the way.</p>
           </div>
         )}
         <FormError message={error} />
