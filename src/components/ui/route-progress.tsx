@@ -57,6 +57,28 @@ function Watcher() {
     document.addEventListener("click", onClick, true);
     return () => document.removeEventListener("click", onClick, true);
   }, []);
+
+  // button-driven navigation (router.push / router.replace from Add to cart, Buy now, Place order, etc.).
+  // The browser's history methods are the common sink for Next's app-router pushes, so we patch those once.
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    type HistoryFn = typeof history.pushState;
+    const w = window as unknown as { __mb_navPatched?: boolean };
+    if (w.__mb_navPatched) return;
+    w.__mb_navPatched = true;
+    const wrap = (fn: HistoryFn): HistoryFn => function (this: History, ...args) {
+      const nextUrl = args[2];
+      if (nextUrl) {
+        try {
+          const url = new URL(String(nextUrl), location.href);
+          if (url.origin === location.origin && (url.pathname !== location.pathname || url.search !== location.search)) startRouteProgress();
+        } catch { /* ignore bad urls */ }
+      }
+      return fn.apply(this, args);
+    };
+    history.pushState = wrap(history.pushState);
+    history.replaceState = wrap(history.replaceState);
+  }, []);
   return null;
 }
 

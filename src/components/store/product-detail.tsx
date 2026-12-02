@@ -8,6 +8,7 @@ import { groupOf } from "@/lib/fashion";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createContext, useContext, useRef, useState } from "react";
+import { startRouteProgress } from "@/components/ui/route-progress";
 import { Check, Clock, MapPin, Ruler, ShieldCheck, Truck } from "lucide-react";
 import { ProductImage } from "@/components/brand/product-image";
 import { Button } from "@/components/ui/button";
@@ -110,6 +111,7 @@ export function BuyBox({ product, sellerName, sellerSlug }: { product: Product; 
     }
     if (goCheckout) {   // Buy now: this one product only — the bag is not touched
       setBuyNow({ productId: product.id, color: c.name, size, qty: 1 });
+      startRouteProgress();
       router.push("/checkout?buy=1");
       return;
     }

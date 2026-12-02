@@ -7,6 +7,7 @@ import { SectionHeader } from "@/components/ui/display";
 import { clock, magicLabel, magicState, PLAN_LABEL, type DealBoxConfig, type DealPlan } from "@/lib/magic-hours";
 import { ProductRail } from "@/components/store/product-card";
 import { confirmDealBoxPayment, startDealBoxPayment } from "@/lib/actions/store";
+import { finishRouteProgress, startRouteProgress } from "@/components/ui/route-progress";
 import { toast } from "@/lib/stores";
 import { cn } from "@/lib/utils";
 import type { Product } from "@/types";
@@ -119,9 +120,11 @@ export function ManaDealBox({ config, picks = [], activePass = null }: { config:
 
   const payForPlan = async (plan: DealPlan) => {
     setBusy(plan); setNotAuth(false);
+    startRouteProgress();   // pink bar while we talk to Razorpay
     try {
       const start = await startDealBoxPayment(plan);
       if (!start.ok) {
+        finishRouteProgress();
         if (/sign in/i.test(start.error)) { setNotAuth(true); setOpen(true); return; }
         toast.error(start.error); return;
       }
@@ -129,6 +132,7 @@ export function ManaDealBox({ config, picks = [], activePass = null }: { config:
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const Rzp = (window as any).Razorpay;
       if (!ready || !Rzp) { toast.error("Could not load the payment window. Check your connection."); return; }
+      finishRouteProgress();   // modal is open now — hand control to Razorpay
       await new Promise<void>((resolve) => {
         const rzp = new Rzp({
           key: start.key, amount: start.amount, currency: "INR", order_id: start.rzpOrderId,
@@ -136,7 +140,9 @@ export function ManaDealBox({ config, picks = [], activePass = null }: { config:
           prefill: { name: start.name, email: start.email, contact: start.phone }, theme: { color: "#e0247a" },
           // eslint-disable-next-line @typescript-eslint/no-explicit-any
           handler: async (r: any) => {
+            startRouteProgress();   // pink bar while the server verifies + grants the pass
             const confirm = await confirmDealBoxPayment({ plan: start.plan, rzpOrderId: r.razorpay_order_id, paymentId: r.razorpay_payment_id, signature: r.razorpay_signature });
+            finishRouteProgress();
             if (confirm.ok) { setDone({ plan: confirm.plan, expiresAt: confirm.expiresAt }); setOpen(true); }
             else toast.error(confirm.error);
             resolve();

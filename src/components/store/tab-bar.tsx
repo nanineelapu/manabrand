@@ -62,9 +62,9 @@ export function MobileTabBar() {
     )}
     <nav aria-label="Main" data-round className="fixed inset-x-3 bottom-[max(0.35rem,env(safe-area-inset-bottom))] z-40 lg:hidden">
       <ul className="relative mx-auto grid h-[60px] max-w-md grid-cols-5 rounded-[32px] border border-white/70 bg-white/60 p-1 backdrop-blur-3xl backdrop-saturate-[2] [box-shadow:inset_0_1px_0_rgb(255_255_255/0.9),inset_0_-1px_0_rgb(255_255_255/0.25),0_0_0_0.5px_rgb(0_0_0/0.08)]">
-        {/* the sliding glass pill behind the active tab */}
+        {/* the sliding glass pill behind the active tab — pink glass with a soft inner highlight */}
         <span aria-hidden
-          className={cn(" pointer-events-none absolute bottom-1 left-1 top-1 w-[calc((100%-0.5rem)/5)] rounded-[26px] transition-[transform,opacity] duration-500 ease-[cubic-bezier(0.3,1.25,0.5,1)]", current < 0 && "opacity-0")}
+          className={cn(" pointer-events-none absolute bottom-1 left-1 top-1 w-[calc((100%-0.5rem)/5)] rounded-[26px] bg-gradient-to-b from-primary/90 to-primary shadow-[inset_0_1px_0_rgb(255_255_255/0.35),inset_0_-1px_0_rgb(0_0_0/0.12),0_4px_12px_rgb(224_36_122/0.35)] transition-[transform,opacity] duration-500 ease-[cubic-bezier(0.3,1.25,0.5,1)]", current < 0 && "opacity-0")}
           style={{ transform: `translateX(${Math.max(current, 0) * 100}%)` }} />
         {tabs.map(({ href, label, icon: Icon, match }) => {
           if (label === "Bag" && showInstall) {
@@ -83,10 +83,10 @@ export function MobileTabBar() {
           return (
             <li key={href} className="relative">
               <Link href={href} aria-current={active ? "page" : undefined}
-                className={cn("flex h-full flex-col items-center justify-center gap-0.5 rounded-[26px] text-[11px] font-semibold tracking-tight transition-colors active:scale-95", active ? "text-black" : "text-black/70")}>
+                className={cn("relative z-10 flex h-full flex-col items-center justify-center gap-0.5 rounded-[26px] text-[11px] font-semibold tracking-tight transition-colors active:scale-95", active ? "text-white" : "text-black/70")}>
                 <span className="relative">
-                  <Icon className={cn("size-[22px] transition-transform duration-300", active && "scale-110")} strokeWidth={active ? 2.3 : 1.9} fill={active && label === "Home" ? "currentColor" : "none"} fillOpacity={0.2} />
-                  {mounted && n > 0 && <span className="absolute -right-2.5 -top-1.5 grid min-w-4 place-items-center rounded-full bg-[rgb(200_16_46)] px-1 text-[9px] font-bold leading-4 text-white tabular">{n}</span>}
+                  <Icon className={cn("size-[22px] transition-transform duration-300", active && "scale-110")} strokeWidth={active ? 2.3 : 1.9} fill={active && label === "Home" ? "currentColor" : "none"} fillOpacity={0.25} />
+                  {mounted && n > 0 && <span className={cn("absolute -right-2.5 -top-1.5 grid min-w-4 place-items-center rounded-full px-1 text-[9px] font-bold leading-4 tabular", active ? "bg-white text-primary" : "bg-primary text-white")}>{n}</span>}
                 </span>
                 {label}
               </Link>

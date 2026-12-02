@@ -20,6 +20,7 @@ import { cn, formatINR } from "@/lib/utils";
 import type { Address } from "@/types";
 import { AddressForm } from "./address-form";
 import { BuyNowScope, useLinesSource } from "./checkout-lines";
+import { startRouteProgress } from "@/components/ui/route-progress";
 import { CouponBox, PriceBreakdown, useCartPricing } from "./price-breakdown";
 import { WalletCard } from "./wallet-card";
 
@@ -95,6 +96,8 @@ function CheckoutSteps({ addresses: initial, onlinePayments = true, gateway = fa
     if (!addr) { setStep(ADDRESS); toast.error("Choose a delivery address."); return; }
     if (!validatePay()) return;
     setPlacing(true);
+    // show the pink bar immediately — the request + Razorpay modal can take several seconds
+    startRouteProgress();
     const res = await placeOrder({
       lines: cart.lines.map((l) => ({ productId: l.productId, color: l.color, size: l.size, qty: l.qty })),
       address: { name: addr.name, phone: addr.phone, line1: addr.line1, line2: addr.line2, city: addr.city, state: addr.state, pincode: addr.pincode },
