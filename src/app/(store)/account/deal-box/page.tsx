@@ -2,16 +2,25 @@ import Link from "next/link";
 import { ArrowRight, Check, Crown, Gift, Truck, Zap } from "lucide-react";
 import { AccountPageHeader } from "@/components/store/account-nav";
 import { getMyDealBoxPasses } from "@/lib/actions/store";
-import { PLAN_LABEL } from "@/lib/magic-hours";
+import { getDealBox } from "@/lib/data";
+import { PLAN_LABEL, type DealPlan } from "@/lib/magic-hours";
 import { formatDate, formatINR } from "@/lib/utils";
 
 export const metadata = { title: "My Deal Box pass" };
 
 /** Account → Deal Box: the shopper's current membership + a short history. Signed-in only (handled by /account layout). */
 export default async function AccountDealBoxPage() {
-  const passes = await getMyDealBoxPasses();
+  const [passes, cfg] = await Promise.all([getMyDealBoxPasses(), getDealBox()]);
   const active = passes.find((p) => p.active) ?? null;
   const history = passes.filter((p) => p !== active);
+  // "best value" — the plan with the lowest per-month cost (admin-driven, same logic as the home section)
+  const perMonth = { monthly: cfg.plans.monthly, quarterly: Math.round(cfg.plans.quarterly / 3), yearly: Math.round(cfg.plans.yearly / 12) } as const;
+  const bestPlan: DealPlan = (Object.entries(perMonth) as [DealPlan, number][]).sort((a, b) => a[1] - b[1])[0][0];
+  const planRows: { plan: DealPlan; label: string; price: number }[] = [
+    { plan: "monthly", label: "1 month", price: cfg.plans.monthly },
+    { plan: "quarterly", label: "3 months", price: cfg.plans.quarterly },
+    { plan: "yearly", label: "1 year", price: cfg.plans.yearly },
+  ];
 
   return (
     <div className="space-y-6">
@@ -42,8 +51,12 @@ export default async function AccountDealBoxPage() {
         <section className="rounded-[24px] border border-line bg-card p-5 md:p-7">
           <div className="flex items-center gap-3"><span className="grid size-11 place-items-center rounded-2xl bg-bg-subtle text-muted"><Crown className="size-[22px]" strokeWidth={1.8} /></span><div><p className="text-lg font-black tracking-tight">No active pass</p><p className="mt-0.5 text-sm text-muted">Join the Mana Deal Box from the home page to unlock free delivery and daily members-only deals.</p></div></div>
           <ul className="mt-5 grid gap-2 text-[13px] text-fg/75">
-            {["1 month — ₹49", "3 months — ₹99 (best value)", "1 year — ₹399"].map((t) => (
-              <li key={t} className="flex items-center gap-2.5"><Check className="size-4 text-primary" strokeWidth={3} /> {t}</li>
+            {planRows.map((r) => (
+              <li key={r.plan} className="flex items-center gap-2.5">
+                <Check className="size-4 text-primary" strokeWidth={3} />
+                {r.label} — {formatINR(r.price)}
+                {r.plan === bestPlan && <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-primary">best value</span>}
+              </li>
             ))}
           </ul>
           <Link href="/#dealbox-heading" className="mt-6 inline-flex h-11 items-center gap-2 rounded-xl bg-primary px-5 text-[14px] font-bold text-white hover:bg-primary-hover">Pick your pass <ArrowRight className="size-4" /></Link>

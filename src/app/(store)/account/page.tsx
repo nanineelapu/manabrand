@@ -3,7 +3,7 @@ import { ArrowRight, ChevronRight, Crown, Package, Wallet } from "lucide-react";
 import { AccountMenuList } from "@/components/store/account-nav";
 import { OrderCard } from "@/components/store/order-card";
 import { Avatar } from "@/components/ui/display";
-import { getCurrentCustomer, getMyOrders, getWallet } from "@/lib/data";
+import { getCurrentCustomer, getDealBox, getMyOrders, getWallet } from "@/lib/data";
 import { getDealBoxPass } from "@/lib/actions/store";
 import { PLAN_LABEL } from "@/lib/magic-hours";
 import { formatDate, formatINR } from "@/lib/utils";
@@ -11,8 +11,9 @@ import { formatDate, formatINR } from "@/lib/utils";
 export const metadata = { title: "My account" };
 
 export default async function AccountPage() {
-  const [me, orders, wallet, pass] = await Promise.all([getCurrentCustomer(), getMyOrders(), getWallet(), getDealBoxPass()]);
+  const [me, orders, wallet, pass, deal] = await Promise.all([getCurrentCustomer(), getMyOrders(), getWallet(), getDealBoxPass(), getDealBox()]);
   const active = orders.filter((o) => !["delivered", "cancelled", "returned"].includes(o.status));
+  const cheapestPlan = Math.min(deal.plans.monthly, deal.plans.quarterly, deal.plans.yearly);
   return (
     <div className="space-y-6">
       <section className="flex items-center gap-4 rounded-[24px] bg-ink p-5 text-white md:p-7">
@@ -39,7 +40,7 @@ export default async function AccountPage() {
           <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-bg-subtle text-muted"><Crown className="size-[22px]" strokeWidth={1.8} /></span>
           <div className="min-w-0 flex-1">
             <p className="text-[12px] font-bold uppercase tracking-[0.14em] text-muted">Join the Mana Deal Box</p>
-            <p className="mt-0.5 truncate text-[14px] font-semibold">Free delivery + daily deals · from ₹49</p>
+            <p className="mt-0.5 truncate text-[14px] font-semibold">Free delivery + daily deals · from {formatINR(cheapestPlan)}</p>
           </div>
           <ArrowRight className="size-4 shrink-0 text-muted" />
         </Link>

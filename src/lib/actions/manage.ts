@@ -479,7 +479,9 @@ export async function saveSetting(key: "shipping" | "payments" | "commission" | 
     if (key === "dealbox") value = normalizeDealBox(value as never) as unknown as Record<string, unknown>;
     const { error } = await (await createClient()).from("settings").upsert({ key, value }, { onConflict: "key" });
     if (error) throw new Error(error.message);
-    bust("/admin", "/cart", "/checkout", "/"); return { ok: true };
+    // /account/* also reads the dealbox config (deal-box page + dashboard chip);
+    // /deal-box-deals + /product/* read it for the member-price chip and discount rail.
+    bust("/admin", "/cart", "/checkout", "/", "/account", "/account/deal-box", "/deal-box-deals", "/product"); return { ok: true };
   });
 }
 export async function markNotificationsRead(): Promise<Result> {
