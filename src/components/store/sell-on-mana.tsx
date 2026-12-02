@@ -4,7 +4,7 @@ import { ProductImage } from "@/components/brand/product-image";
 
 /**
  * "Sell on ManaBrand" — a themed strip above the footer that tells makers and shop owners they can list their products.
- * Dark ink with pink accents so it reads as the brand's own voice, not a generic marketing block.
+ * White background with pink accents so it reads as part of the brand's light content sections.
  * Nothing animates on scroll; a single rise-in on first paint matches the other home sections.
  */
 
@@ -19,7 +19,7 @@ const PERKS = [
 
 export function SellOnMana() {
   return (
-    <section aria-labelledby="sell-h" data-round className="bg-ink text-white">
+    <section aria-labelledby="sell-h" data-round className="bg-white text-black">
       <div className="container-page py-14 md:py-20">
         <div className="grid items-center gap-10 md:grid-cols-[1.1fr_1fr] md:gap-14">
           {/* left: the pitch */}
@@ -28,7 +28,7 @@ export function SellOnMana() {
             <h2 id="sell-h" className="mt-3 font-display text-[36px] font-extrabold leading-[1.05] tracking-tight md:text-5xl">
               Sell on <span className="text-primary">ManaBrand</span>
             </h2>
-            <p className="mt-4 max-w-xl text-[15px] leading-relaxed text-white/70 md:text-base">
+            <p className="mt-4 max-w-xl text-[15px] leading-relaxed text-black/65 md:text-base">
               Already making clothes, running a shop, or sewing to order in your home? Join Ichapuram&rsquo;s own fashion marketplace
               and reach every shopper in town — with delivery, payments and support handled for you.
             </p>
@@ -42,16 +42,16 @@ export function SellOnMana() {
               </Link>
               <Link
                 href="/seller/login"
-                className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/5 px-5 py-3 text-sm font-semibold text-white/85 transition-colors hover:border-white/50 hover:bg-white/10"
+                className="inline-flex items-center gap-2 rounded-full border border-black/15 bg-white px-5 py-3 text-sm font-semibold text-black transition-colors hover:border-black hover:bg-black hover:text-white"
               >
                 Seller sign in
               </Link>
             </div>
 
-            <ul className="mt-7 grid grid-cols-3 gap-4 border-t border-white/10 pt-6 text-center text-xs text-white/60 md:max-w-md md:text-left">
-              <li><p className="text-xl font-extrabold text-white tabular md:text-2xl">0</p><p className="mt-0.5 leading-snug">Listing fee</p></li>
-              <li><p className="text-xl font-extrabold text-white tabular md:text-2xl">48h</p><p className="mt-0.5 leading-snug">Delivery, handled</p></li>
-              <li><p className="text-xl font-extrabold text-white tabular md:text-2xl">Weekly</p><p className="mt-0.5 leading-snug">Payouts</p></li>
+            <ul className="mt-7 grid grid-cols-3 gap-4 border-t border-black/10 pt-6 text-center text-xs text-black/60 md:max-w-md md:text-left">
+              <li><p className="text-xl font-extrabold text-black tabular md:text-2xl">0</p><p className="mt-0.5 leading-snug">Listing fee</p></li>
+              <li><p className="text-xl font-extrabold text-black tabular md:text-2xl">48h</p><p className="mt-0.5 leading-snug">Delivery, handled</p></li>
+              <li><p className="text-xl font-extrabold text-black tabular md:text-2xl">Weekly</p><p className="mt-0.5 leading-snug">Payouts</p></li>
             </ul>
           </div>
 
@@ -61,14 +61,14 @@ export function SellOnMana() {
               <article
                 key={p.title}
                 style={{ "--i": i } as React.CSSProperties}
-                className="group flex items-start gap-3 rounded-[22px] border border-white/10 bg-white/[0.04] p-4 transition-colors hover:border-primary/60 md:p-5"
+                className="group flex items-start gap-3 rounded-[22px] border border-black/10 bg-neutral-50 p-4 transition-colors hover:border-primary hover:bg-white md:p-5"
               >
-                <span className="grid size-10 shrink-0 place-items-center rounded-2xl bg-primary/15 text-primary transition-colors group-hover:bg-primary group-hover:text-white">
+                <span className="grid size-10 shrink-0 place-items-center rounded-2xl bg-primary/10 text-primary transition-colors group-hover:bg-primary group-hover:text-white">
                   <p.icon className="size-5" strokeWidth={1.9} />
                 </span>
                 <div className="min-w-0">
                   <h3 className="text-sm font-bold">{p.title}</h3>
-                  <p className="mt-0.5 text-[12.5px] leading-relaxed text-white/60">{p.text}</p>
+                  <p className="mt-0.5 text-[12.5px] leading-relaxed text-black/60">{p.text}</p>
                 </div>
               </article>
             ))}
@@ -76,7 +76,7 @@ export function SellOnMana() {
         </div>
 
         {/* bottom: a long thin strip of product photos drifting across the width — very subtle, decorative */}
-        <div aria-hidden className="mt-12 flex gap-3 overflow-hidden rounded-[28px] border border-white/10 bg-white/[0.03] p-3 md:mt-14">
+        <div aria-hidden className="mt-12 flex gap-3 overflow-hidden rounded-[28px] border border-black/10 bg-neutral-50 p-3 md:mt-14">
           {["saree", "kurti", "jeans", "shirt", "jacket", "dress"].map((k, i) => (
             <span key={k + i} className="relative aspect-[3/4] w-[90px] shrink-0 overflow-hidden rounded-xl md:w-[110px]">
               <ProductImage photo={k as never} seed={`sell-${k}-${i}`} rounded={false} />
