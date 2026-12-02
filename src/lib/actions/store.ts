@@ -423,6 +423,42 @@ export async function getMyReferral(): Promise<ReferralSummary> {
   } catch { return empty; }
 }
 
+/* ============================================================ Deal Box passes — admin */
+export interface AdminDealBoxPassRow { id: string; user: { id: string; name: string; email: string; phone: string | null }; plan: DealPlan; amount: number; startedAt: string; expiresAt: string; active: boolean; daysLeft: number }
+export interface AdminDealBoxSummary { totalPasses: number; activeMembers: number; totalRevenueInr: number; byPlan: { monthly: number; quarterly: number; yearly: number } }
+/** Admin view: every Deal Box pass ever bought + a small summary. Read-only. Admin-only via actor role check. */
+export async function adminGetDealBoxPasses(): Promise<{ passes: AdminDealBoxPassRow[]; summary: AdminDealBoxSummary }> {
+  const empty = { passes: [], summary: { totalPasses: 0, activeMembers: 0, totalRevenueInr: 0, byPlan: { monthly: 0, quarterly: 0, yearly: 0 } } };
+  try {
+    const supabase = await createClient();
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user || (user.app_metadata as { role?: string })?.role !== "admin") return empty;
+    const admin = createAdminClient();
+    const { data: rows } = await admin.from("dealbox_passes").select("id, user_id, plan, amount, started_at, expires_at").order("started_at", { ascending: false }).limit(500);
+    const list = (rows ?? []) as { id: string; user_id: string; plan: DealPlan; amount: number; started_at: string; expires_at: string }[];
+    const userIds = [...new Set(list.map((r) => r.user_id))];
+    const { data: profs } = userIds.length ? await admin.from("profiles").select("id, full_name, email, phone").in("id", userIds) : { data: [] };
+    const byId = new Map(((profs ?? []) as { id: string; full_name: string | null; email: string | null; phone: string | null }[]).map((p) => [p.id, p]));
+    const now = Date.now();
+    const passes: AdminDealBoxPassRow[] = list.map((r) => {
+      const p = byId.get(r.user_id);
+      const expMs = new Date(r.expires_at).getTime();
+      return {
+        id: r.id,
+        user: { id: r.user_id, name: p?.full_name ?? "—", email: p?.email ?? "—", phone: p?.phone ?? null },
+        plan: r.plan, amount: r.amount, startedAt: r.started_at, expiresAt: r.expires_at,
+        active: expMs > now,
+        daysLeft: Math.max(0, Math.ceil((expMs - now) / 86400e3)),
+      };
+    });
+    const byPlan = { monthly: 0, quarterly: 0, yearly: 0 };
+    let totalRevenueInr = 0;
+    for (const r of list) { byPlan[r.plan] += 1; totalRevenueInr += r.amount; }
+    const activeMembers = new Set(passes.filter((p) => p.active).map((p) => p.user.id)).size;
+    return { passes, summary: { totalPasses: list.length, activeMembers, totalRevenueInr, byPlan } };
+  } catch { return empty; }
+}
+
 /* ============================================================ referrals — admin */
 export interface AdminReferralRow { id: string; referrer: { id: string; name: string; email: string; code: string | null }; referred: { id: string; name: string; email: string; createdAt: string }; firstOrderId: string | null; firstOrderNumber: string | null; reward: number; createdAt: string }
 export interface AdminReferralInviter { id: string; name: string; email: string; code: string; invited: number; converted: number; earnedInr: number }

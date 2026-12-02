@@ -12,7 +12,20 @@ import { passwordError } from "@/lib/auth/validation";
 import { toast } from "@/lib/stores";
 import { cn } from "@/lib/utils";
 
-const cats = ["Men's Fashion", "Women's Fashion", "Footwear (coming soon)"];
+/** What kind of business the seller runs. Picked at signup so the admin can route approvals and open the right category.
+ *  Clothing is the flagship — the rest open as more sellers come on board. */
+const cats = [
+  "Men's Fashion",
+  "Women's Fashion",
+  "Kids & Baby",
+  "Footwear",
+  "Bags & Accessories",
+  "Jewellery",
+  "Home & Decor",
+  "Gifts",
+  "Beauty & Wellness",
+  "Other",
+];
 const STEPS = ["Business", "Verify", "Store"];
 type V = Record<string, string>;
 
@@ -91,7 +104,9 @@ export function RegisterWizard() {
             <Field label="City" htmlFor="rc" error={errs.city}><Input id="rc" autoComplete="address-level2" value={v.city} onChange={(e) => set("city", e.target.value)} invalid={!!errs.city} /></Field>
           </div>
           <Field label="Create a password" htmlFor="rpw" error={errs.password} hint="You’ll use your email and this password to sign in."><Input id="rpw" type="password" autoComplete="new-password" value={v.password} onChange={(e) => set("password", e.target.value)} invalid={!!errs.password} /></Field>
-          <fieldset><legend className="mb-2 text-[13px] font-medium">What will you sell? {errs.cats && <span className="font-normal text-danger">— {errs.cats}</span>}</legend>
+          <fieldset>
+            <legend className="mb-1 text-[13px] font-medium">What will you sell? {errs.cats && <span className="font-normal text-danger">— {errs.cats}</span>}</legend>
+            <p className="mb-2 text-[12px] text-muted">Pick one or more. Clothing is live today; the others open as more sellers join — pick &ldquo;Other&rdquo; if your category isn&rsquo;t listed.</p>
             <div className="flex flex-wrap gap-2">{cats.map((c) => <button type="button" key={c} aria-pressed={selCats.includes(c)} onClick={() => { setSelCats((l) => (l.includes(c) ? l.filter((x) => x !== c) : [...l, c])); setErrs((e) => ({ ...e, cats: "" })); }} className={cn("h-11 rounded-full border px-5 text-sm font-medium", selCats.includes(c) ? "border-primary bg-primary text-primary-fg" : "border-line-strong bg-card hover:bg-bg-subtle")}>{c}</button>)}</div>
           </fieldset>
           <div className="mt-2 grid grid-cols-3 gap-2.5 text-center text-xs">

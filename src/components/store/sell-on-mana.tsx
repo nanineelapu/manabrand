@@ -1,11 +1,11 @@
 import Link from "next/link";
-import { ArrowRight, Boxes, LineChart, Megaphone, Store, Truck, Wallet } from "lucide-react";
+import { ArrowRight, Boxes, LineChart, Megaphone, Shirt, Sparkles, Store, Truck, Wallet } from "lucide-react";
 import { ProductImage } from "@/components/brand/product-image";
 
 /**
- * "Sell on ManaBrand" — a themed strip above the footer that tells makers and shop owners they can list their products.
+ * "Sell on ManaBrand" — a themed strip above the footer that tells any small business they can list on ManaBrand.
+ * Clothing is the flagship, but the marketplace is open to footwear, bags, home & decor, gifts, beauty, etc.
  * White background with pink accents so it reads as part of the brand's light content sections.
- * Nothing animates on scroll; a single rise-in on first paint matches the other home sections.
  */
 
 const PERKS = [
@@ -16,6 +16,18 @@ const PERKS = [
   { icon: Boxes,      title: "Simple listings",   text: "Add a product in minutes with photos, sizes and colours." },
   { icon: Store,      title: "Your own storefront", text: "A dedicated seller page with your logo, story and reviews." },
 ] as const;
+
+/** "What can you sell?" — clothing is called out as the flagship; the rest shows this is a true marketplace. */
+const CATEGORIES: { label: string; flagship?: boolean }[] = [
+  { label: "Clothing & Fashion", flagship: true },
+  { label: "Footwear" },
+  { label: "Bags & Accessories" },
+  { label: "Jewellery" },
+  { label: "Home & Decor" },
+  { label: "Gifts" },
+  { label: "Beauty & Wellness" },
+  { label: "Kids & Baby" },
+];
 
 export function SellOnMana() {
   return (
@@ -29,8 +41,9 @@ export function SellOnMana() {
               Sell on <span className="text-primary">ManaBrand</span>
             </h2>
             <p className="mt-4 max-w-xl text-[15px] leading-relaxed text-black/65 md:text-base">
-              Already making clothes, running a shop, or sewing to order in your home? Join Ichapuram&rsquo;s own fashion marketplace
-              and reach every shopper in town — with delivery, payments and support handled for you.
+              Run a <b className="text-black">boutique, footwear shop, gift store, home decor studio</b> or any small business in town?
+              Open your storefront on Ichapuram&rsquo;s own marketplace and reach every shopper nearby — we handle delivery, payments and support.
+              Clothing leads today, but we&rsquo;re open to every category a local business sells.
             </p>
 
             <div className="mt-7 flex flex-wrap items-center gap-3">
@@ -46,6 +59,24 @@ export function SellOnMana() {
               >
                 Seller sign in
               </Link>
+            </div>
+
+            {/* "What can you sell?" — clothing is the current flagship; the rest is coming on as sellers join */}
+            <div className="mt-7">
+              <p className="mb-3 flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.18em] text-black/50"><Sparkles className="size-3.5 text-primary" /> What can you sell?</p>
+              <ul className="flex flex-wrap gap-2">
+                {CATEGORIES.map((c) => (
+                  <li key={c.label}>
+                    <span className={c.flagship
+                      ? "inline-flex items-center gap-1.5 rounded-full bg-primary px-3 py-1.5 text-[12px] font-bold text-white"
+                      : "inline-flex items-center rounded-full border border-black/15 bg-neutral-50 px-3 py-1.5 text-[12px] font-semibold text-black/75"}>
+                      {c.flagship && <Shirt className="size-3.5" />}
+                      {c.label}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+              <p className="mt-2 text-[11.5px] text-black/50">Have something else? <Link href="/contact" className="font-semibold text-primary underline underline-offset-2">Tell us</Link> and we&rsquo;ll open the category for you.</p>
             </div>
 
             <ul className="mt-7 grid grid-cols-3 gap-4 border-t border-black/10 pt-6 text-center text-xs text-black/60 md:max-w-md md:text-left">
