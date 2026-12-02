@@ -179,7 +179,7 @@ export const sellerDecisionEmail = (o: { store: string; owner: string; status: "
 
 /* ------------------------------------------------------- mana deal box pass */
 /** Confirmation after a shopper pays for a Mana Deal Box pass. Uses the brand shell + a pink "pass card". */
-export const dealBoxPassEmail = (o: { name: string; planLabel: string; amount: number; expiresAt: string; siteUrl: string }): Mail => {
+export const dealBoxPassEmail = (o: { name: string; planLabel: string; amount: number; expiresAt: string; siteUrl: string; memberDiscountPct?: number }): Mail => {
   const until = new Date(o.expiresAt).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" });
   return mail(`Mana Deal Box pass active · ${o.planLabel}`, layout({
     title: "Your Deal Box pass is active", preheader: `${o.planLabel} pass · active until ${until}.`, siteUrl: o.siteUrl,
@@ -197,9 +197,9 @@ export const dealBoxPassEmail = (o: { name: string; planLabel: string; amount: n
       `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:6px 0 14px">
         <tr><td style="padding:6px 0;color:${BRAND.ink}">🎁  Daily members-only Deal Box</td></tr>
         <tr><td style="padding:6px 0;color:${BRAND.ink}">🚚  Free delivery on every order</td></tr>
-        <tr><td style="padding:6px 0;color:${BRAND.ink}">⚡  Early access to new styles and festive drops</td></tr>
+        <tr><td style="padding:6px 0;color:${BRAND.ink}">⚡  ${o.memberDiscountPct ?? 50}% off on hand-picked member deals — applied at checkout</td></tr>
       </table>` +
-      button(`${o.siteUrl}/shop`, "Shop with free delivery"),
+      button(`${o.siteUrl}/deal-box-deals`, "See member deals"),
   }));
 };
 

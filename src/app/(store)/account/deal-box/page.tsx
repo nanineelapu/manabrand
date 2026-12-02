@@ -41,7 +41,7 @@ export default async function AccountDealBoxPage() {
             <div className="rounded-ctl border border-primary/15 bg-white p-4"><p className="text-[11px] font-semibold uppercase tracking-wider text-muted">Paid</p><p className="mt-1 text-[15px] font-bold tabular">{formatINR(active.amount)}</p></div>
           </div>
           <ul className="mt-5 grid gap-2 text-[13px] text-black/75">
-            {[{ icon: Gift, text: "Members-only Deal Box, open 24/7" }, { icon: Truck, text: "Free delivery on every order" }, { icon: Zap, text: "Early access to new styles and festive drops" }].map(({ icon: I, text }) => (
+            {[{ icon: Gift, text: "Members-only Deal Box, open 24/7" }, { icon: Truck, text: "Free delivery on every order" }, { icon: Zap, text: `${cfg.memberDiscountPct}% off on hand-picked member deals · applied at checkout` }].map(({ icon: I, text }) => (
               <li key={text} className="flex items-center gap-2.5"><I className="size-4 text-primary" /> {text}</li>
             ))}
           </ul>

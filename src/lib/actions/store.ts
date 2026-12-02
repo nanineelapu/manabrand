@@ -351,7 +351,7 @@ export async function confirmDealBoxPayment(input: { plan: DealPlan; rzpOrderId:
       if (buyer?.email) {
         const site = siteUrl();
         const planLabel = PLAN_LABEL[input.plan];
-        await sendEmail({ to: buyer.email, ...dealBoxPassEmail({ name: buyer.full_name || "there", planLabel, amount, expiresAt, siteUrl: site }) });
+        await sendEmail({ to: buyer.email, ...dealBoxPassEmail({ name: buyer.full_name || "there", planLabel, amount, expiresAt, siteUrl: site, memberDiscountPct: cfg.memberDiscountPct }) });
         const admins = ADMIN_ORDER_EMAILS();
         if (admins.length) await sendEmail({ to: admins, ...dealBoxPassAdminEmail({ planLabel, amount, buyerEmail: buyer.email, buyerName: buyer.full_name || "", siteUrl: site }) });
       }

@@ -11,10 +11,17 @@ import { toast } from "@/lib/stores";
 import { cn } from "@/lib/utils";
 import type { Product } from "@/types";
 
-const perks = (label: string, allDay: boolean) => [
+const perks = (label: string, allDay: boolean, memberDiscountPct: number, memberDealCount: number) => [
   { icon: Gift, title: allDay ? "Deal box open 24/7" : "Daily magic-hour deal", desc: allDay ? "A members-only fashion deal box, open any time of day, every day of the week." : `A fresh members-only fashion deal box opens every day, ${label}.` },
   { icon: Truck, title: "Free delivery", desc: "No delivery fee on any order, all year." },
-  { icon: Zap, title: "Early access", desc: "First look at new styles and festive drops." },
+  {
+    icon: Zap,
+    title: `${memberDiscountPct}% off on member deals`,
+    desc: memberDealCount > 0
+      ? `Instant ${memberDiscountPct}% off on ${memberDealCount} hand-picked product${memberDealCount === 1 ? "" : "s"} — applied automatically at checkout.`
+      : `Hand-picked products at ${memberDiscountPct}% off — your member price is applied automatically at checkout.`,
+    href: "/deal-box-deals" as const,
+  },
 ] as const;
 
 /** Live status of the daily magic hours: "Live now · ends in …" or "Opens in …". Client-only so it never mismatches on hydration. */
@@ -158,14 +165,24 @@ export function ManaDealBox({ config, picks = [], activePass = null }: { config:
           <div className="grid min-w-0 gap-3">
             <MagicClock cfg={config} />
             <ul className="rise grid min-w-0 gap-3">
-              {perks(label, config.allDay).map((k, i) => (
-                <li key={k.title} style={{ "--i": i } as React.CSSProperties}>
-                  <div className="flex items-center gap-4 rounded-[22px] border border-black/10 bg-white p-4 transition-colors hover:border-primary md:p-5">
-                    <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-black text-white"><k.icon className="size-[22px]" strokeWidth={1.8} /></span>
-                    <div className="min-w-0"><h3 className="text-[16px] font-extrabold tracking-tight">{k.title}</h3><p className="mt-0.5 text-[13px] leading-relaxed text-black/60">{k.desc}</p></div>
-                  </div>
-                </li>
-              ))}
+              {perks(label, config.allDay, config.memberDiscountPct, config.memberDealIds.length).map((k, i) => {
+                const isLink = "href" in k;
+                const inner = (
+                  <>
+                    <span className={cn("grid size-12 shrink-0 place-items-center rounded-2xl text-white", isLink ? "bg-primary" : "bg-black")}><k.icon className="size-[22px]" strokeWidth={1.8} /></span>
+                    <div className="min-w-0 flex-1"><h3 className="text-[16px] font-extrabold tracking-tight">{k.title}</h3><p className="mt-0.5 text-[13px] leading-relaxed text-black/60">{k.desc}</p></div>
+                    {isLink && <ArrowRight className="size-4 shrink-0 text-primary" />}
+                  </>
+                );
+                const className = "flex items-center gap-4 rounded-[22px] border border-black/10 bg-white p-4 transition-colors hover:border-primary md:p-5";
+                return (
+                  <li key={k.title} style={{ "--i": i } as React.CSSProperties}>
+                    {isLink
+                      ? <Link href={k.href} className={cn(className, "hover:bg-primary/5")}>{inner}</Link>
+                      : <div className={className}>{inner}</div>}
+                  </li>
+                );
+              })}
             </ul>
           </div>
 
@@ -179,7 +196,7 @@ export function ManaDealBox({ config, picks = [], activePass = null }: { config:
               </div>
               <p className="mt-1 text-[13px] text-black/60">Renews {untilStr}</p>
               <ul className="mt-5 grid gap-2 text-[13px] text-black/75">
-                {[config.allDay ? "Deal box open 24/7" : `Daily deal box, ${label}`, "Free delivery on every order", "Early access to limited drops"].map((t) => (
+                {[config.allDay ? "Deal box open 24/7" : `Daily deal box, ${label}`, "Free delivery on every order", `${config.memberDiscountPct}% off on member deals`].map((t) => (
                   <li key={t} className="flex items-center gap-2.5"><Check className="size-4 shrink-0 text-primary" strokeWidth={3} />{t}</li>
                 ))}
               </ul>
@@ -194,7 +211,7 @@ export function ManaDealBox({ config, picks = [], activePass = null }: { config:
                 ))}
               </div>
               <ul className="mt-5 grid gap-2 text-[13px] text-black/75">
-                {[config.allDay ? "Deal box open 24/7" : `Daily deal box, ${label}`, "Free delivery on every order", "Early access to limited drops"].map((t) => (
+                {[config.allDay ? "Deal box open 24/7" : `Daily deal box, ${label}`, "Free delivery on every order", `${config.memberDiscountPct}% off on member deals`].map((t) => (
                   <li key={t} className="flex items-center gap-2.5"><Check className="size-4 shrink-0 text-primary" strokeWidth={3} />{t}</li>
                 ))}
               </ul>
