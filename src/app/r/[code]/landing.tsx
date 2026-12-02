@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { ArrowRight, Download, Gift, Share, Smartphone, UserPlus, X } from "lucide-react";
 import { useInstallApp } from "@/components/store/install-app";
 
@@ -10,10 +10,8 @@ import { useInstallApp } from "@/components/store/install-app";
 export function ReferralLanding({ code, inviterName }: { code: string; inviterName: string | null }) {
   const app = useInstallApp();
   const [showIOS, setShowIOS] = useState(false);
-  const [installed, setInstalled] = useState(false);
-
-  // If they're already running the installed app, skip straight to sign-up with the code attached.
-  useEffect(() => { if (app.installed) setInstalled(true); }, [app.installed]);
+  // "installed" is a derived view of app.installed — no local mirror needed
+  const installed = app.installed;
 
   const install = async () => {
     if (app.canPrompt) { await app.install(); return; }

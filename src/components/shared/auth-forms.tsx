@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useState, useTransition } from "react";
+import { useMemo, useState, useTransition } from "react";
 import { AlertCircle, Eye, EyeOff, Gift, Lock, Mail, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Checkbox, Field, Input } from "@/components/ui/form";
@@ -127,13 +127,13 @@ export function RegisterForm({ next }: { next?: string }) {
   const [fields, setFields] = useState<Record<string, string>>({});
   const [v, setV] = useState({ name: "", phone: "", email: "", pin: "", confirmPin: "", terms: false });
   const [welcomeData, setWelcomeData] = useState<{ open: boolean; name: string; target: string } | null>(null);
-  const [ref, setRef] = useState<string>("");
-
-  // Referral code comes from (1) ?ref=XXX in the URL or (2) the mb_ref cookie set by /r/[code]
-  useEffect(() => {
+  // Referral code comes from (1) ?ref=XXX in the URL or (2) the mb_ref cookie set by /r/[code].
+  // Derived (not stored) so React stays happy about purity and we never setState inside an effect.
+  const ref = useMemo(() => {
     const q = (searchParams?.get("ref") ?? "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 16);
-    if (q) { setRef(q); return; }
-    try { const m = document.cookie.match(/(?:^|;\s*)mb_ref=([A-Z0-9]{4,16})/i); if (m) setRef(m[1].toUpperCase()); } catch { /* ignore */ }
+    if (q) return q;
+    if (typeof document === "undefined") return "";
+    try { const m = document.cookie.match(/(?:^|;\s*)mb_ref=([A-Z0-9]{4,16})/i); return m ? m[1].toUpperCase() : ""; } catch { return ""; }
   }, [searchParams]);
 
   const set = (k: keyof typeof v, val: string | boolean) => { setV((p) => ({ ...p, [k]: val })); setFields((e) => ({ ...e, [k]: "" })); };

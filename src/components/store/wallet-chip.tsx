@@ -16,7 +16,7 @@ export function WalletChip({ variant = "desktop" }: { variant?: "desktop" | "mob
   const [balance, setBalance] = useState<number | null>(null);
 
   useEffect(() => {
-    if (!signedIn) { setBalance(null); return; }
+    if (!signedIn) return;
     let cancelled = false;
     (async () => { const b = await getWalletBalance(); if (!cancelled) setBalance(b); })();
     return () => { cancelled = true; };

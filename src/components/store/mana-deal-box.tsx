@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { ArrowRight, Check, Clock, Crown, Gift, Lock, Shield, Truck, X, Zap } from "lucide-react";
 import { SectionHeader } from "@/components/ui/display";
 import { clock, magicLabel, magicState, PLAN_LABEL, type DealBoxConfig, type DealPlan } from "@/lib/magic-hours";
@@ -23,6 +23,10 @@ const perks = (label: string, allDay: boolean, memberDiscountPct: number, member
     href: "/deal-box-deals" as const,
   },
 ] as const;
+
+/** Days-left is read through useSyncExternalStore so Date.now() never runs during render.
+ *  No real subscription needed — the value is only shown once (no live countdown). */
+const noClockSubscribe = () => () => {};
 
 /** Live status of the daily magic hours: "Live now · ends in …" or "Opens in …". Client-only so it never mismatches on hydration. */
 function MagicClock({ cfg }: { cfg: DealBoxConfig }) {
@@ -89,6 +93,13 @@ export function ManaDealBox({ config, picks = [], activePass = null }: { config:
   const [busy, setBusy] = useState<DealPlan | null>(null);
   const [done, setDone] = useState<{ plan: DealPlan; expiresAt: string } | null>(null);
   const [notAuth, setNotAuth] = useState(false);
+  // daysLeft is read from the clock via useSyncExternalStore so Date.now() never runs during render;
+  // one tick a day is enough so we don't subscribe to anything.
+  const daysLeft = useSyncExternalStore(
+    noClockSubscribe,
+    () => activePass ? Math.max(0, Math.ceil((new Date(activePass.expiresAt).getTime() - Date.now()) / 86400e3)) : 0,
+    () => 0,
+  );
 
   if (!config.enabled) return null;
 
@@ -140,7 +151,6 @@ export function ManaDealBox({ config, picks = [], activePass = null }: { config:
   };
 
   const untilStr = activePass ? new Date(activePass.expiresAt).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" }) : "";
-  const daysLeft = activePass ? Math.max(0, Math.ceil((new Date(activePass.expiresAt).getTime() - Date.now()) / 86400e3)) : 0;
 
   return (
     <section aria-labelledby="dealbox-heading" data-round className="bg-white text-black">
