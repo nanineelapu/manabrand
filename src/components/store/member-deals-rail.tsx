@@ -13,7 +13,7 @@ export function MemberDealsRail({ products, discountPct, isMember }: { products:
   if (!products.length) return null;
 
   return (
-    <section aria-labelledby="member-deals-h" data-round className="bg-primary/5">
+    <section aria-labelledby="member-deals-h" data-round className="bg-gradient-to-b from-primary/5 to-white">
       <div className="container-page py-12 md:py-16">
         <SectionHeader
           id="member-deals-h"

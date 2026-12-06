@@ -22,7 +22,7 @@ export default async function DealBoxDealsPage() {
   return (
     <main className="container-page py-8 md:py-12">
       {/* header */}
-      <header className="rounded-none border border-primary/25 bg-primary/5 p-6 md:p-10">
+      <header className="rounded-none border border-primary/25 bg-gradient-to-br from-primary/10 via-primary/5 to-transparent p-6 md:p-10">
         <div className="flex items-center gap-2 text-[12px] font-bold uppercase tracking-[0.14em] text-primary">
           <Crown className="size-4" /> Deal Box members
         </div>

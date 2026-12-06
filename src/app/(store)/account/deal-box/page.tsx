@@ -27,7 +27,7 @@ export default async function AccountDealBoxPage() {
       <AccountPageHeader title="Mana Deal Box" subtitle={active ? "Your membership is active." : "You don’t have an active pass yet."} />
 
       {active ? (
-        <section className="overflow-hidden rounded-none border border-primary/25 bg-primary/5 p-5 md:p-7">
+        <section className="overflow-hidden rounded-none border border-primary/25 bg-gradient-to-br from-primary/10 via-primary/5 to-transparent p-5 md:p-7">
           <div className="flex items-center gap-3">
             <span className="grid size-11 place-items-center rounded-none bg-primary text-white"><Crown className="size-[22px]" strokeWidth={1.9} /></span>
             <div>

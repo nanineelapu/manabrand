@@ -27,7 +27,7 @@ export function ReferralShare({ summary }: { summary: ReferralSummary }) {
   return (
     <div className="space-y-5">
       {/* hero card */}
-      <section className="overflow-hidden rounded-none border border-primary/25 bg-primary/5 p-5 md:p-7">
+      <section className="overflow-hidden rounded-none border border-primary/25 bg-gradient-to-br from-primary/10 via-primary/5 to-transparent p-5 md:p-7">
         <div className="flex items-center gap-3">
           <span className="grid size-11 place-items-center rounded-none bg-primary text-white"><Gift className="size-[22px]" strokeWidth={1.9} /></span>
           <div><p className="text-[12px] font-bold uppercase tracking-[0.14em] text-primary">Your referral link</p><p className="mt-0.5 text-lg font-black tracking-tight">Earn ₹50 per friend</p></div>
