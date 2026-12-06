@@ -28,209 +28,209 @@ const Ctx = createContext<Sel | null>(null);
 const useSel = () => { const c = useContext(Ctx); if (!c) throw new Error("outside provider"); return c; };
 
 export function ProductSelection({ product, children }: { product: Product; children: React.ReactNode }) {
-  const [color, setColor] = useState(0);
-  const [size, setSize] = useState<string | null>(product.sizes.length === 1 ? product.sizes[0] : null);
-  const [sizeError, setSizeError] = useState(false);
-  return <Ctx.Provider value={{ color, setColor, size, setSize, sizeError, setSizeError }}>{children}</Ctx.Provider>;
+ const [color, setColor] = useState(0);
+ const [size, setSize] = useState<string | null>(product.sizes.length === 1 ? product.sizes[0] : null);
+ const [sizeError, setSizeError] = useState(false);
+ return <Ctx.Provider value={{ color, setColor, size, setSize, sizeError, setSizeError }}>{children}</Ctx.Provider>;
 }
 
 /* ------------------------------ Gallery ------------------------------ */
 export function ProductGallery({ product }: { product: Product }) {
-  const { color } = useSel();
-  const [active, setActive] = useState(0);
-  const scroller = useRef<HTMLDivElement>(null);
-  const views = product.images.length ? product.images.map((_, i) => i) : [0, 1, 2, 3];
-  const hex = product.colors[color].hex;
+ const { color } = useSel();
+ const [active, setActive] = useState(0);
+ const scroller = useRef<HTMLDivElement>(null);
+ const views = product.images.length ? product.images.map((_, i) => i) : [0, 1, 2, 3];
+ const hex = product.colors[color].hex;
 
-  const jump = (i: number) => { setActive(i); const el = scroller.current; if (el) el.scrollTo({ left: i * el.clientWidth, behavior: "smooth" }); };
+ const jump = (i: number) => { setActive(i); const el = scroller.current; if (el) el.scrollTo({ left: i * el.clientWidth, behavior: "smooth" }); };
 
-  return (
-    <div className="lg:grid lg:grid-cols-[84px_1fr] lg:gap-4">
-      {/* desktop thumbs */}
-      <div className="hidden flex-col gap-3 lg:flex" role="tablist" aria-label="Product images">
-        {views.map((v) => (
-          <button key={v} role="tab" aria-selected={active === v} aria-label={`View ${v + 1}`} onClick={() => setActive(v)}
-            className={cn("aspect-[3/4] overflow-hidden rounded-none border-2 transition-all", active === v ? "border-primary" : "border-transparent opacity-70 hover:opacity-100")}>
-            <ProductImage photo={product.photo} seed={product.id} color={hex} view={v} src={product.images[v]} />
-          </button>
-        ))}
-      </div>
+ return (
+ <div className="lg:grid lg:grid-cols-[84px_1fr] lg:gap-4">
+ {/* desktop thumbs */}
+ <div className="hidden flex-col gap-3 lg:flex" role="tablist" aria-label="Product images">
+ {views.map((v) => (
+ <button key={v} role="tab" aria-selected={active === v} aria-label={`View ${v + 1}`} onClick={() => setActive(v)}
+ className={cn("aspect-[3/4] overflow-hidden rounded-none border-2 transition-all", active === v ? "border-primary" : "border-transparent opacity-70 hover:opacity-100")}>
+ <ProductImage photo={product.photo} seed={product.id} color={hex} view={v} src={product.images[v]} />
+ </button>
+ ))}
+ </div>
 
-      {/* mobile: swipe · desktop: single large image */}
-      <div className="relative -mx-4 md:mx-0">
-        <div ref={scroller} className="no-scrollbar flex snap-x snap-mandatory overflow-x-auto lg:hidden"
-          onScroll={(e) => { const el = e.currentTarget; setActive(Math.round(el.scrollLeft / el.clientWidth)); }}>
-          {views.map((v) => (
-            <div key={v} className="aspect-[3/4] max-h-[46vh] w-full shrink-0 snap-center overflow-hidden bg-neutral-50 md:aspect-[3/4] md:max-h-none md:rounded-3xl">
-              <ProductImage photo={product.photo} seed={product.id} color={hex} view={v} src={product.images[v]} rounded={false} title={`${product.name} — view ${v + 1}`} className="[&_img]:!object-contain" />
-            </div>
-          ))}
-        </div>
-        <div className="hidden aspect-[3/4] overflow-hidden rounded-3xl bg-neutral-50 lg:block">
-          <ProductImage photo={product.photo} seed={product.id} color={hex} view={active} src={product.images[active]} title={product.name} className="[&_img]:!object-contain" />
-        </div>
-        <div className="absolute right-3 top-3 flex gap-2 lg:right-4 lg:top-4">
-          <WishlistButton productId={product.id} className="size-10 sm:size-11" />
-        </div>
-        <span className="absolute bottom-2 left-3 rounded-none bg-black/60 px-2 py-0.5 text-[11px] font-medium text-white tabular backdrop-blur-sm lg:hidden">{active + 1} / {views.length}</span>
-      </div>
+ {/* mobile: swipe · desktop: single large image */}
+ <div className="relative -mx-4 md:mx-0">
+ <div ref={scroller} className="no-scrollbar flex snap-x snap-mandatory overflow-x-auto lg:hidden"
+ onScroll={(e) => { const el = e.currentTarget; setActive(Math.round(el.scrollLeft / el.clientWidth)); }}>
+ {views.map((v) => (
+ <div key={v} className="aspect-[3/4] max-h-[46vh] w-full shrink-0 snap-center overflow-hidden bg-neutral-50 md:aspect-[3/4] md:max-h-none md:rounded-3xl">
+ <ProductImage photo={product.photo} seed={product.id} color={hex} view={v} src={product.images[v]} rounded={false} title={`${product.name} — view ${v + 1}`} className="[&_img]:!object-contain" />
+ </div>
+ ))}
+ </div>
+ <div className="hidden aspect-[3/4] overflow-hidden rounded-3xl bg-neutral-50 lg:block">
+ <ProductImage photo={product.photo} seed={product.id} color={hex} view={active} src={product.images[active]} title={product.name} className="[&_img]:!object-contain" />
+ </div>
+ <div className="absolute right-3 top-3 flex gap-2 lg:right-4 lg:top-4">
+ <WishlistButton productId={product.id} className="size-10 sm:size-11" />
+ </div>
+ <span className="absolute bottom-2 left-3 rounded-none bg-black/60 px-2 py-0.5 text-[11px] font-medium text-white tabular backdrop-blur-sm lg:hidden">{active + 1} / {views.length}</span>
+ </div>
 
-      {/* mobile sub photos thumbnail row */}
-      {views.length > 1 && (
-        <div className="no-scrollbar mt-2.5 flex items-center justify-center gap-2 overflow-x-auto px-2 lg:hidden" role="tablist" aria-label="Product sub photos">
-          {views.map((v) => (
-            <button key={v} role="tab" aria-selected={active === v} aria-label={`View ${v + 1}`} onClick={() => jump(v)}
-              className={cn("size-12 shrink-0 overflow-hidden rounded-none border-2 bg-neutral-50 transition-all sm:size-14",
-                active === v ? "border-primary scale-105 shadow-sm" : "border-line opacity-65 hover:opacity-100")}>
-              <ProductImage photo={product.photo} seed={product.id} color={hex} view={v} src={product.images[v]} className="[&_img]:!object-contain" />
-            </button>
-          ))}
-        </div>
-      )}
-    </div>
-  );
+ {/* mobile sub photos thumbnail row */}
+ {views.length > 1 && (
+ <div className="no-scrollbar mt-2.5 flex items-center justify-center gap-2 overflow-x-auto px-2 lg:hidden" role="tablist" aria-label="Product sub photos">
+ {views.map((v) => (
+ <button key={v} role="tab" aria-selected={active === v} aria-label={`View ${v + 1}`} onClick={() => jump(v)}
+ className={cn("size-12 shrink-0 overflow-hidden rounded-none border-2 bg-neutral-50 transition-all sm:size-14",
+ active === v ? "border-primary scale-105 shadow-sm" : "border-line opacity-65 hover:opacity-100")}>
+ <ProductImage photo={product.photo} seed={product.id} color={hex} view={v} src={product.images[v]} className="[&_img]:!object-contain" />
+ </button>
+ ))}
+ </div>
+ )}
+ </div>
+ );
 }
 
 /* ------------------------------ Buy box ------------------------------ */
 export function BuyBox({ product, sellerName, sellerSlug }: { product: Product; sellerName: string; sellerSlug: string }) {
-  const { color, setColor, size, setSize, sizeError, setSizeError } = useSel();
-  const router = useRouter();
-  const add = useCart((s) => s.add);
-  const [guide, setGuide] = useState(false);
-  const [pin, setPin] = useState(""); const [pinMsg, setPinMsg] = useState<{ ok: boolean; text: string } | null>(null);
-  const sizeRef = useRef<HTMLDivElement>(null);
-  const off = discountPct(product.price, product.mrp);
-  const c = product.colors[color];
+ const { color, setColor, size, setSize, sizeError, setSizeError } = useSel();
+ const router = useRouter();
+ const add = useCart((s) => s.add);
+ const [guide, setGuide] = useState(false);
+ const [pin, setPin] = useState(""); const [pinMsg, setPinMsg] = useState<{ ok: boolean; text: string } | null>(null);
+ const sizeRef = useRef<HTMLDivElement>(null);
+ const off = discountPct(product.price, product.mrp);
+ const c = product.colors[color];
 
-  const commit = (goCheckout: boolean) => {
-    if (!size) {
-      setSizeError(true);
-      sizeRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
-      toast.error(`Please select a ${product.optionLabel.toLowerCase()}`);
-      return;
-    }
-    if (goCheckout) {   // Buy now: this one product only — the bag is not touched
-      setBuyNow({ productId: product.id, color: c.name, size, qty: 1 });
-      startRouteProgress();
-      router.push("/checkout?buy=1");
-      return;
-    }
-    add({ productId: product.id, color: c.name, size });
-    toast.success("Added to your bag", { label: "View bag", href: "/cart" });
-  };
+ const commit = (goCheckout: boolean) => {
+ if (!size) {
+ setSizeError(true);
+ sizeRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+ toast.error(`Please select a ${product.optionLabel.toLowerCase()}`);
+ return;
+ }
+ if (goCheckout) { // Buy now: this one product only — the bag is not touched
+ setBuyNow({ productId: product.id, color: c.name, size, qty: 1 });
+ startRouteProgress();
+ router.push("/checkout?buy=1");
+ return;
+ }
+ add({ productId: product.id, color: c.name, size });
+ toast.success("Added to your bag", { label: "View bag", href: "/cart" });
+ };
 
-  const checkPin = () => {
-    if (!/^\d{6}$/.test(pin)) { setPinMsg({ ok: false, text: "Enter a valid 6-digit pincode" }); return; }
-    setPinMsg(inServiceArea(pin) ? { ok: true, text: "Delivery within 48 hours · COD available" } : { ok: false, text: OUT_OF_AREA });
-  };
+ const checkPin = () => {
+ if (!/^\d{6}$/.test(pin)) { setPinMsg({ ok: false, text: "Enter a valid 6-digit pincode" }); return; }
+ setPinMsg(inServiceArea(pin) ? { ok: true, text: "Delivery within 48 hours · COD available" } : { ok: false, text: OUT_OF_AREA });
+ };
 
-  const low = size ? product.stock[size] : undefined;
-  const optLabel = product.optionLabel === "Standard" ? "option" : product.optionLabel.toLowerCase();
-  const hasChoice = !(product.sizes.length === 1);
-  const showGuide = groupOf(product.categorySlug) !== null && product.optionLabel === "Size" && product.sizes.length > 1 && product.photo !== "sneaker";
+ const low = size ? product.stock[size] : undefined;
+ const optLabel = product.optionLabel === "Standard" ? "option" : product.optionLabel.toLowerCase();
+ const hasChoice = !(product.sizes.length === 1);
+ const showGuide = groupOf(product.categorySlug) !== null && product.optionLabel === "Size" && product.sizes.length > 1 && product.photo !== "sneaker";
 
-  return (
-    <div className="space-y-4 md:space-y-6">
-      <div>
-        <Link href={`/sellers/${sellerSlug}`} className="text-xs font-semibold uppercase tracking-wider text-accent hover:underline sm:text-sm">{sellerName}</Link>
-        <h1 className="mt-1 text-xl font-semibold leading-tight tracking-tight sm:text-2xl md:text-3xl">{product.name}</h1>
-        <div className="mt-1.5 flex items-center gap-3">
-          <a href="#reviews"><Rating value={product.rating} count={product.reviewCount} size="sm" className="sm:text-sm" /></a>
-          {product.badges.includes("bestseller") && <span className="rounded-none bg-gold-100 px-2 py-0.5 text-[11px] font-semibold text-ink sm:text-xs">Bestseller</span>}
-        </div>
-        <div className="mt-2.5 sm:mt-4"><Price price={product.price} mrp={product.mrp} size="lg" className="sm:text-2xl" /></div>
-        <p className="mt-0.5 text-xs text-muted">Inclusive of all taxes{off ? ` · You save ${formatINR(product.mrp - product.price)}` : ""}</p>
-        <BestPrice price={product.price} />
-        <MemberPriceChip productId={product.id} price={product.price} />
-      </div>
+ return (
+ <div className="space-y-4 md:space-y-6">
+ <div>
+ <Link href={`/sellers/${sellerSlug}`} className="text-xs font-semibold uppercase tracking-wider text-accent hover:underline sm:text-sm">{sellerName}</Link>
+ <h1 className="mt-1 text-xl font-semibold leading-tight tracking-tight sm:text-2xl md:text-3xl">{product.name}</h1>
+ <div className="mt-1.5 flex items-center gap-3">
+ <a href="#reviews"><Rating value={product.rating} count={product.reviewCount} size="sm" className="sm:text-sm" /></a>
+ {product.badges.includes("bestseller") && <span className="rounded-none bg-gold-100 px-2 py-0.5 text-[11px] font-semibold text-ink sm:text-xs">Bestseller</span>}
+ </div>
+ <div className="mt-2.5 sm:mt-4"><Price price={product.price} mrp={product.mrp} size="lg" className="sm:text-2xl" /></div>
+ <p className="mt-0.5 text-xs text-muted">Inclusive of all taxes{off ? ` · You save ${formatINR(product.mrp - product.price)}` : ""}</p>
+ <BestPrice price={product.price} />
+ <MemberPriceChip productId={product.id} price={product.price} />
+ </div>
 
-      {/* colour — only when there is a real choice */}
-      {product.colors.length > 1 && (
-        <div>
-          <p className="mb-2 text-xs font-medium sm:text-sm"><span className="font-semibold text-fg">Colour:</span> <span className="text-muted">{c.name}</span></p>
-          <div className="flex flex-wrap gap-2.5 sm:gap-3" role="radiogroup" aria-label="Colour">
-            {product.colors.map((col, i) => (
-              <button key={col.name} role="radio" aria-checked={i === color} aria-label={col.name} title={col.name} onClick={() => setColor(i)}
-                className={cn("grid size-9.5 place-items-center rounded-none border-2 transition-all sm:size-11", i === color ? "border-primary" : "border-transparent hover:border-line-strong")}>
-                <span className="grid size-7 place-items-center rounded-full border border-black/10 sm:size-8" style={{ background: col.hex }}>{i === color && <Check className="size-3.5 text-white mix-blend-difference sm:size-4" strokeWidth={3} />}</span>
-              </button>
-            ))}
-          </div>
-        </div>
-      )}
+ {/* colour — only when there is a real choice */}
+ {product.colors.length > 1 && (
+ <div>
+ <p className="mb-2 text-xs font-medium sm:text-sm"><span className="font-semibold text-fg">Colour:</span> <span className="text-muted">{c.name}</span></p>
+ <div className="flex flex-wrap gap-2.5 sm:gap-3" role="radiogroup" aria-label="Colour">
+ {product.colors.map((col, i) => (
+ <button key={col.name} role="radio" aria-checked={i === color} aria-label={col.name} title={col.name} onClick={() => setColor(i)}
+ className={cn("grid size-9.5 place-items-center rounded-none border-2 transition-all sm:size-11", i === color ? "border-primary" : "border-transparent hover:border-line-strong")}>
+ <span className="grid size-7 place-items-center rounded-full border border-black/10 sm:size-8" style={{ background: col.hex }}>{i === color && <Check className="size-3.5 text-white mix-blend-difference sm:size-4" strokeWidth={3} />}</span>
+ </button>
+ ))}
+ </div>
+ </div>
+ )}
 
-      {/* option: size / storage / volume / pack … */}
-      {hasChoice && (
-        <div ref={sizeRef} className={cn("rounded-card transition-colors", sizeError && !size && "-m-2.5 bg-danger-bg p-2.5")}>
-          <div className="mb-2 flex items-center justify-between">
-            <p className="text-xs font-semibold sm:text-sm">Select {optLabel} {sizeError && !size && <span className="ml-1 font-normal text-danger">— required</span>}</p>
-            {showGuide && <button onClick={() => setGuide(true)} className="inline-flex items-center gap-1 text-xs font-medium underline underline-offset-4 sm:text-[13px]"><Ruler className="size-3.5 sm:size-4" /> Size guide</button>}
-          </div>
-          <div className="flex flex-wrap gap-2" role="radiogroup" aria-label={product.optionLabel}>
-            {product.sizes.map((s) => {
-              const out = product.stock[s] === 0, on = size === s;
-              return (
-                <button key={s} role="radio" aria-checked={on} disabled={out} onClick={() => { setSize(s); setSizeError(false); }}
-                  className={cn("relative h-10 min-w-12 rounded-none border px-3.5 text-xs font-medium transition-colors sm:h-12 sm:min-w-14 sm:px-5 sm:text-sm",
-                    on ? "border-primary bg-primary text-primary-fg" : "border-line-strong bg-card hover:border-primary",
-                    out && "cursor-not-allowed border-line text-subtle line-through hover:border-line")}>
-                  {s}
-                  {out && <span className="sr-only"> (out of stock)</span>}
-                </button>
-              );
-            })}
-          </div>
-          {product.sizes.every((s) => product.stock[s] === 0)
-            ? <NotifyMe productId={product.id} />
-            : product.sizes.some((s) => product.stock[s] === 0) && <NotifyMe productId={product.id} sizes={product.sizes.filter((s) => product.stock[s] === 0)} collapsed />}
-          {low !== undefined && low > 0 && low <= 5 && <p className="mt-1.5 text-xs font-medium text-warning sm:text-[13px]">Only {low} left — selling fast</p>}
-        </div>
-      )}
+ {/* option: size / storage / volume / pack … */}
+ {hasChoice && (
+ <div ref={sizeRef} className={cn("rounded-card transition-colors", sizeError && !size && "-m-2.5 bg-danger-bg p-2.5")}>
+ <div className="mb-2 flex items-center justify-between">
+ <p className="text-xs font-semibold sm:text-sm">Select {optLabel} {sizeError && !size && <span className="ml-1 font-normal text-danger">— required</span>}</p>
+ {showGuide && <button onClick={() => setGuide(true)} className="inline-flex items-center gap-1 text-xs font-medium underline underline-offset-4 sm:text-[13px]"><Ruler className="size-3.5 sm:size-4" /> Size guide</button>}
+ </div>
+ <div className="flex flex-wrap gap-2" role="radiogroup" aria-label={product.optionLabel}>
+ {product.sizes.map((s) => {
+ const out = product.stock[s] === 0, on = size === s;
+ return (
+ <button key={s} role="radio" aria-checked={on} disabled={out} onClick={() => { setSize(s); setSizeError(false); }}
+ className={cn("relative h-10 min-w-12 rounded-none border px-3.5 text-xs font-medium transition-colors sm:h-12 sm:min-w-14 sm:px-5 sm:text-sm",
+ on ? "border-primary bg-primary text-primary-fg" : "border-line-strong bg-card hover:border-primary",
+ out && "cursor-not-allowed border-line text-subtle line-through hover:border-line")}>
+ {s}
+ {out && <span className="sr-only"> (out of stock)</span>}
+ </button>
+ );
+ })}
+ </div>
+ {product.sizes.every((s) => product.stock[s] === 0)
+ ? <NotifyMe productId={product.id} />
+ : product.sizes.some((s) => product.stock[s] === 0) && <NotifyMe productId={product.id} sizes={product.sizes.filter((s) => product.stock[s] === 0)} collapsed />}
+ {low !== undefined && low > 0 && low <= 5 && <p className="mt-1.5 text-xs font-medium text-warning sm:text-[13px]">Only {low} left — selling fast</p>}
+ </div>
+ )}
 
-      {/* desktop actions (mobile uses the sticky bar) */}
-      <div className="hidden gap-3 md:grid md:grid-cols-[1fr_auto]">
-        <Button size="lg" onClick={() => commit(false)} className="rounded-none">Add to bag</Button>
-        <WishlistButton productId={product.id} variant="outline" className="rounded-none" label="Wishlist" />
-        <Button size="lg" variant="accent" onClick={() => commit(true)} className="col-span-2 rounded-none">Buy now</Button>
-      </div>
+ {/* desktop actions (mobile uses the sticky bar) */}
+ <div className="hidden gap-3 md:grid md:grid-cols-[1fr_auto]">
+ <Button size="lg" onClick={() => commit(false)} className="rounded-none">Add to bag</Button>
+ <WishlistButton productId={product.id} variant="outline" className="rounded-none" label="Wishlist" />
+ <Button size="lg" variant="accent" onClick={() => commit(true)} className="col-span-2 rounded-none">Buy now</Button>
+ </div>
 
-      {/* delivery */}
-      <div className="rounded-none border border-line bg-card p-4 sm:rounded-3xl sm:p-5">
-        <p className="mb-2.5 flex items-center gap-2 text-sm font-semibold"><MapPin className="size-4 text-accent" /> Delivery options</p>
-        <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); checkPin(); }}>
-          <Field htmlFor="pin" className="flex-1"><Input id="pin" inputMode="numeric" maxLength={6} placeholder="Pincode, e.g. 532312" value={pin} aria-label="Pincode" onChange={(e) => { setPin(e.target.value.replace(/\D/g, "")); setPinMsg(null); }} invalid={pinMsg?.ok === false} /></Field>
-          <Button type="submit" variant="outline" className="rounded-none">Check</Button>
-        </form>
-        {pinMsg && <p role="status" className={cn("mt-2 text-[13px] font-medium", pinMsg.ok ? "text-success" : "text-danger")}>{pinMsg.text}</p>}
-        <ul className="mt-4 space-y-3 text-[13px] text-muted">
-          <li className="flex items-center gap-3"><Truck className="size-[18px] shrink-0 text-fg" /> Cash on delivery available</li>
-          <li className="flex items-center gap-3"><Clock className="size-[18px] shrink-0 text-fg" /> Delivered within 48 hours</li>
-          <li className="flex items-center gap-3"><ShieldCheck className="size-[18px] shrink-0 text-fg" /> Authentic · quality-checked by ManaBrand</li>
-        </ul>
-      </div>
+ {/* delivery */}
+ <div className="rounded-none border border-line bg-card p-4 sm:rounded-3xl sm:p-5">
+ <p className="mb-2.5 flex items-center gap-2 text-sm font-semibold"><MapPin className="size-4 text-accent" /> Delivery options</p>
+ <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); checkPin(); }}>
+ <Field htmlFor="pin" className="flex-1"><Input id="pin" inputMode="numeric" maxLength={6} placeholder="Pincode, e.g. 532312" value={pin} aria-label="Pincode" onChange={(e) => { setPin(e.target.value.replace(/\D/g, "")); setPinMsg(null); }} invalid={pinMsg?.ok === false} /></Field>
+ <Button type="submit" variant="outline" className="rounded-none">Check</Button>
+ </form>
+ {pinMsg && <p role="status" className={cn("mt-2 text-[13px] font-medium", pinMsg.ok ? "text-success" : "text-danger")}>{pinMsg.text}</p>}
+ <ul className="mt-4 space-y-3 text-[13px] text-muted">
+ <li className="flex items-center gap-3"><Truck className="size-[18px] shrink-0 text-fg" /> Cash on delivery available</li>
+ <li className="flex items-center gap-3"><Clock className="size-[18px] shrink-0 text-fg" /> Delivered within 48 hours</li>
+ <li className="flex items-center gap-3"><ShieldCheck className="size-[18px] shrink-0 text-fg" /> Authentic · quality-checked by ManaBrand</li>
+ </ul>
+ </div>
 
-      <Sheet open={guide} onClose={() => setGuide(false)} side="dialog" title="Size guide" description="Body measurements in inches. If you’re between sizes, size up.">
-        <SizeChart highlight={size ?? undefined} />
-        <p className="mt-4 text-xs text-muted">Tip: measure over light clothing and keep the tape snug but not tight.</p>
-      </Sheet>
+ <Sheet open={guide} onClose={() => setGuide(false)} side="dialog" title="Size guide" description="Body measurements in inches. If you’re between sizes, size up.">
+ <SizeChart highlight={size ?? undefined} />
+ <p className="mt-4 text-xs text-muted">Tip: measure over light clothing and keep the tape snug but not tight.</p>
+ </Sheet>
 
-      {/* Mobile sticky CTA — tab bar is hidden on product pages so these never stack */}
-      <StickyCta product={product} onAdd={() => commit(false)} onBuy={() => commit(true)} />
-    </div>
-  );
+ {/* Mobile sticky CTA — tab bar is hidden on product pages so these never stack */}
+ <StickyCta product={product} onAdd={() => commit(false)} onBuy={() => commit(true)} />
+ </div>
+ );
 }
 
 function StickyCta({ product, onAdd, onBuy }: { product: Product; onAdd: () => void; onBuy: () => void }) {
-  return (
-    <div className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-card/97 px-4 py-2.5 pb-[max(0.5rem,env(safe-area-inset-bottom))] shadow-[0_-6px_20px_rgb(26_22_19/0.06)] backdrop-blur md:hidden">
-      <div className="mx-auto flex max-w-md items-center gap-3">
-        <div className="min-w-0 shrink-0">
-          <p className="text-base font-bold leading-none tabular">{formatINR(product.price)}</p>
-          {product.mrp > product.price && <p className="mt-0.5 text-xs text-subtle line-through tabular">{formatINR(product.mrp)}</p>}
-        </div>
-        <Button onClick={onAdd} variant="outline" size="sm" className="h-10 flex-1 rounded-none text-[13px] font-bold">Add to bag</Button>
-        <Button onClick={onBuy} variant="accent" size="sm" className="h-10 flex-1 rounded-none text-[13px] font-bold">Buy now</Button>
-      </div>
-    </div>
-  );
+ return (
+ <div className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-card/97 px-4 py-2.5 pb-[max(0.5rem,env(safe-area-inset-bottom))] shadow-sm backdrop-blur md:hidden">
+ <div className="mx-auto flex max-w-md items-center gap-3">
+ <div className="min-w-0 shrink-0">
+ <p className="text-base font-bold leading-none tabular">{formatINR(product.price)}</p>
+ {product.mrp > product.price && <p className="mt-0.5 text-xs text-subtle line-through tabular">{formatINR(product.mrp)}</p>}
+ </div>
+ <Button onClick={onAdd} variant="outline" size="sm" className="h-10 flex-1 rounded-none text-[13px] font-bold">Add to bag</Button>
+ <Button onClick={onBuy} variant="accent" size="sm" className="h-10 flex-1 rounded-none text-[13px] font-bold">Buy now</Button>
+ </div>
+ </div>
+ );
 }
