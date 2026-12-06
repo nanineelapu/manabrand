@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { getSessionProfile } from "@/lib/auth/session";
-import { AlertTriangle, ArrowRight, Boxes, Download, IndianRupee, Package, ShoppingCart, Store, Users, RotateCcw, MessageSquareWarning, Eye } from "lucide-react";
+import { AlertTriangle, ArrowRight, Boxes, Crown, Download, IndianRupee, Package, ShoppingCart, Store, Users, RotateCcw, MessageSquareWarning, Eye } from "lucide-react";
 import { Donut, HBars, Legend, AreaChart } from "@/components/shared/charts";
 import { DataTable } from "@/components/shared/data-table";
 import { PageHeader, Panel, StatCard } from "@/components/shared/blocks";
@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { ProductImage } from "@/components/brand/product-image";
 import { AutoRefresh } from "@/components/shared/auto-refresh";
 import { analyse } from "@/lib/analysis";
+import { adminGetDealBoxPasses } from "@/lib/actions/store";
 import { getAdminDashboard, getAllOrders, getAllProducts, getNotifications } from "@/lib/data";
 import { chart } from "@/lib/design/tokens";
 import { formatCompactINR, formatINR, formatNumber, timeAgo } from "@/lib/utils";
@@ -20,7 +21,7 @@ const delta = (a: number[]) => { const before = last(a, 7, 7); return before > 0
 const spark = (a: number[]) => a.slice(-14);
 
 export default async function AdminDashboard() {
-  const [d, orders, me, products, feed] = await Promise.all([getAdminDashboard(), getAllOrders(), getSessionProfile(), getAllProducts(), getNotifications()]);
+  const [d, orders, me, products, feed, dealBox] = await Promise.all([getAdminDashboard(), getAllOrders(), getSessionProfile(), getAllProducts(), getNotifications(), adminGetDealBoxPasses()]);
   const daily = analyse({ orders, products: [], sellers: [], customers: [], returns: [], range: "30" }).daily;   // real orders, last 30 days
   const an = { days: daily.labels, revenue: daily.revenue, orders: daily.orders };
   const delivered = d.statusCounts.find((x) => x.status === "delivered")?.count ?? 0;
@@ -40,6 +41,7 @@ export default async function AdminDashboard() {
     { href: "/admin/sellers?status=pending", icon: Store, n: d.pendingSellers, label: "Seller applications", tone: "text-warning bg-warning-bg" },
     { href: "/admin/returns", icon: RotateCcw, n: d.openReturns, label: "Return requests", tone: "text-accent-soft-fg bg-accent-soft" },
     { href: "/admin/reviews", icon: MessageSquareWarning, n: d.flaggedReviews, label: "Reviews to moderate", tone: "text-danger bg-danger-bg" },
+    { href: "/admin/deal-box/members", icon: Crown, n: dealBox.summary.activeMembers, label: "Deal Box members", tone: "text-primary bg-primary/10" },
   ];
 
   return (
