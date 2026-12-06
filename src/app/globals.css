@@ -123,12 +123,12 @@
   --r-ctl: 8px;
   --r-card: 8px;
   --tabbar-h: 74px; /* floating glass tab bar */
-  /* Storefront-only display face: bold chunky headlines (Titan One). Body stays DM Sans for
-     legible UI chrome (prices, buttons, labels); Crimson Pro is opt-in via .font-editorial for
-     long-form copy (product descriptions, about/story pages) — see utility below.
+  /* Storefront-only display face: Poppins (clean geometric sans, bold weights for headlines/
+     product names/prices). Body stays DM Sans for legible UI chrome (buttons, labels); Crimson
+     Pro is opt-in via .font-editorial for long-form copy (descriptions, about/story pages).
      Admin and seller keep Montserrat/DM Sans throughout since they never set data-surface="store". */
-  --font-display-stack: var(--font-titan-one), var(--font-montserrat), ui-sans-serif, system-ui, sans-serif;
-  --font-brand-stack: var(--font-titan-one), var(--font-montserrat), ui-sans-serif, system-ui, sans-serif;
+  --font-display-stack: var(--font-poppins), var(--font-montserrat), ui-sans-serif, system-ui, sans-serif;
+  --font-brand-stack: var(--font-poppins), var(--font-montserrat), ui-sans-serif, system-ui, sans-serif;
   --font-editorial-stack: var(--font-crimson-pro), ui-serif, Georgia, serif;
   color-scheme: light;
 }
@@ -313,10 +313,9 @@ p { text-wrap: pretty; }
 select, input, textarea { color-scheme: light; }
 [data-surface="store"] ::selection { background: var(--red); color: #fff; }
 
-/* Store headings: Titan One (bold display face, only ships weight 400 — that's by design). In @layer base so any
-   utility (font-medium, text-sm …) still wins. */
+/* Store headings: Poppins, bold and tight-tracked. In @layer base so any utility (font-medium, text-sm …) still wins. */
 @layer base {
-  [data-surface="store"] :where(h1, h2, h3) { font-family: var(--font-display-stack); font-weight: 400; letter-spacing: -0.01em; }
+  [data-surface="store"] :where(h1, h2, h3) { font-family: var(--font-display-stack); font-weight: 700; letter-spacing: -0.02em; }
 }
 
 /* ---- Utilities ----------------------------------------------------------- */

@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Crimson_Pro, DM_Sans, Montserrat, Titan_One } from "next/font/google";
+import { Crimson_Pro, DM_Sans, Montserrat, Poppins } from "next/font/google";
 import Script from "next/script";
 import { getSiteContent } from "@/lib/cms";
 import { JsonLd, organizationJsonLd, siteNavigationJsonLd, websiteJsonLd } from "@/lib/seo";
@@ -7,10 +7,11 @@ import { StoreHydrator } from "@/lib/stores/hydrate";
 import { siteUrl } from "@/lib/supabase/env";
 import "./globals.css";
 
-// Store-facing display font (bold, chunky headlines) and body font (editorial serif for product copy).
+// Store-facing display font (Poppins — clean geometric sans, replaces the earlier Titan One which
+// read too playful on product names/prices) and the opt-in editorial serif for long-form copy.
 // Admin + seller surfaces keep Montserrat/DM Sans — these two only feed --font-display-stack /
-// --font-body-stack under [data-surface="store"] (see globals.css).
-const titanOne = Titan_One({ variable: "--font-titan-one", subsets: ["latin"], weight: "400", display: "swap" });
+// --font-editorial-stack under [data-surface="store"] (see globals.css).
+const poppins = Poppins({ variable: "--font-poppins", subsets: ["latin"], weight: ["500", "600", "700", "800"], display: "swap" });
 const crimsonPro = Crimson_Pro({ variable: "--font-crimson-pro", subsets: ["latin"], display: "swap" });
 const montserrat = Montserrat({ variable: "--font-montserrat", subsets: ["latin"], style: ["normal", "italic"], display: "swap" });
 const dmSans = DM_Sans({ variable: "--font-dm-sans", subsets: ["latin"], display: "swap" });
@@ -61,7 +62,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en-IN" suppressHydrationWarning className={`${montserrat.variable} ${dmSans.variable} ${titanOne.variable} ${crimsonPro.variable}`}>
+    <html lang="en-IN" suppressHydrationWarning className={`${montserrat.variable} ${dmSans.variable} ${poppins.variable} ${crimsonPro.variable}`}>
       <head>
         {/* Preloader bypass: if the shopper has already seen it this session, mark the <html> so it never paints again. */}
         <Script id="mb-preloader-flag" strategy="beforeInteractive">{`try{if(sessionStorage.getItem("mb_preloaded"))document.documentElement.setAttribute("data-preloaded","true")}catch(e){}`}</Script>
