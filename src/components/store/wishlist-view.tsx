@@ -23,7 +23,7 @@ function MoveToBag({ p, onClose }: { p: ProductLite; onClose: () => void }) {
         add({ productId: p.id, color: p.colors[ci].name, size }); remove(p.id); toast.success("Moved to bag", { label: "View bag", href: "/cart" }); onClose();
       }}>Move to bag</Button>}>
       <div className="flex gap-4">
-        <span className="aspect-[3/4] w-20 shrink-0 overflow-hidden rounded-xl"><ProductImage photo={p.photo} seed={p.id} color={p.colors[ci].hex} src={p.image} /></span>
+        <span className="aspect-[3/4] w-20 shrink-0 overflow-hidden rounded-xl"><ProductImage photo={p.photo} seed={p.id} color={p.colors[ci].hex} src={p.image} sizes="80px" /></span>
         <div><p className="text-sm font-medium">{p.name}</p><Price price={p.price} mrp={p.mrp} className="mt-1" /></div>
       </div>
       <p className="mb-2 mt-5 text-sm font-semibold">Colour: <span className="font-normal text-muted">{p.colors[ci].name}</span></p>

@@ -61,10 +61,17 @@ export function Hero({ c, slides, site }: {
   const go = useCallback((k: number) => setI(((k % n) + n) % n), [n]);
 
   useEffect(() => {
-    if (n < 2 || paused || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (n < 2 || paused || document.visibilityState === "hidden" || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const t = setTimeout(() => setI((v) => (v + 1) % n), AUTOPLAY_MS);
     return () => clearTimeout(t);
   }, [i, paused, n]);
+
+  // Backgrounded tab: stop wasting the timer/render while no one can see the carousel.
+  useEffect(() => {
+    const onVis = () => setPaused(document.visibilityState === "hidden");
+    document.addEventListener("visibilitychange", onVis);
+    return () => document.removeEventListener("visibilitychange", onVis);
+  }, []);
 
   const onTouchStart = (e: React.TouchEvent) => { const t = e.touches[0]; touch.current = { x: t.clientX, y: t.clientY }; };
   const onTouchEnd = (e: React.TouchEvent) => {

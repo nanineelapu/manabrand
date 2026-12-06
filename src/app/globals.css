@@ -82,7 +82,7 @@
 [data-surface="store"] {
   --red: #e0247a;
   --red-bright: #ff2a85;
-  --ink: #0a0a0a;
+  --ink: #111111;
   --bg: #ffffff;
   --bg-subtle: #f4f4f5;
   --card: #ffffff;
@@ -120,18 +120,25 @@
   --sh-card: none;
   --sh-pop: 0 24px 60px rgb(0 0 0 / 0.18);
   --mesh: #ffffff;
-  --r-ctl: 14px;
-  --r-card: 24px;
+  --r-ctl: 8px;
+  --r-card: 8px;
   --tabbar-h: 74px; /* floating glass tab bar */
+  /* Storefront-only display face: bold chunky headlines (Titan One). Body stays DM Sans for
+     legible UI chrome (prices, buttons, labels); Crimson Pro is opt-in via .font-editorial for
+     long-form copy (product descriptions, about/story pages) — see utility below.
+     Admin and seller keep Montserrat/DM Sans throughout since they never set data-surface="store". */
+  --font-display-stack: var(--font-titan-one), var(--font-montserrat), ui-sans-serif, system-ui, sans-serif;
+  --font-brand-stack: var(--font-titan-one), var(--font-montserrat), ui-sans-serif, system-ui, sans-serif;
+  --font-editorial-stack: var(--font-crimson-pro), ui-serif, Georgia, serif;
   color-scheme: light;
 }
 
 /* ---- Dark island: navbar, announcement bar, hero and footer opt in with data-theme="dark" ---- */
 [data-theme="dark"] {
-  --bg: #000000;
+  --bg: #111111;
   --bg-subtle: rgb(255 255 255 / 0.06);
-  --card: #0c0c0c;
-  --panel: #111111;
+  --card: #161616;
+  --panel: #1a1a1a;
   --fg: #ffffff;
   --muted: #a3a3a3;
   --subtle: #737373;
@@ -306,12 +313,16 @@ p { text-wrap: pretty; }
 select, input, textarea { color-scheme: light; }
 [data-surface="store"] ::selection { background: var(--red); color: #fff; }
 
-/* Store headings: heavy Montserrat. In @layer base so any utility (font-medium, text-sm …) still wins. */
+/* Store headings: Titan One (bold display face, only ships weight 400 — that's by design). In @layer base so any
+   utility (font-medium, text-sm …) still wins. */
 @layer base {
-  [data-surface="store"] :where(h1, h2, h3) { font-family: var(--font-display-stack); font-weight: 800; letter-spacing: -0.03em; }
+  [data-surface="store"] :where(h1, h2, h3) { font-family: var(--font-display-stack); font-weight: 400; letter-spacing: -0.01em; }
 }
 
 /* ---- Utilities ----------------------------------------------------------- */
+/* Editorial serif (Crimson Pro) for long-form storefront copy — product descriptions, about/story pages.
+   Opt-in only; UI chrome (buttons, labels, prices) stays on the sans body font for legibility. */
+@utility font-editorial { font-family: var(--font-editorial-stack, ui-serif, Georgia, serif); }
 @utility tabular { font-variant-numeric: tabular-nums; }
 @utility no-scrollbar {
   scrollbar-width: none;

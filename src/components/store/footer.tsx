@@ -18,7 +18,7 @@ export function Footer({ site, nav }: { site: CmsSite; nav: CmsNav }) {
   const email = site.supportEmail ?? "care@manabrand.co.in";
 
   return (
-    <footer data-round data-theme="dark" className="bg-black text-white">
+    <footer data-round data-theme="dark" className="bg-bg text-white">
       <div className="container-page">
         {/* columns */}
         <div className="grid gap-5 py-5 md:gap-10 md:py-12 lg:grid-cols-[1.1fr_1.7fr_1fr_1.2fr] lg:gap-10">

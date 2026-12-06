@@ -77,7 +77,7 @@ export function CartView({ isGuest = false, walletBalance = 0 }: { isGuest?: boo
               const off = discountPct(l.product.price, l.product.mrp);
               return (
                 <li key={l.key} className="flex gap-3 py-5 sm:gap-4">
-                  <Link href={`/product/${l.product.slug}`} className="aspect-[3/4] w-20 shrink-0 overflow-hidden rounded-2xl min-[400px]:w-24 md:w-28"><ProductImage photo={l.product.photo} seed={l.product.id} color={l.colorHex} src={l.product.image} /></Link>
+                  <Link href={`/product/${l.product.slug}`} className="aspect-[3/4] w-20 shrink-0 overflow-hidden rounded-2xl min-[400px]:w-24 md:w-28"><ProductImage photo={l.product.photo} seed={l.product.id} color={l.colorHex} src={l.product.image} sizes="112px" /></Link>
                   <div className="flex min-w-0 flex-1 flex-col">
                     <p className="text-[11px] font-medium uppercase tracking-wide text-subtle">{l.product.sellerName}</p>
                     <Link href={`/product/${l.product.slug}`} className="line-clamp-2 text-[15px] font-medium leading-snug">{l.product.name}</Link>

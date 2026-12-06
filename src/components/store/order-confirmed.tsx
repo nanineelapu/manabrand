@@ -49,7 +49,7 @@ export function OrderConfirmed({ number }: { number: string }) {
         </dl>
         {saved && saved.items.length > 0 && (
           <div className="mt-5 flex items-center gap-2 border-t border-line pt-5">
-            {saved.items.map((it, i) => <span key={i} className="size-14 overflow-hidden rounded-lg" title={it.n}><ProductImage photo={it.s} color={it.c} /></span>)}
+            {saved.items.map((it, i) => <span key={i} className="size-14 overflow-hidden rounded-lg" title={it.n}><ProductImage photo={it.s} color={it.c} sizes="56px" /></span>)}
             <span className="ml-1 text-sm text-muted">{saved.count} {saved.count === 1 ? "item" : "items"}</span>
           </div>
         )}

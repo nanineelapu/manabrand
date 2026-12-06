@@ -39,10 +39,20 @@ export function ProductGallery({ product }: { product: Product }) {
   const { color } = useSel();
   const [active, setActive] = useState(0);
   const scroller = useRef<HTMLDivElement>(null);
+  const scrollFrame = useRef<number | null>(null);
   const views = product.images.length ? product.images.map((_, i) => i) : [0, 1, 2, 3];
   const hex = product.colors[color].hex;
 
   const jump = (i: number) => { setActive(i); const el = scroller.current; if (el) el.scrollTo({ left: i * el.clientWidth, behavior: "smooth" }); };
+  // Swipe fires many scroll events per frame; batch the active-dot update to once per paint instead of re-rendering on every tick.
+  const onGalleryScroll = (e: React.UIEvent<HTMLDivElement>) => {
+    const el = e.currentTarget;
+    if (scrollFrame.current !== null) return;
+    scrollFrame.current = requestAnimationFrame(() => {
+      scrollFrame.current = null;
+      setActive(Math.round(el.scrollLeft / el.clientWidth));
+    });
+  };
 
   return (
     <div className="lg:grid lg:grid-cols-[84px_1fr] lg:gap-4">
@@ -58,8 +68,7 @@ export function ProductGallery({ product }: { product: Product }) {
 
       {/* mobile: swipe · desktop: single large image */}
       <div className="relative -mx-4 md:mx-0">
-        <div ref={scroller} className="no-scrollbar flex snap-x snap-mandatory overflow-x-auto lg:hidden"
-          onScroll={(e) => { const el = e.currentTarget; setActive(Math.round(el.scrollLeft / el.clientWidth)); }}>
+        <div ref={scroller} className="no-scrollbar flex snap-x snap-mandatory overflow-x-auto lg:hidden" onScroll={onGalleryScroll}>
           {views.map((v) => (
             <div key={v} className="aspect-[3/4] max-h-[46vh] w-full shrink-0 snap-center overflow-hidden bg-neutral-50 md:aspect-[3/4] md:max-h-none md:rounded-3xl">
               <ProductImage photo={product.photo} seed={product.id} color={hex} view={v} src={product.images[v]} rounded={false} title={`${product.name} — view ${v + 1}`} className="[&_img]:!object-contain" />

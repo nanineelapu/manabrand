@@ -64,7 +64,7 @@ export function SearchOverlay({ trending }: { trending: string[] }) {
                   {matches.map((p) => (
                     <li key={p.id}>
                       <Link href={`/product/${p.slug}`} onClick={() => { recent.add(q.trim()); setOpen(false); }} className="flex items-center gap-3 py-3">
-                        <span className="size-14 shrink-0 overflow-hidden rounded-xl"><ProductImage photo={p.photo} seed={p.id} color={p.colors[0].hex} src={p.image} /></span>
+                        <span className="size-14 shrink-0 overflow-hidden rounded-xl"><ProductImage photo={p.photo} seed={p.id} color={p.colors[0].hex} src={p.image} sizes="56px" /></span>
                         <span className="min-w-0 flex-1">
                           <span className="block truncate text-sm font-medium">{p.name}</span>
                           <span className="block text-xs text-muted">{p.sub} · {p.sellerName}</span>

@@ -14,7 +14,7 @@ export function CtaBand({ site }: { site: Pick<CmsSite, "supportPhone" | "madeIn
     <section aria-label="Start shopping" data-round className="bg-white py-8 md:py-10">
       <div className="container-page">
         
-          <div data-theme="dark" className="relative grid overflow-hidden rounded-[28px] bg-black text-white md:rounded-[44px] lg:grid-cols-[1fr_300px] lg:rounded-[52px]">
+          <div data-theme="dark" className="relative grid overflow-hidden rounded-[28px] bg-bg text-white md:rounded-[44px] lg:grid-cols-[1fr_300px] lg:rounded-[52px]">
             {/* soft red glow + right-edge fade */}
             <div aria-hidden className="pointer-events-none absolute -bottom-40 -left-24 size-[28rem] rounded-full bg-primary/25 blur-3xl" />
             <div aria-hidden className="pointer-events-none absolute inset-y-0 right-0 w-1/3 bg-gradient-to-l from-white/[0.07] to-transparent" />

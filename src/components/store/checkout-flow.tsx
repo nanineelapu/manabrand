@@ -188,7 +188,7 @@ function CheckoutSteps({ addresses: initial, onlinePayments = true, gateway = fa
                   const issue = stockIssue(l);
                   return (
                     <li key={l.key} className="flex gap-3 py-4 first:pt-0">
-                      <Link href={`/product/${l.product.slug}`} className="aspect-[3/4] w-[72px] shrink-0 overflow-hidden rounded-xl sm:w-20"><ProductImage photo={l.product.photo} seed={l.product.id} color={l.colorHex} src={l.product.image} /></Link>
+                      <Link href={`/product/${l.product.slug}`} className="aspect-[3/4] w-[72px] shrink-0 overflow-hidden rounded-xl sm:w-20"><ProductImage photo={l.product.photo} seed={l.product.id} color={l.colorHex} src={l.product.image} sizes="80px" /></Link>
                       <div className="flex min-w-0 flex-1 flex-col">
                         <p className="text-[11px] font-medium uppercase tracking-wide text-subtle">{l.product.sellerName}</p>
                         <Link href={`/product/${l.product.slug}`} className="line-clamp-2 text-sm font-medium leading-snug">{l.product.name}</Link>
@@ -335,7 +335,7 @@ function SummaryItems({ lines }: { lines: ReturnType<typeof useCartPricing>["lin
     <ul className="max-h-60 space-y-3 overflow-y-auto pr-1">
       {lines.map((l) => (
         <li key={l.key} className="flex items-center gap-3">
-          <span className="relative size-14 shrink-0 overflow-hidden rounded-xl"><ProductImage photo={l.product.photo} seed={l.product.id} color={l.colorHex} src={l.product.image} /><span className="absolute right-0.5 top-0.5 grid size-4 place-items-center rounded-full bg-ink text-[10px] text-white">{l.qty}</span></span>
+          <span className="relative size-14 shrink-0 overflow-hidden rounded-xl"><ProductImage photo={l.product.photo} seed={l.product.id} color={l.colorHex} src={l.product.image} sizes="56px" /><span className="absolute right-0.5 top-0.5 grid size-4 place-items-center rounded-full bg-ink text-[10px] text-white">{l.qty}</span></span>
           <span className="min-w-0 flex-1"><span className="block truncate text-sm font-medium">{l.product.name}</span><span className="block text-xs text-muted">{l.color} · {l.size}</span></span>
           <span className="text-sm font-medium tabular">{formatINR(l.lineTotal)}</span>
         </li>
