@@ -42,7 +42,7 @@ export function AuthShell({
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={photo(1400)} alt="" className="absolute inset-0 -z-20 size-full object-cover" fetchPriority="high" />
         <div aria-hidden className="absolute inset-0 -z-10 bg-black/60" />
-        <div aria-hidden className="absolute -bottom-40 -left-32 -z-10 size-[34rem] rounded-full bg-primary/40 blur-[110px]" />
+        <div aria-hidden className="absolute -bottom-40 -left-32 -z-10 size-[34rem] rounded-none bg-primary/40 blur-[110px]" />
 
         <Logo variant={logoVariant} invert size="lg" />
 
@@ -59,7 +59,7 @@ export function AuthShell({
           </ul>
         </div>
 
-        <figure className="max-w-md rounded-3xl border border-white/15 bg-white/10 p-5 backdrop-blur-xl">
+        <figure className="max-w-md rounded-none border border-white/15 bg-white/10 p-5 backdrop-blur-xl">
           <blockquote className="text-[15px] leading-relaxed text-white/95">{v.quote}</blockquote>
           <figcaption className="mt-2.5 text-sm text-white/65">{v.by}</figcaption>
         </figure>

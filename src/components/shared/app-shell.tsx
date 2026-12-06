@@ -136,12 +136,12 @@ export function AppShell({ cfg, notifications, children }: { cfg: ShellConfig; n
           <form onSubmit={search} role="search" className="relative ml-2 hidden max-w-md flex-1 md:block">
             <Search className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-subtle" />
             <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={cfg.searchPlaceholder} aria-label={cfg.searchPlaceholder}
-              className="h-10 w-full rounded-full border border-line bg-bg pl-10 pr-4 text-sm placeholder:text-subtle focus:border-ring focus:outline-none focus:ring-2 focus:ring-ring/20" />
+              className="h-10 w-full rounded-none border border-line bg-bg pl-10 pr-4 text-sm placeholder:text-subtle focus:border-ring focus:outline-none focus:ring-2 focus:ring-ring/20" />
           </form>
 
           <div className="ml-auto flex items-center gap-1.5">
             {cfg.storeToggle && (
-              <label className="mr-1 hidden items-center gap-2.5 rounded-full border border-line bg-bg px-3 py-1.5 text-[13px] font-medium sm:flex">
+              <label className="mr-1 hidden items-center gap-2.5 rounded-none border border-line bg-bg px-3 py-1.5 text-[13px] font-medium sm:flex">
                 <span className={cn("size-2 rounded-full", open ? "bg-success" : "bg-subtle")} />{open ? "Store open" : "Store paused"}
                 <Switch label="Store open" checked={open} onChange={(v) => { setOpen(v); toast.info(v ? "Your store is live again" : "Store paused — buyers can’t place new orders"); }} />
               </label>
@@ -170,7 +170,7 @@ export function AppShell({ cfg, notifications, children }: { cfg: ShellConfig; n
             const active = isActive(cfg.base, pathname, t.href);
             return (
               <li key={t.href}><Link href={t.href} aria-current={active ? "page" : undefined} className={cn("relative flex h-full flex-col items-center justify-center gap-0.5 text-[11px] font-medium", active ? "text-fg" : "text-subtle")}>
-                {active && <span className="absolute top-0 h-0.5 w-8 rounded-full bg-accent" />}
+                {active && <span className="absolute top-0 h-0.5 w-8 rounded-none bg-accent" />}
                 <span className="relative"><t.icon className="size-[22px]" strokeWidth={active ? 2.3 : 1.8} />{t.badge ? <span className="absolute -right-2 -top-1.5 grid min-w-4 place-items-center rounded-full bg-accent px-1 text-[9px] font-bold leading-4 text-accent-fg">{t.badge}</span> : null}</span>{t.label}
               </Link></li>
             );
@@ -180,7 +180,7 @@ export function AppShell({ cfg, notifications, children }: { cfg: ShellConfig; n
       </nav>
 
       {cfg.fab && (
-        <Link href={cfg.fab.href} aria-label={cfg.fab.label} className="fixed bottom-[calc(var(--tabbar-h)+14px+env(safe-area-inset-bottom))] right-4 z-30 inline-flex h-14 items-center gap-2 rounded-full bg-primary pl-4 pr-5 text-sm font-semibold text-primary-fg shadow-pop active:scale-95 lg:hidden">
+        <Link href={cfg.fab.href} aria-label={cfg.fab.label} className="fixed bottom-[calc(var(--tabbar-h)+14px+env(safe-area-inset-bottom))] right-4 z-30 inline-flex h-14 items-center gap-2 rounded-none bg-primary pl-4 pr-5 text-sm font-semibold text-primary-fg shadow-pop active:scale-95 lg:hidden">
           <span className="grid size-7 place-items-center rounded-full bg-accent text-accent-fg"><Plus className="size-4" strokeWidth={3} /></span>{cfg.fab.label}
         </Link>
       )}

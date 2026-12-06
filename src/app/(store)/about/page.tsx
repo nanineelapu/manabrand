@@ -17,7 +17,7 @@ export default async function AboutPage() {
   if (cms) return <CmsPageView page={cms} />;
   return (
     <InfoPage title="Our story" intro="ManaBrand takes its name from “mana” — heart, spirit, the thing you put into what you make. We built ManaBrand as a marketplace where local sellers in and around Ichapuram, Srikakulam — from handloom studios to tailors and tee makers — can reach the people who love what they make."
-      aside={<div className="aspect-[3/4] overflow-hidden rounded-[28px]"><ProductImage photo="saree" seed="about" /></div>}>
+      aside={<div className="aspect-[3/4] overflow-hidden rounded-none"><ProductImage photo="saree" seed="about" /></div>}>
       <section>
         <h2>Why we started</h2>
         <p>Good products and trustworthy sellers are scattered across our town and the villages around it, but finding them online meant sifting through endless look-alike listings. We wanted one place with honest photos, honest specs and a real seller behind every item.</p>
@@ -33,7 +33,7 @@ export default async function AboutPage() {
       <dl className="grid grid-cols-2 gap-4 sm:grid-cols-4">
         {stats.map(([v, l]) => <div key={l} className="rounded-card border border-line bg-card p-4 shadow-card"><dt className="font-display text-3xl font-semibold !text-fg">{v}</dt><dd className="text-xs text-muted">{l}</dd></div>)}
       </dl>
-      <div className="flex flex-col gap-3 sm:flex-row"><Button href="/shop" size="lg" className="rounded-full">Start shopping</Button><Button href="/seller/register" size="lg" variant="outline" className="rounded-full">Sell on ManaBrand</Button></div>
+      <div className="flex flex-col gap-3 sm:flex-row"><Button href="/shop" size="lg" className="rounded-none">Start shopping</Button><Button href="/seller/register" size="lg" variant="outline" className="rounded-none">Sell on ManaBrand</Button></div>
     </InfoPage>
   );
 }

@@ -29,7 +29,7 @@ export function MemberDealsRail({ products, discountPct, isMember }: { products:
         </div>
 
         <div className="mt-7 flex justify-center">
-          <Link href="/deal-box-deals" className="inline-flex h-12 items-center gap-2 rounded-full border border-primary bg-white px-6 text-[14px] font-bold text-primary hover:bg-primary hover:text-white">
+          <Link href="/deal-box-deals" className="inline-flex h-12 items-center gap-2 rounded-none border border-primary bg-white px-6 text-[14px] font-bold text-primary hover:bg-primary hover:text-white">
             View all {products.length > 8 ? `${products.length} ` : ""}member deals <ArrowRight className="size-4" />
           </Link>
         </div>
@@ -45,11 +45,11 @@ function MemberCard({ product: p, discountPct, isMember, style }: { product: Pro
   return (
     <article style={style} data-round className="group relative w-[46vw] max-w-[230px] shrink-0 md:w-[30vw] lg:w-auto lg:max-w-none">
       <Link href={`/product/${p.slug}`} className="block" aria-label={`${p.name}, members pay ${memberPrice} rupees`}>
-        <div className="relative aspect-[4/5] overflow-hidden rounded-[22px] bg-neutral-100 md:rounded-[26px]">
+        <div className="relative aspect-[4/5] overflow-hidden rounded-none bg-neutral-100 md:rounded-none">
           <div className="size-full transition-transform duration-500 ease-out group-hover:scale-[1.05]">
             <ProductImage photo={p.photo} seed={p.id} color={p.colors[0].hex} src={p.images?.[0]} rounded={false} title={p.name} />
           </div>
-          {soldOut && <span className="absolute inset-0 grid place-items-center bg-white/65"><span className="rounded-full bg-black px-3.5 py-1.5 text-xs font-bold uppercase tracking-wide text-white">Sold out</span></span>}
+          {soldOut && <span className="absolute inset-0 grid place-items-center bg-white/65"><span className="rounded-none bg-black px-3.5 py-1.5 text-xs font-bold uppercase tracking-wide text-white">Sold out</span></span>}
           <span className="absolute left-2.5 top-2.5 inline-flex items-center gap-1 rounded-full bg-primary px-2.5 py-1 text-[11px] font-black text-white"><Crown className="size-3" strokeWidth={2.6} /> {discountPct}% OFF</span>
         </div>
         <div className="px-1 pt-3">

@@ -57,13 +57,13 @@ export function HeroBrandFlow({ active }: { active: boolean }) {
         <div ref={tilt} className="hbf-tilt relative grid place-items-center">
           <div className="relative grid size-[min(224px,25svh)] place-items-center sm:size-[min(300px,30svh)] lg:size-[min(440px,56svh)] xl:size-[min(500px,60svh)]">
             {/* rotating light ring */}
-            <span className="hbf-ring absolute inset-[-10px] rounded-full" />
+            <span className="hbf-ring absolute inset-[-10px] rounded-none" />
             {/* glass disc */}
-            <span className="absolute inset-0 rounded-full border border-white/20 bg-[radial-gradient(circle_at_50%_30%,rgba(255,255,255,0.20),rgba(255,255,255,0.05)_58%,rgba(224,36,122,0.10))] shadow-[inset_0_0_60px_rgba(255,255,255,0.08),0_30px_90px_-20px_rgba(224,36,122,0.55)] backdrop-blur-[2px]" />
+            <span className="absolute inset-0 rounded-none border border-white/20 bg-[radial-gradient(circle_at_50%_30%,rgba(255,255,255,0.20),rgba(255,255,255,0.05)_58%,rgba(224,36,122,0.10))] shadow-[inset_0_0_60px_rgba(255,255,255,0.08),0_30px_90px_-20px_rgba(224,36,122,0.55)] backdrop-blur-[2px]" />
             {/* orbiting sparks */}
             <span className="hbf-orbit absolute inset-[-26px]" style={{ animationDuration: "22s" }}><i className="absolute left-1/2 top-0 size-2 -translate-x-1/2 rounded-full bg-[#ff5fb0] shadow-[0_0_14px_#ff5fb0]" /></span>
-            <span className="hbf-orbit absolute inset-[-44px]" style={{ animationDuration: "34s", animationDirection: "reverse" }}><i className="absolute bottom-[12%] left-[6%] size-1.5 rounded-full bg-white shadow-[0_0_12px_white]" /></span>
-            <span className="hbf-orbit absolute inset-[-8px]" style={{ animationDuration: "16s" }}><i className="absolute right-[10%] top-[16%] size-1.5 rounded-full bg-[#ffd0ea] shadow-[0_0_10px_#ff8cc8]" /></span>
+            <span className="hbf-orbit absolute inset-[-44px]" style={{ animationDuration: "34s", animationDirection: "reverse" }}><i className="absolute bottom-[12%] left-[6%] size-1.5 rounded-none bg-white shadow-[0_0_12px_white]" /></span>
+            <span className="hbf-orbit absolute inset-[-8px]" style={{ animationDuration: "16s" }}><i className="absolute right-[10%] top-[16%] size-1.5 rounded-none bg-[#ffd0ea] shadow-[0_0_10px_#ff8cc8]" /></span>
             {/* the logo */}
             <div className="hbf-float relative z-10">
               <Image src="/logo-dark.png" alt="" width={819} height={1024} priority={active} quality={90} sizes="(min-width:1024px) 420px, 240px"
@@ -71,7 +71,7 @@ export function HeroBrandFlow({ active }: { active: boolean }) {
             </div>
           </div>
           {/* floor reflection */}
-          <span className="mt-7 hidden h-3 w-72 rounded-full bg-[radial-gradient(ellipse,rgba(224,36,122,0.65),transparent_72%)] blur-md lg:block" />
+          <span className="mt-7 hidden h-3 w-72 rounded-none bg-[radial-gradient(ellipse,rgba(224,36,122,0.65),transparent_72%)] blur-md lg:block" />
         </div>
       </div>
 

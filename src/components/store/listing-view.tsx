@@ -40,7 +40,7 @@ export async function ListingView({
             const on = (Array.isArray(searchParams.sub) ? searchParams.sub[0] : searchParams.sub) === s;
             return (
               <Link key={s ?? "all"} href={s ? `${basePath}?sub=${encodeURIComponent(s)}` : basePath} aria-current={on ? "true" : undefined}
-                className={cn("inline-flex h-10 shrink-0 items-center rounded-full border px-4 text-sm font-medium transition-colors",
+                className={cn("inline-flex h-10 shrink-0 items-center rounded-none border px-4 text-sm font-medium transition-colors",
                   on ? "border-primary bg-primary text-primary-fg" : "border-line-strong bg-card hover:bg-bg-subtle")}>{s ?? "All"}</Link>
             );
           })}

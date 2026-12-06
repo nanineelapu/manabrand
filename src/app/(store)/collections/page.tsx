@@ -19,10 +19,10 @@ export default async function CollectionsPage() {
       <p className="mt-1.5 max-w-xl text-sm text-muted md:text-base">Hand-picked fashion edits, from weddings to everyday.</p>
       <div className="mt-6 grid gap-3 md:grid-cols-2 md:gap-5">
         {cols.map((c) => (
-          <Link key={c.id} href={`/collections/${c.slug}`} className="group relative isolate aspect-[16/10] overflow-hidden rounded-[28px] border border-white/70 shadow-card">
+          <Link key={c.id} href={`/collections/${c.slug}`} className="group relative isolate aspect-[16/10] overflow-hidden rounded-none border border-white/70 shadow-card">
             <div className="size-full transition-transform duration-500 group-hover:scale-105"><ProductImage photo={c.photo} seed={c.slug} w={900} h={560} sizes="50vw" rounded={false} /></div>
             <div className="absolute inset-0 bg-gradient-to-t from-ink/70 to-transparent" />
-            <div className="glass-dark absolute inset-x-3 bottom-3 rounded-2xl border p-4 text-white md:inset-x-4 md:bottom-4">
+            <div className="glass-dark absolute inset-x-3 bottom-3 rounded-none border p-4 text-white md:inset-x-4 md:bottom-4">
               <h2 className="text-lg font-semibold">{c.name}</h2>
               <p className="mt-0.5 line-clamp-1 text-[13px] text-white/75">{c.story}</p>
             </div>

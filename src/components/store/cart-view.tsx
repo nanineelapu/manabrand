@@ -35,11 +35,11 @@ export function CartView({ isGuest = false, walletBalance = 0 }: { isGuest?: boo
           body={isGuest ? "Add items you love — they’ll wait for you here. Create an account to claim ₹500 in your wallet!" : "Add items you love — they’ll wait for you here."}
           action={
             <div className="flex flex-col gap-2.5 sm:flex-row">
-              <Button href="/shop" size="lg" className="rounded-full">Start shopping</Button>
+              <Button href="/shop" size="lg" className="rounded-none">Start shopping</Button>
               {isGuest ? (
-                <Button href="/register?next=/cart" size="lg" variant="outline" className="rounded-full">Sign up & get ₹500</Button>
+                <Button href="/register?next=/cart" size="lg" variant="outline" className="rounded-none">Sign up & get ₹500</Button>
               ) : (
-                <Button href="/wishlist" size="lg" variant="outline" className="rounded-full">View wishlist</Button>
+                <Button href="/wishlist" size="lg" variant="outline" className="rounded-none">View wishlist</Button>
               )}
             </div>
           }
@@ -54,7 +54,7 @@ export function CartView({ isGuest = false, walletBalance = 0 }: { isGuest?: boo
       <h1 className="font-display text-[30px] font-semibold tracking-tight md:mt-4 md:text-4xl">Your bag <span className="text-lg font-normal text-muted">({cart.count})</span></h1>
 
       {isGuest && (
-        <div className="mt-4 flex flex-col items-start justify-between gap-3.5 rounded-2xl border border-accent/25 bg-accent-soft p-4 sm:flex-row sm:items-center">
+        <div className="mt-4 flex flex-col items-start justify-between gap-3.5 rounded-none border border-accent/25 bg-accent-soft p-4 sm:flex-row sm:items-center">
           <div className="flex items-center gap-3">
             <span className="grid size-10 shrink-0 place-items-center rounded-full bg-accent text-accent-fg">
               <Gift className="size-5" />
@@ -64,7 +64,7 @@ export function CartView({ isGuest = false, walletBalance = 0 }: { isGuest?: boo
               <p className="text-xs text-muted">Sign up and get an instant ₹500 welcome gift in your wallet — use ₹200 to ₹350 on every order of ₹999 or more.</p>
             </div>
           </div>
-          <Button href="/register?next=/checkout" size="sm" variant="outline" className="shrink-0 rounded-full bg-card hover:bg-bg-subtle">
+          <Button href="/register?next=/checkout" size="sm" variant="outline" className="shrink-0 rounded-none bg-card hover:bg-bg-subtle">
             Claim ₹500
           </Button>
         </div>
@@ -77,7 +77,7 @@ export function CartView({ isGuest = false, walletBalance = 0 }: { isGuest?: boo
               const off = discountPct(l.product.price, l.product.mrp);
               return (
                 <li key={l.key} className="flex gap-3 py-5 sm:gap-4">
-                  <Link href={`/product/${l.product.slug}`} className="aspect-[3/4] w-20 shrink-0 overflow-hidden rounded-2xl min-[400px]:w-24 md:w-28"><ProductImage photo={l.product.photo} seed={l.product.id} color={l.colorHex} src={l.product.image} /></Link>
+                  <Link href={`/product/${l.product.slug}`} className="aspect-[3/4] w-20 shrink-0 overflow-hidden rounded-none min-[400px]:w-24 md:w-28"><ProductImage photo={l.product.photo} seed={l.product.id} color={l.colorHex} src={l.product.image} /></Link>
                   <div className="flex min-w-0 flex-1 flex-col">
                     <p className="text-[11px] font-medium uppercase tracking-wide text-subtle">{l.product.sellerName}</p>
                     <Link href={`/product/${l.product.slug}`} className="line-clamp-2 text-[15px] font-medium leading-snug">{l.product.name}</Link>
@@ -111,7 +111,7 @@ export function CartView({ isGuest = false, walletBalance = 0 }: { isGuest?: boo
             <h2 className="mb-4 text-[15px] font-semibold">Price details</h2>
             <PriceBreakdown />
             {walletBalance > 0 && <div className="mt-4"><WalletCard balance={walletBalance} itemsValue={itemsValue} canUse={walletToUse(walletBalance, itemsValue, cart.total)} /></div>}
-            {blocked ? <Button size="lg" full disabled className="mt-5 hidden rounded-full lg:inline-flex">Fix your bag to continue</Button> : <Button href="/checkout" size="lg" full className="mt-5 hidden rounded-full lg:inline-flex">Proceed to checkout</Button>}
+            {blocked ? <Button size="lg" full disabled className="mt-5 hidden rounded-none lg:inline-flex">Fix your bag to continue</Button> : <Button href="/checkout" size="lg" full className="mt-5 hidden rounded-none lg:inline-flex">Proceed to checkout</Button>}
           </section>
         </aside>
       </div>
@@ -120,7 +120,7 @@ export function CartView({ isGuest = false, walletBalance = 0 }: { isGuest?: boo
       <div className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-card/97 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur lg:hidden">
         <div className="mx-auto flex max-w-md items-center gap-4">
           <div className="min-w-0"><p className="text-xs text-muted">Total</p><p className="text-xl font-semibold leading-tight tabular">{formatINR(cart.total)}</p></div>
-          {blocked ? <Button size="lg" disabled className="flex-1 rounded-full">Fix your bag</Button> : <Button href="/checkout" size="lg" className="flex-1 rounded-full">Checkout</Button>}
+          {blocked ? <Button size="lg" disabled className="flex-1 rounded-none">Fix your bag</Button> : <Button href="/checkout" size="lg" className="flex-1 rounded-none">Checkout</Button>}
         </div>
       </div>
     </div>

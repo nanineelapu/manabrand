@@ -91,7 +91,7 @@ export function InstallButton({ className, label = "Install app" }: { className?
   return (
     <>
       <button type="button" onClick={() => (app.canPrompt ? app.install() : app.needsIOSSteps ? setHelp(true) : null)}
-        className={cn("inline-flex items-center gap-2 rounded-xl border border-white/15 bg-white/[0.04] px-4 py-2.5 text-sm font-semibold transition-colors hover:border-white/40", className)}>
+        className={cn("inline-flex items-center gap-2 rounded-none border border-white/15 bg-white/[0.04] px-4 py-2.5 text-sm font-semibold transition-colors hover:border-white/40", className)}>
         <Download className="size-4" />{label}
       </button>
       {help && <InstallSteps onClose={() => setHelp(false)} />}
@@ -103,7 +103,7 @@ export function InstallButton({ className, label = "Install app" }: { className?
 export function InstallSteps({ onClose }: { onClose: () => void }) {
   const ios = isIOS();
   return (
-    <div role="dialog" aria-label="Install ManaBrand" data-round className="fixed inset-x-3 bottom-[calc(var(--tabbar-h)+8px)] z-[60] rounded-3xl border border-black/10 bg-white p-5 text-neutral-900 shadow-[0_16px_48px_rgba(0,0,0,0.18)] lg:bottom-6 lg:left-auto lg:right-6 lg:w-[360px]">
+    <div role="dialog" aria-label="Install ManaBrand" data-round className="fixed inset-x-3 bottom-[calc(var(--tabbar-h)+8px)] z-[60] rounded-none border border-black/10 bg-white p-5 text-neutral-900 shadow-[0_16px_48px_rgba(0,0,0,0.18)] lg:bottom-6 lg:left-auto lg:right-6 lg:w-[360px]">
       <button type="button" aria-label="Close" onClick={onClose} className="absolute right-3 top-3 grid size-8 place-items-center rounded-full bg-neutral-100 text-neutral-600 hover:bg-neutral-200"><X className="size-4" /></button>
       <p className="font-bold text-neutral-900">Add ManaBrand to your Home Screen</p>
       {ios ? (
@@ -143,13 +143,13 @@ export function InstallBanner() {
   if (help) return <InstallSteps onClose={() => { setHelp(false); close(); }} />;
 
   return (
-    <div role="region" aria-label="Install the app" data-round className=" fixed inset-x-3 bottom-[calc(var(--tabbar-h)+8px)] z-[55] mx-auto flex max-w-md items-center gap-3 rounded-3xl border border-black/10 bg-white p-3 pr-2 text-neutral-900 shadow-[0_12px_40px_rgba(0,0,0,0.14)] lg:inset-x-auto lg:bottom-6 lg:right-6 lg:w-[380px]">
+    <div role="region" aria-label="Install the app" data-round className=" fixed inset-x-3 bottom-[calc(var(--tabbar-h)+8px)] z-[55] mx-auto flex max-w-md items-center gap-3 rounded-none border border-black/10 bg-white p-3 pr-2 text-neutral-900 shadow-[0_12px_40px_rgba(0,0,0,0.14)] lg:inset-x-auto lg:bottom-6 lg:right-6 lg:w-[380px]">
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/favicon/android-chrome-192x192.png" alt="" className="size-12 shrink-0 rounded-2xl bg-neutral-100 p-1 object-contain" />
+      <img src="/favicon/android-chrome-192x192.png" alt="" className="size-12 shrink-0 rounded-none bg-neutral-100 p-1 object-contain" />
       <div className="min-w-0 flex-1">
         <p className="text-sm font-bold leading-tight text-neutral-900">Get the ManaBrand app</p>
       </div>
-      <button type="button" onClick={() => (app.canPrompt ? app.install().then(close) : setHelp(true))} className="h-10 shrink-0 rounded-full bg-[#e0247a] hover:bg-[#b51a5c] px-4 text-sm font-bold text-white shadow-sm transition-colors">Install</button>
+      <button type="button" onClick={() => (app.canPrompt ? app.install().then(close) : setHelp(true))} className="h-10 shrink-0 rounded-none bg-[#e0247a] hover:bg-[#b51a5c] px-4 text-sm font-bold text-white shadow-sm transition-colors">Install</button>
       <button type="button" aria-label="Not now" onClick={close} className="grid size-8 shrink-0 place-items-center rounded-full text-neutral-500 hover:bg-neutral-100 hover:text-neutral-900"><X className="size-4" /></button>
     </div>
   );

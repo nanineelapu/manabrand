@@ -22,7 +22,7 @@ export default async function DealBoxDealsPage() {
   return (
     <main className="container-page py-8 md:py-12">
       {/* header */}
-      <header className="rounded-[28px] border border-primary/25 bg-gradient-to-br from-primary/10 via-primary/5 to-transparent p-6 md:p-10">
+      <header className="rounded-none border border-primary/25 bg-gradient-to-br from-primary/10 via-primary/5 to-transparent p-6 md:p-10">
         <div className="flex items-center gap-2 text-[12px] font-bold uppercase tracking-[0.14em] text-primary">
           <Crown className="size-4" /> Deal Box members
         </div>
@@ -33,7 +33,7 @@ export default async function DealBoxDealsPage() {
             : `These prices are reserved for Mana Deal Box members. Join from ₹${cfg.plans.monthly} and unlock ${cfg.memberDiscountPct}% off on every product here.`}
         </p>
         {!isMember && (
-          <Link href="/#dealbox-heading" className="mt-5 inline-flex h-11 items-center gap-2 rounded-xl bg-primary px-5 text-[14px] font-bold text-white hover:bg-primary-hover">
+          <Link href="/#dealbox-heading" className="mt-5 inline-flex h-11 items-center gap-2 rounded-none bg-primary px-5 text-[14px] font-bold text-white hover:bg-primary-hover">
             Join from ₹{cfg.plans.monthly} <ArrowRight className="size-4" />
           </Link>
         )}
@@ -62,7 +62,7 @@ function DealCard({ product: p, discountPct, isMember }: { product: Product; dis
     <div className="relative">
       <ProductCard product={p} />
       {/* overlay the member chip + member price on top of the stock price */}
-      <span className="pointer-events-none absolute left-4 top-4 z-10 inline-flex items-center gap-1 rounded-full bg-primary px-2.5 py-1 text-[11px] font-black text-white">
+      <span className="pointer-events-none absolute left-4 top-4 z-10 inline-flex items-center gap-1 rounded-none bg-primary px-2.5 py-1 text-[11px] font-black text-white">
         <Crown className="size-3" strokeWidth={2.6} /> {discountPct}% OFF
       </span>
       <p className={cn("mt-1 px-1 text-[12px] font-semibold", isMember ? "text-primary" : "text-muted")}>

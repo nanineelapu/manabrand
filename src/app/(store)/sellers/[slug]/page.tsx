@@ -25,10 +25,10 @@ export default async function SellerPage({ params, searchParams }: PageProps<"/s
   const follow = await getFollowState(s.id);
 
   const hero = (
-    <section className="mt-4 overflow-hidden rounded-[28px] border border-line bg-card md:mt-6">
+    <section className="mt-4 overflow-hidden rounded-none border border-line bg-card md:mt-6">
       <div className="h-28 md:h-40" style={{ background: `linear-gradient(120deg, ${s.tone[0]}, ${s.tone[1]})` }} />
       <div className="relative px-5 pb-6 md:px-8">
-        <span className="-mt-10 grid size-20 place-items-center rounded-3xl border-4 border-card font-display text-4xl font-semibold text-white shadow-card md:-mt-12 md:size-24" style={{ background: s.tone[1] }}>{s.name[0]}</span>
+        <span className="-mt-10 grid size-20 place-items-center rounded-none border-4 border-card font-display text-4xl font-semibold text-white shadow-card md:-mt-12 md:size-24" style={{ background: s.tone[1] }}>{s.name[0]}</span>
         <div className="mt-3 flex flex-wrap items-start justify-between gap-4">
           <div className="min-w-0">
             <h1 className="flex items-center gap-2 font-display text-3xl font-semibold leading-tight md:text-4xl">{s.name} <BadgeCheck className="size-6 text-info" aria-label="Verified maker" /></h1>

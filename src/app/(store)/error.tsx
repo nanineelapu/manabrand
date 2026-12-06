@@ -10,7 +10,7 @@ export default function StoreError({ error, reset }: { error: Error & { digest?:
       <h1 className="mt-6 font-display text-3xl font-semibold">Something went wrong</h1>
       <p className="mt-2 max-w-sm text-sm text-muted">We hit an unexpected snag. Please try again — your bag is safe.</p>
       {error.digest && <p className="mt-2 font-mono text-xs text-subtle">Ref: {error.digest}</p>}
-      <Button onClick={reset} size="lg" className="mt-6 rounded-full">Try again</Button>
+      <Button onClick={reset} size="lg" className="mt-6 rounded-none">Try again</Button>
     </div>
   );
 }

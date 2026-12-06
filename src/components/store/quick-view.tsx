@@ -29,19 +29,19 @@ export function QuickView({ product: p }: { product: Product }) {
   return (
     <>
       <button type="button" aria-label={`Quick view ${p.name}`} onClick={() => setOpen(true)}
-        className="absolute inset-x-3 bottom-[4.4rem] z-10 hidden h-10 items-center justify-center gap-2 rounded-full bg-white/95 text-[13px] font-bold text-black opacity-0 shadow-md backdrop-blur transition-all duration-200 hover:bg-white group-hover:opacity-100 md:inline-flex">
+        className="absolute inset-x-3 bottom-[4.4rem] z-10 hidden h-10 items-center justify-center gap-2 rounded-none bg-white/95 text-[13px] font-bold text-black opacity-0 shadow-md backdrop-blur transition-all duration-200 hover:bg-white group-hover:opacity-100 md:inline-flex">
         <Eye className="size-4" /> Quick view
       </button>
       <Sheet open={open} onClose={() => setOpen(false)} side="dialog" title={p.name}
         footer={<div className="grid grid-cols-2 gap-2.5"><Button variant="outline" href={`/product/${p.slug}`} onClick={() => setOpen(false)}>Full details</Button><Button onClick={addToBag}>Add to bag</Button></div>}>
         <div className="grid gap-5 sm:grid-cols-[170px_1fr]">
-          <div className="aspect-[3/4] overflow-hidden rounded-xl"><ProductImage photo={p.photo} seed={p.id} color={p.colors.find((c) => c.name === color)?.hex} src={p.images?.[0]} /></div>
+          <div className="aspect-[3/4] overflow-hidden rounded-none"><ProductImage photo={p.photo} seed={p.id} color={p.colors.find((c) => c.name === color)?.hex} src={p.images?.[0]} /></div>
           <div className="min-w-0">
             <p className="flex items-baseline gap-2 tabular"><span className="text-xl font-semibold">{formatINR(p.price)}</span>{off > 0 && <><span className="text-sm text-subtle line-through">{formatINR(p.mrp)}</span><span className="text-sm font-semibold text-success">{off}% off</span></>}</p>
             <p className="mt-3 text-[13px] font-medium">Colour: <span className="text-muted">{color}</span></p>
             <div className="mt-1.5 flex flex-wrap gap-2">{p.colors.map((c) => (
               <button key={c.name} type="button" aria-label={c.name} aria-pressed={color === c.name} onClick={() => setColor(c.name)}
-                className={cn("size-8 rounded-full border-2", color === c.name ? "border-primary" : "border-line-strong")} style={{ background: c.hex }} />
+                className={cn("size-8 rounded-none border-2", color === c.name ? "border-primary" : "border-line-strong")} style={{ background: c.hex }} />
             ))}</div>
             <p className="mt-4 text-[13px] font-medium">{p.optionLabel}</p>
             <div className="mt-1.5 flex flex-wrap gap-2">{p.sizes.map((s) => {

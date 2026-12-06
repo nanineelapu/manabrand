@@ -153,9 +153,9 @@ function CheckoutSteps({ addresses: initial, onlinePayments = true, gateway = fa
   ];
 
   const mobileAction = step === SUMMARY
-    ? <Button size="lg" disabled={blocked} onClick={toAddress} className="flex-1 rounded-full">Continue</Button>
+    ? <Button size="lg" disabled={blocked} onClick={toAddress} className="flex-1 rounded-none">Continue</Button>
     : step === ADDRESS
-      ? <Button size="lg" disabled={!addr} onClick={toPayment} className="flex-1 rounded-full">Continue to payment</Button>
+      ? <Button size="lg" disabled={!addr} onClick={toPayment} className="flex-1 rounded-none">Continue to payment</Button>
       : <Button size="lg" loading={placing} onClick={place} className="flex-1 rounded-full"><Lock className="size-4" /> {finalTotal === 0 ? "Place order" : `Pay ${formatINR(finalTotal)}`}</Button>;
 
   return (
@@ -168,7 +168,7 @@ function CheckoutSteps({ addresses: initial, onlinePayments = true, gateway = fa
 
       {/* on phones, once you have left the summary step it stays one tap away */}
       {step > SUMMARY && (
-        <details open={summaryOpen} onToggle={(e) => setSummaryOpen((e.target as HTMLDetailsElement).open)} className="mb-5 rounded-2xl border border-line bg-card lg:hidden">
+        <details open={summaryOpen} onToggle={(e) => setSummaryOpen((e.target as HTMLDetailsElement).open)} className="mb-5 rounded-none border border-line bg-card lg:hidden">
           <summary className="flex min-h-14 cursor-pointer items-center justify-between px-4 text-sm font-medium"><span>Order summary · {cart.count} {cart.count === 1 ? "item" : "items"}</span><span className="flex items-center gap-2 font-semibold tabular">{formatINR(finalTotal)}<ChevronDown className="size-4 text-muted" /></span></summary>
           <div className="space-y-4 border-t border-line p-4">
             <SummaryItems lines={cart.lines} />
@@ -182,13 +182,13 @@ function CheckoutSteps({ addresses: initial, onlinePayments = true, gateway = fa
           {/* 1 · ORDER SUMMARY: what you are buying, coupon, wallet, price */}
           {panel(SUMMARY, "Order summary", `${cart.count} ${cart.count === 1 ? "item" : "items"} · ${formatINR(itemsValue)}${walletUse > 0 ? ` · ${formatINR(walletUse)} from wallet` : ""}`, (
             <div className="space-y-5">
-              {buyNow && <p className="rounded-2xl bg-bg-subtle px-4 py-3 text-[13px] text-muted">You are buying just this item. Your bag is untouched — <Link href="/cart" className="font-medium text-fg underline underline-offset-4">view bag</Link>.</p>}
+              {buyNow && <p className="rounded-none bg-bg-subtle px-4 py-3 text-[13px] text-muted">You are buying just this item. Your bag is untouched — <Link href="/cart" className="font-medium text-fg underline underline-offset-4">view bag</Link>.</p>}
               <ul className="divide-y divide-line">
                 {cart.lines.map((l) => {
                   const issue = stockIssue(l);
                   return (
                     <li key={l.key} className="flex gap-3 py-4 first:pt-0">
-                      <Link href={`/product/${l.product.slug}`} className="aspect-[3/4] w-[72px] shrink-0 overflow-hidden rounded-xl sm:w-20"><ProductImage photo={l.product.photo} seed={l.product.id} color={l.colorHex} src={l.product.image} /></Link>
+                      <Link href={`/product/${l.product.slug}`} className="aspect-[3/4] w-[72px] shrink-0 overflow-hidden rounded-none sm:w-20"><ProductImage photo={l.product.photo} seed={l.product.id} color={l.colorHex} src={l.product.image} /></Link>
                       <div className="flex min-w-0 flex-1 flex-col">
                         <p className="text-[11px] font-medium uppercase tracking-wide text-subtle">{l.product.sellerName}</p>
                         <Link href={`/product/${l.product.slug}`} className="line-clamp-2 text-sm font-medium leading-snug">{l.product.name}</Link>
@@ -215,34 +215,34 @@ function CheckoutSteps({ addresses: initial, onlinePayments = true, gateway = fa
 
               <WalletCard balance={walletBalance} itemsValue={itemsValue} canUse={canUseWallet} on={useWallet} onChange={setUseWallet} />
 
-              <div className="rounded-2xl bg-bg-subtle p-4">
+              <div className="rounded-none bg-bg-subtle p-4">
                 <h3 className="mb-3 text-sm font-semibold">Price details</h3>
                 <PriceBreakdown wallet={walletUse} />
                 <p className="mt-3 text-xs text-muted">Cash on delivery adds a ₹{COD_FEE} handling fee — you will see it when you choose how to pay.</p>
               </div>
 
-              <Button size="lg" full disabled={blocked} onClick={toAddress} className="hidden rounded-full lg:inline-flex">{blocked ? "Fix the items marked in red" : "Continue to address"}</Button>
+              <Button size="lg" full disabled={blocked} onClick={toAddress} className="hidden rounded-none lg:inline-flex">{blocked ? "Fix the items marked in red" : "Continue to address"}</Button>
             </div>
           ))}
 
           {/* 2 · ADDRESS & DELIVERY */}
           {panel(ADDRESS, "Address & delivery", addr && <>{addr.name}, {addr.line1}, {addr.city} {addr.pincode} · within 48 hours</>, (
             <div className="space-y-3">
-              {addrs.length === 0 && <p className="rounded-2xl bg-bg-subtle px-4 py-3 text-[13px] text-muted">You have no saved address yet — add where we should deliver.</p>}
+              {addrs.length === 0 && <p className="rounded-none bg-bg-subtle px-4 py-3 text-[13px] text-muted">You have no saved address yet — add where we should deliver.</p>}
               {addrs.map((a) => (
                 <Radio key={a.id} name="address" value={a.id} checked={addrId === a.id} onChange={setAddrId} className="items-start">
-                  <div className="flex items-center gap-2"><span className="text-sm font-semibold">{a.name}</span><span className="rounded-full bg-bg-subtle px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-muted">{a.label}</span></div>
+                  <div className="flex items-center gap-2"><span className="text-sm font-semibold">{a.name}</span><span className="rounded-none bg-bg-subtle px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-muted">{a.label}</span></div>
                   <p className="mt-1 text-[13px] leading-relaxed text-muted">{a.line1}{a.line2 ? `, ${a.line2}` : ""}, {a.city}, {a.state} – {a.pincode}</p>
                   <p className="mt-0.5 text-[13px] text-muted">Mobile: {a.phone}</p>
                 </Radio>
               ))}
               <button onClick={() => setAdding(true)} className="flex h-12 w-full items-center justify-center gap-2 rounded-full border border-dashed border-line-strong text-sm font-medium hover:bg-bg-subtle"><Plus className="size-4" /> Add a new address</button>
 
-              <div className="flex items-center justify-between gap-3 rounded-2xl border border-line-strong bg-card p-3.5">
+              <div className="flex items-center justify-between gap-3 rounded-none border border-line-strong bg-card p-3.5">
                 <div><span className="flex items-center gap-2 text-sm font-semibold"><Truck className="size-4" /> Delivery within 48 hours</span><p className="mt-0.5 text-[13px] text-muted">Your order arrives within 48 hours of being placed</p></div>
                 <span className="text-sm font-semibold text-success">{cart.shipping === 0 ? "Free" : formatINR(cart.shipping)}</span>
               </div>
-              <Button size="lg" full disabled={!addr} onClick={toPayment} className="hidden rounded-full lg:inline-flex">Continue to payment</Button>
+              <Button size="lg" full disabled={!addr} onClick={toPayment} className="hidden rounded-none lg:inline-flex">Continue to payment</Button>
             </div>
           ))}
 
@@ -250,17 +250,17 @@ function CheckoutSteps({ addresses: initial, onlinePayments = true, gateway = fa
           {panel(PAYMENT, "Payment", null, (
             <div className="space-y-3">
               <WalletCard balance={walletBalance} itemsValue={itemsValue} canUse={canUseWallet} on={useWallet} onChange={setUseWallet} />
-              {!onlinePayments && <p className="rounded-2xl bg-bg-subtle px-4 py-3 text-[13px] text-muted">Pay when your order arrives — online payments are coming soon.</p>}
+              {!onlinePayments && <p className="rounded-none bg-bg-subtle px-4 py-3 text-[13px] text-muted">Pay when your order arrives — online payments are coming soon.</p>}
               {payOptions.filter((o) => onlinePayments || o.id === "cod").map((o) => (
                 <div key={o.id}>
                   <Radio name="pay" value={o.id} checked={pay === o.id} onChange={(v) => { setPay(v as Pay); setErrs({}); }}>
                     <div className="flex items-center gap-3"><span className="text-muted">{o.icon}</span><span><span className="block text-sm font-semibold">{o.label}</span><span className="block text-xs text-muted">{o.sub}</span></span></div>
                   </Radio>
                   {!gateway && pay === o.id && o.id === "upi" && (
-                    <div className=" mt-2 rounded-2xl bg-bg-subtle p-4"><Field label="UPI ID" htmlFor="vpa" error={errs.vpa}><Input id="vpa" autoCapitalize="none" placeholder="yourname@okhdfc" value={f.vpa} onChange={(e) => setField("vpa", e.target.value)} invalid={!!errs.vpa} /></Field></div>
+                    <div className=" mt-2 rounded-none bg-bg-subtle p-4"><Field label="UPI ID" htmlFor="vpa" error={errs.vpa}><Input id="vpa" autoCapitalize="none" placeholder="yourname@okhdfc" value={f.vpa} onChange={(e) => setField("vpa", e.target.value)} invalid={!!errs.vpa} /></Field></div>
                   )}
                   {!gateway && pay === o.id && o.id === "card" && (
-                    <div className=" mt-2 space-y-3.5 rounded-2xl bg-bg-subtle p-4">
+                    <div className=" mt-2 space-y-3.5 rounded-none bg-bg-subtle p-4">
                       <Field label="Card number" htmlFor="cc" error={errs.card}><Input id="cc" inputMode="numeric" autoComplete="cc-number" placeholder="1234 5678 9012 3456" maxLength={19} value={f.card} onChange={(e) => setField("card", e.target.value.replace(/\D/g, "").replace(/(.{4})/g, "$1 ").trim())} invalid={!!errs.card} /></Field>
                       <Field label="Name on card" htmlFor="cn" error={errs.name}><Input id="cn" autoComplete="cc-name" value={f.name} onChange={(e) => setField("name", e.target.value)} invalid={!!errs.name} /></Field>
                       <div className="grid grid-cols-2 gap-3">
@@ -270,7 +270,7 @@ function CheckoutSteps({ addresses: initial, onlinePayments = true, gateway = fa
                     </div>
                   )}
                   {!gateway && pay === o.id && o.id === "netbanking" && (
-                    <div className=" mt-2 rounded-2xl bg-bg-subtle p-4"><Field label="Choose your bank" htmlFor="bk" error={errs.bank}><Select id="bk" value={f.bank} onChange={(e) => setField("bank", e.target.value)} invalid={!!errs.bank}><option value="">Select bank</option>{["HDFC Bank", "ICICI Bank", "State Bank of India", "Axis Bank", "Kotak Mahindra Bank"].map((b) => <option key={b}>{b}</option>)}</Select></Field></div>
+                    <div className=" mt-2 rounded-none bg-bg-subtle p-4"><Field label="Choose your bank" htmlFor="bk" error={errs.bank}><Select id="bk" value={f.bank} onChange={(e) => setField("bank", e.target.value)} invalid={!!errs.bank}><option value="">Select bank</option>{["HDFC Bank", "ICICI Bank", "State Bank of India", "Axis Bank", "Kotak Mahindra Bank"].map((b) => <option key={b}>{b}</option>)}</Select></Field></div>
                   )}
                 </div>
               ))}
@@ -286,7 +286,7 @@ function CheckoutSteps({ addresses: initial, onlinePayments = true, gateway = fa
             <h2 className="text-[15px] font-semibold">Your order</h2>
             <SummaryItems lines={cart.lines} />
             <PriceBreakdown cod={codFee > 0} wallet={walletUse} className="border-t border-line pt-4" />
-            {addr && step > SUMMARY && <p className="flex gap-2 rounded-xl bg-bg-subtle p-3 text-xs text-muted"><MapPin className="mt-0.5 size-4 shrink-0" /> Delivering to {addr.name}, {addr.city} {addr.pincode}</p>}
+            {addr && step > SUMMARY && <p className="flex gap-2 rounded-none bg-bg-subtle p-3 text-xs text-muted"><MapPin className="mt-0.5 size-4 shrink-0" /> Delivering to {addr.name}, {addr.city} {addr.pincode}</p>}
           </div>
         </aside>
       </div>
@@ -335,7 +335,7 @@ function SummaryItems({ lines }: { lines: ReturnType<typeof useCartPricing>["lin
     <ul className="max-h-60 space-y-3 overflow-y-auto pr-1">
       {lines.map((l) => (
         <li key={l.key} className="flex items-center gap-3">
-          <span className="relative size-14 shrink-0 overflow-hidden rounded-xl"><ProductImage photo={l.product.photo} seed={l.product.id} color={l.colorHex} src={l.product.image} /><span className="absolute right-0.5 top-0.5 grid size-4 place-items-center rounded-full bg-ink text-[10px] text-white">{l.qty}</span></span>
+          <span className="relative size-14 shrink-0 overflow-hidden rounded-none"><ProductImage photo={l.product.photo} seed={l.product.id} color={l.colorHex} src={l.product.image} /><span className="absolute right-0.5 top-0.5 grid size-4 place-items-center rounded-full bg-ink text-[10px] text-white">{l.qty}</span></span>
           <span className="min-w-0 flex-1"><span className="block truncate text-sm font-medium">{l.product.name}</span><span className="block text-xs text-muted">{l.color} · {l.size}</span></span>
           <span className="text-sm font-medium tabular">{formatINR(l.lineTotal)}</span>
         </li>

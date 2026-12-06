@@ -24,7 +24,7 @@ export function WishlistButton({
       className={cn(
         "group/heart inline-flex items-center justify-center gap-2 transition-transform active:scale-90",
         variant === "overlay"
-          ? "size-9 rounded-full bg-white/90 backdrop-blur hover:bg-white"
+          ? "size-9 rounded-none bg-white/90 backdrop-blur hover:bg-white"
           : "h-[52px] rounded-ctl border border-line-strong bg-card px-4 text-[15px] font-medium hover:bg-bg-subtle",
         className,
       )}

@@ -20,7 +20,7 @@ export function ReviewsSection({ product, reviews, breakdown }: { product: Produ
             {breakdown.map((b) => (
               <li key={b.star} className="flex items-center gap-2 text-xs tabular">
                 <span className="w-3">{b.star}</span>
-                <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-line"><span className="block h-full rounded-full bg-gold-500" style={{ width: `${(b.count / total) * 100}%` }} /></span>
+                <span className="h-1.5 flex-1 overflow-hidden rounded-none bg-line"><span className="block h-full rounded-none bg-gold-500" style={{ width: `${(b.count / total) * 100}%` }} /></span>
                 <span className="w-5 text-right text-muted">{b.count}</span>
               </li>
             ))}

@@ -48,7 +48,7 @@ function Group({ title, children }: { title: string; children: React.ReactNode }
 function Chip({ on, children, onClick }: { on: boolean; children: React.ReactNode; onClick: () => void }) {
   return (
     <button type="button" aria-pressed={on} onClick={onClick}
-      className={cn("inline-flex h-10 min-w-11 items-center justify-center rounded-full border px-4 text-[13px] font-medium transition-colors",
+      className={cn("inline-flex h-10 min-w-11 items-center justify-center rounded-none border px-4 text-[13px] font-medium transition-colors",
         on ? "border-primary bg-primary text-primary-fg" : "border-line-strong bg-card hover:bg-bg-subtle")}>{children}</button>
   );
 }
@@ -79,7 +79,7 @@ function FilterControls({ facets, draft, set, subs }: { facets: Facets; draft: D
             const on = (draft.color ?? "").split(",").includes(c.name);
             return (
               <button key={c.name} type="button" aria-pressed={on} aria-label={c.name} title={c.name} onClick={() => set({ color: toggleIn(draft.color, c.name) })}
-                className={cn("grid size-10 place-items-center rounded-full border-2 transition-all", on ? "border-primary" : "border-transparent hover:border-line-strong")}>
+                className={cn("grid size-10 place-items-center rounded-none border-2 transition-all", on ? "border-primary" : "border-transparent hover:border-line-strong")}>
                 <span className="grid size-7 place-items-center rounded-full border border-black/10" style={{ background: c.hex }}>{on && <Check className="size-4 text-white mix-blend-difference" strokeWidth={3} />}</span>
               </button>
             );
@@ -144,15 +144,15 @@ export function FilterSheetButton({ facets, subs, total }: { facets: Facets; sub
 
   return (
     <>
-      <button onClick={() => { setLocal(draft); setOpen(true); }} className="inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-full border border-line-strong bg-card text-sm font-medium lg:hidden">
+      <button onClick={() => { setLocal(draft); setOpen(true); }} className="inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-none border border-line-strong bg-card text-sm font-medium lg:hidden">
         <SlidersHorizontal className="size-4" /> Filter
         {count > 0 && <span className="grid size-5 place-items-center rounded-full bg-accent text-[11px] font-bold text-white">{count}</span>}
       </button>
       <Sheet open={open} onClose={() => setOpen(false)} side="bottom" title="Filters" className="lg:hidden"
         footer={
           <div className="grid grid-cols-[auto_1fr] gap-2.5">
-            <Button variant="outline" className="rounded-full" onClick={() => setLocal(Object.fromEntries(FILTER_KEYS.map((k) => [k, undefined])))}>Reset</Button>
-            <Button className="rounded-full" onClick={() => { push(local); setOpen(false); }}>Show results</Button>
+            <Button variant="outline" className="rounded-none" onClick={() => setLocal(Object.fromEntries(FILTER_KEYS.map((k) => [k, undefined])))}>Reset</Button>
+            <Button className="rounded-none" onClick={() => { push(local); setOpen(false); }}>Show results</Button>
           </div>
         }>
         <p className="mb-3 text-sm text-muted">{total} products match your current selection</p>
@@ -169,7 +169,7 @@ export function SortSelect({ options }: { options: readonly { value: string; lab
     <label className="relative flex-1 lg:flex-none">
       <span className="sr-only">Sort by</span>
       <select value={sort} onChange={(e) => push({ sort: e.target.value === "featured" ? undefined : e.target.value })}
-        className="h-11 w-full cursor-pointer appearance-none rounded-full border border-line-strong bg-card pl-4 pr-9 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-ring/30 lg:min-w-52">
+        className="h-11 w-full cursor-pointer appearance-none rounded-none border border-line-strong bg-card pl-4 pr-9 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-ring/30 lg:min-w-52">
         {options.map((o) => <option key={o.value} value={o.value}>{o.value === "featured" ? "Sort: Featured" : o.label}</option>)}
       </select>
       <svg className="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="m6 9 6 6 6-6" /></svg>
@@ -192,7 +192,7 @@ export function ActiveFilters({ facets }: { facets: Facets }) {
   return (
     <div className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 pb-1 md:mx-0 md:flex-wrap md:px-0">
       {chips.map((c) => (
-        <button key={c.key} onClick={() => push(c.clear)} className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full bg-accent-soft pl-3 pr-2 text-[13px] font-medium text-accent-soft-fg">
+        <button key={c.key} onClick={() => push(c.clear)} className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-none bg-accent-soft pl-3 pr-2 text-[13px] font-medium text-accent-soft-fg">
           {c.label}<X className="size-3.5" aria-label="Remove filter" />
         </button>
       ))}

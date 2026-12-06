@@ -135,15 +135,15 @@ function WelcomeWalletPopupInner({
       />
 
       {/* Celebration Modal Panel */}
-      <div className=" relative z-10 w-full max-w-md overflow-hidden rounded-[32px] border border-black/10 bg-white p-6 text-neutral-900 shadow-[0_24px_64px_rgba(0,0,0,0.22)] sm:p-8">
+      <div className=" relative z-10 w-full max-w-md overflow-hidden rounded-none border border-black/10 bg-white p-6 text-neutral-900 shadow-[0_24px_64px_rgba(0,0,0,0.22)] sm:p-8">
         {/* Soft Pink Background Glow */}
         <div
           aria-hidden
-          className="pointer-events-none absolute -right-16 -top-16 size-48 rounded-full bg-accent/15 blur-3xl"
+          className="pointer-events-none absolute -right-16 -top-16 size-48 rounded-none bg-accent/15 blur-3xl"
         />
         <div
           aria-hidden
-          className="pointer-events-none absolute -bottom-16 -left-16 size-48 rounded-full bg-primary/10 blur-3xl"
+          className="pointer-events-none absolute -bottom-16 -left-16 size-48 rounded-none bg-primary/10 blur-3xl"
         />
 
         {/* Close Button */}
@@ -151,21 +151,21 @@ function WelcomeWalletPopupInner({
           type="button"
           onClick={close}
           aria-label="Close welcome banner"
-          className="absolute right-4 top-4 grid size-9 place-items-center rounded-full text-neutral-400 transition-colors hover:bg-neutral-100 hover:text-neutral-700"
+          className="absolute right-4 top-4 grid size-9 place-items-center rounded-none text-neutral-400 transition-colors hover:bg-neutral-100 hover:text-neutral-700"
         >
           <X className="size-5" />
         </button>
 
         {/* Top Celebration Badge */}
         <div className="text-center">
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-accent-soft px-3 py-1 text-xs font-bold text-accent">
+          <span className="inline-flex items-center gap-1.5 rounded-none bg-accent-soft px-3 py-1 text-xs font-bold text-accent">
             <Sparkles className="size-3.5" /> Welcome Bonus Gift
           </span>
 
           {/* Central Glowing Wallet Icon */}
-          <div className="relative mx-auto my-4 grid size-20 place-items-center rounded-full bg-gradient-to-tr from-[#e0247a] to-[#ff6ea7] text-white shadow-[0_10px_28px_rgba(224,36,122,0.38)]">
+          <div className="relative mx-auto my-4 grid size-20 place-items-center rounded-none bg-gradient-to-tr from-[#e0247a] to-[#ff6ea7] text-white shadow-[0_10px_28px_rgba(224,36,122,0.38)]">
             <Wallet className="size-10" />
-            <span className="absolute -bottom-1.5 -right-1.5 flex items-center gap-0.5 rounded-full bg-[#1f8a5f] px-2 py-0.5 text-[11px] font-black tracking-wide text-white shadow-md">
+            <span className="absolute -bottom-1.5 -right-1.5 flex items-center gap-0.5 rounded-none bg-[#1f8a5f] px-2 py-0.5 text-[11px] font-black tracking-wide text-white shadow-md">
               <Gift className="size-3" /> +{formatINR(WELCOME_CREDIT)}
             </span>
           </div>
@@ -183,7 +183,7 @@ function WelcomeWalletPopupInner({
         </div>
 
         {/* Wallet Balance & Benefit Card */}
-        <div className="mt-5 rounded-2xl border border-neutral-200/80 bg-neutral-50/80 p-4 text-left">
+        <div className="mt-5 rounded-none border border-neutral-200/80 bg-neutral-50/80 p-4 text-left">
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold uppercase tracking-wider text-neutral-500">
               Current Wallet Balance
@@ -217,7 +217,7 @@ function WelcomeWalletPopupInner({
         <div className="mt-6 flex flex-col gap-2.5">
           <Button
             size="lg"
-            className="w-full rounded-full bg-primary font-bold text-white shadow-md hover:bg-primary-hover"
+            className="w-full rounded-none bg-primary font-bold text-white shadow-md hover:bg-primary-hover"
             onClick={() => followRoute(nextRoute || (isCheckout ? "/checkout" : isCart ? "/cart" : "/shop"))}
           >
             {isCheckout
@@ -231,7 +231,7 @@ function WelcomeWalletPopupInner({
           <Button
             variant="outline"
             size="md"
-            className="w-full rounded-full font-semibold text-neutral-700 hover:bg-neutral-100"
+            className="w-full rounded-none font-semibold text-neutral-700 hover:bg-neutral-100"
             onClick={() => followRoute("/account/wallet")}
           >
             <Wallet className="size-4 text-accent" />

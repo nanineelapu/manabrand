@@ -35,14 +35,14 @@ export function BestPrice({ price }: { price: number }) {
   return (
     <div className="mt-2 flex flex-wrap items-center gap-2">
       {/* delivery pill — always visible, in the site's ink / pink theme */}
-      <span className="inline-flex items-center gap-1.5 rounded-full bg-ink px-2.5 py-1 text-[11px] font-semibold text-white">
+      <span className="inline-flex items-center gap-1.5 rounded-none bg-ink px-2.5 py-1 text-[11px] font-semibold text-white">
         <Truck className="size-3.5" /> Super fast delivery
         <span className="font-normal text-white/70"> · {AREA.town}</span>
       </span>
 
       {/* best price pill — only shown when the final price is really lower */}
       {saved > 0 && (
-        <span className="inline-flex items-center gap-1.5 rounded-full border border-success/25 bg-success-bg px-2.5 py-1 text-[11px] font-semibold text-success">
+        <span className="inline-flex items-center gap-1.5 rounded-none border border-success/25 bg-success-bg px-2.5 py-1 text-[11px] font-semibold text-success">
           <Wallet className="size-3.5" /> Best Price {formatINR(best)}
           {sourceText && <span className="font-normal text-success/75"> · with {sourceText}</span>}
         </span>
@@ -50,7 +50,7 @@ export function BestPrice({ price }: { price: number }) {
 
       {/* a nudge for shoppers who could use the wallet but are not signed in yet */}
       {eligible && balance === 0 && walletUse === 0 && (
-        <span className="inline-flex items-center gap-1.5 rounded-full border border-accent/25 bg-accent-soft px-2.5 py-1 text-[11px] font-semibold text-accent-soft-fg">
+        <span className="inline-flex items-center gap-1.5 rounded-none border border-accent/25 bg-accent-soft px-2.5 py-1 text-[11px] font-semibold text-accent-soft-fg">
           <Wallet className="size-3.5" /> Save up to {formatINR(walletToUse(999, afterCoupon, afterCoupon))} with your wallet
         </span>
       )}

@@ -25,7 +25,7 @@ export async function GroupPage({ group, searchParams }: { group: "men" | "women
           <p className="mt-1.5 max-w-xl text-sm text-muted md:text-base">{BLURB[g.id]}</p>
           <nav aria-label="Categories" className="no-scrollbar -mx-4 mt-5 flex gap-2 overflow-x-auto px-4 md:mx-0 md:flex-wrap md:px-0">
             {cats.map((c) => (
-              <Link key={c.slug} href={`/category/${c.slug}`} className="inline-flex h-10 shrink-0 items-center rounded-full border border-line-strong bg-card px-4 text-sm font-medium transition-colors hover:bg-bg-subtle">{c.name}</Link>
+              <Link key={c.slug} href={`/category/${c.slug}`} className="inline-flex h-10 shrink-0 items-center rounded-none border border-line-strong bg-card px-4 text-sm font-medium transition-colors hover:bg-bg-subtle">{c.name}</Link>
             ))}
           </nav>
         </div>

@@ -17,7 +17,7 @@ import type { CmsLink, HeaderItem } from "@/lib/cms/types";
 /** `items` is the menu resolved from the CMS (Navigation) merged with the shop's categories. */
 interface Props { items: HeaderItem[]; accountLabel?: string; quickLinks?: CmsLink[] }
 
-const capsule = "flex h-[50px] items-center rounded-full border border-white/10 bg-black/90 backdrop-blur-xl sm:h-13 lg:h-[60px]";
+const capsule = "flex h-[50px] items-center rounded-none border border-white/10 bg-black/90 backdrop-blur-xl sm:h-13 lg:h-[60px]";
 
 export function StoreHeader({ items, accountLabel = "Account" }: Props) {
   const mounted = useMounted();
@@ -71,17 +71,17 @@ export function StoreHeader({ items, accountLabel = "Account" }: Props) {
           {/* 1. Search button */}
           <IconButton size="sm" label="Search" className="size-9.5 text-white hover:bg-white/10 sm:size-10" onClick={() => setSearch(true)}><Search className="size-[19px] sm:size-[20px]" /></IconButton>
 
-          <Link href="/wishlist" aria-label={`Wishlist${mounted && wish ? `, ${wish} items` : ""}`} className="relative hidden size-11 place-items-center rounded-full hover:bg-white/10 xl:grid">
+          <Link href="/wishlist" aria-label={`Wishlist${mounted && wish ? `, ${wish} items` : ""}`} className="relative hidden size-11 place-items-center rounded-none hover:bg-white/10 xl:grid">
             <Heart className="size-[20px]" />{mounted && wish > 0 && <span className="absolute -right-0.5 -top-0.5 grid min-w-[18px] place-items-center rounded-full bg-accent px-1 text-[10px] font-bold leading-[18px] text-white tabular">{wish > 9 ? "9+" : wish}</span>}
           </Link>
-          <Link href="/account" aria-label={accountLabel} title={accountLabel} className="hidden size-11 place-items-center rounded-full hover:bg-white/10 lg:grid"><User className="size-[20px]" /></Link>
+          <Link href="/account" aria-label={accountLabel} title={accountLabel} className="hidden size-11 place-items-center rounded-none hover:bg-white/10 lg:grid"><User className="size-[20px]" /></Link>
 
           {/* ManaBrand wallet — only shows for signed-in shoppers with a non-zero balance */}
           {mounted && <WalletChip />}
 
           {/* 2. Bag: on mobile "Bag", on desktop "Order now" */}
           <Link href={mounted && bag > 0 ? "/checkout" : "/shop"} prefetch aria-label={`Bag${mounted && bag ? `, ${bag} items in bag` : ""}`}
-            className="inline-flex h-9.5 items-center gap-1.5 rounded-full bg-primary px-3 text-[13px] font-bold text-white transition-colors hover:bg-primary-hover sm:h-10 sm:gap-2 sm:px-4 sm:text-[14px] lg:h-11 lg:pl-5 lg:pr-4.5 lg:text-[15px]">
+            className="inline-flex h-9.5 items-center gap-1.5 rounded-none bg-primary px-3 text-[13px] font-bold text-white transition-colors hover:bg-primary-hover sm:h-10 sm:gap-2 sm:px-4 sm:text-[14px] lg:h-11 lg:pl-5 lg:pr-4.5 lg:text-[15px]">
             <span className="lg:hidden">Bag</span>
             <span className="hidden lg:inline">Order now</span>
             <span className="relative grid place-items-center">
@@ -103,7 +103,7 @@ export function StoreHeader({ items, accountLabel = "Account" }: Props) {
 function NavLink({ href, children, active, accent, chevron }: { href: string; children: React.ReactNode; active?: boolean; accent?: boolean; chevron?: boolean }) {
   return (
     <Link href={href} aria-current={active ? "page" : undefined}
-      className={cn("inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 text-[14px] font-semibold tracking-tight transition-colors xl:px-4 xl:text-[15px]",
+      className={cn("inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-none px-3.5 text-[14px] font-semibold tracking-tight transition-colors xl:px-4 xl:text-[15px]",
         accent ? "bg-accent/15 text-accent hover:bg-accent hover:text-white" : active ? "bg-white/15 text-white" : "text-white/80 hover:bg-white/10 hover:text-white")}>
       {children}{chevron && <ChevronDown className="size-3.5 opacity-60 transition-transform duration-200 group-hover/nav:rotate-180 group-focus-within/nav:rotate-180" />}
     </Link>
@@ -119,7 +119,7 @@ export function MobileMenu({ items, quickLinks = [] }: Props) {
     <Sheet open={open} onClose={close} side="left" hideHeader className="lg:hidden">
       <div className="-mx-5 flex items-center justify-between border-b border-line px-5 py-4">
         <Logo />
-        <button onClick={close} className="h-9 rounded-full bg-bg-subtle px-4 text-sm font-medium">Close</button>
+        <button onClick={close} className="h-9 rounded-none bg-bg-subtle px-4 text-sm font-medium">Close</button>
       </div>
       <div className="pt-4"><WalletChip variant="mobile" /></div>
       <nav className="py-2" aria-label="Menu">
@@ -139,10 +139,10 @@ export function MobileMenu({ items, quickLinks = [] }: Props) {
       </nav>
       <div className="mt-4 grid grid-cols-2 gap-2.5 text-sm">
         {quickLinks.map((q) => (
-          <Link key={q.href + q.label} href={q.href} onClick={close} className="rounded-2xl bg-black px-4 py-3.5 font-semibold text-white transition-colors hover:bg-primary">{q.label}</Link>
+          <Link key={q.href + q.label} href={q.href} onClick={close} className="rounded-none bg-black px-4 py-3.5 font-semibold text-white transition-colors hover:bg-primary">{q.label}</Link>
         ))}
       </div>
-      <Link href="/seller/register" onClick={close} className="mt-4 flex items-center justify-between rounded-2xl border border-line bg-accent-soft p-4 text-fg">
+      <Link href="/seller/register" onClick={close} className="mt-4 flex items-center justify-between rounded-none border border-line bg-accent-soft p-4 text-fg">
         <span><span className="block text-sm font-semibold">Sell on ManaBrand</span><span className="text-xs text-muted">Open your store in minutes</span></span>
         <span aria-hidden className="text-accent">→</span>
       </Link>

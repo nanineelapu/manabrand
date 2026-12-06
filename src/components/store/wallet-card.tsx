@@ -18,7 +18,7 @@ export function WalletCard({ balance, itemsValue, canUse, on = true, onChange }:
   const unlocked = canUse > 0;
   return (
     <div className="space-y-2">
-      <div className="flex items-center gap-3 rounded-2xl border border-line bg-bg-subtle p-3.5">
+      <div className="flex items-center gap-3 rounded-none border border-line bg-bg-subtle p-3.5">
         <span className="grid size-10 shrink-0 place-items-center rounded-full bg-white text-accent"><Wallet className="size-5" /></span>
         <div className="min-w-0 flex-1">
           <p className="text-sm font-semibold">{onChange ? "Use wallet balance" : "Wallet balance"}</p>
@@ -30,10 +30,10 @@ export function WalletCard({ balance, itemsValue, canUse, on = true, onChange }:
         {onChange && unlocked && <Switch label="Use wallet balance" checked={on} onChange={onChange} />}
       </div>
       {unlocked && on && (
-        <p className="rounded-xl bg-success-bg px-3 py-2 text-xs text-success">🎉 {formatINR(canUse)} off from your wallet. {formatINR(Math.max(0, balance - canUse))} stays in your wallet for next time.</p>
+        <p className="rounded-none bg-success-bg px-3 py-2 text-xs text-success">🎉 {formatINR(canUse)} off from your wallet. {formatINR(Math.max(0, balance - canUse))} stays in your wallet for next time.</p>
       )}
       {next && (
-        <p className="rounded-xl bg-bg-subtle px-3 py-2 text-xs text-muted">
+        <p className="rounded-none bg-bg-subtle px-3 py-2 text-xs text-muted">
           💡 Add <strong className="text-fg">{formatINR(next.minOrder - itemsValue)}</strong> more in items to use up to <strong className="text-success">{formatINR(next.maxWallet)}</strong> from your wallet.
         </p>
       )}

@@ -13,8 +13,8 @@ export function OrderCard({ order: o }: { order: Order }) {
         <StatusBadge status={o.status} />
       </div>
       <div className="mt-4 flex items-center gap-2.5">
-        {o.items.slice(0, 4).map((it, i) => <span key={i} className="size-16 overflow-hidden rounded-xl md:size-20"><ProductImage photo={it.photo} seed={it.productId} color={it.colorHex} src={it.image} /></span>)}
-        {o.items.length > 4 && <span className="grid size-16 place-items-center rounded-xl bg-bg-subtle text-sm font-medium md:size-20">+{o.items.length - 4}</span>}
+        {o.items.slice(0, 4).map((it, i) => <span key={i} className="size-16 overflow-hidden rounded-none md:size-20"><ProductImage photo={it.photo} seed={it.productId} color={it.colorHex} src={it.image} /></span>)}
+        {o.items.length > 4 && <span className="grid size-16 place-items-center rounded-none bg-bg-subtle text-sm font-medium md:size-20">+{o.items.length - 4}</span>}
         <ChevronRight className="ml-auto size-5 shrink-0 text-subtle" />
       </div>
       <div className="mt-4 flex items-center justify-between border-t border-line pt-3 text-sm">

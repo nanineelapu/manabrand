@@ -27,12 +27,12 @@ export function ReferralShare({ summary }: { summary: ReferralSummary }) {
   return (
     <div className="space-y-5">
       {/* hero card */}
-      <section className="overflow-hidden rounded-[24px] border border-primary/25 bg-gradient-to-br from-primary/10 via-primary/5 to-transparent p-5 md:p-7">
+      <section className="overflow-hidden rounded-none border border-primary/25 bg-gradient-to-br from-primary/10 via-primary/5 to-transparent p-5 md:p-7">
         <div className="flex items-center gap-3">
-          <span className="grid size-11 place-items-center rounded-2xl bg-primary text-white"><Gift className="size-[22px]" strokeWidth={1.9} /></span>
+          <span className="grid size-11 place-items-center rounded-none bg-primary text-white"><Gift className="size-[22px]" strokeWidth={1.9} /></span>
           <div><p className="text-[12px] font-bold uppercase tracking-[0.14em] text-primary">Your referral link</p><p className="mt-0.5 text-lg font-black tracking-tight">Earn ₹50 per friend</p></div>
         </div>
-        <div className="mt-5 flex items-stretch gap-2 rounded-xl border border-primary/20 bg-white p-2">
+        <div className="mt-5 flex items-stretch gap-2 rounded-none border border-primary/20 bg-white p-2">
           <div className="min-w-0 flex-1 overflow-hidden px-2 py-2.5">
             <p className="truncate text-[13px] font-semibold tabular text-fg">{summary.link}</p>
             <p className="mt-0.5 text-[11px] text-muted">Code: <span className="font-mono tracking-wider">{summary.code}</span></p>
@@ -42,10 +42,10 @@ export function ReferralShare({ summary }: { summary: ReferralSummary }) {
           </button>
         </div>
         <div className="mt-3 grid gap-2 sm:grid-cols-2">
-          <a href={whatsappHref} target="_blank" rel="noopener noreferrer" className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-[#25D366] text-[14px] font-bold text-white hover:brightness-95">
+          <a href={whatsappHref} target="_blank" rel="noopener noreferrer" className="inline-flex h-12 items-center justify-center gap-2 rounded-none bg-[#25D366] text-[14px] font-bold text-white hover:brightness-95">
             <MessageCircle className="size-4" /> Share on WhatsApp
           </a>
-          <button type="button" onClick={shareNative} className="inline-flex h-12 items-center justify-center gap-2 rounded-xl border border-black bg-white text-[14px] font-bold text-black hover:bg-black hover:text-white">
+          <button type="button" onClick={shareNative} className="inline-flex h-12 items-center justify-center gap-2 rounded-none border border-black bg-white text-[14px] font-bold text-black hover:bg-black hover:text-white">
             <Share2 className="size-4" /> More apps
           </button>
         </div>

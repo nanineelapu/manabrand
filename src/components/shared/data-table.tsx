@@ -93,7 +93,7 @@ export function DataTable<T>({
                   {actions && <td className="whitespace-nowrap px-4 py-3 text-right"><span className="inline-flex items-center justify-end gap-1.5">{actions(r)}</span></td>}
                   {rowHref && (
                     <td className="pr-3 text-right">
-                      <Link href={rowHref(r)} aria-label="Open" className="inline-grid size-8 place-items-center rounded-full text-subtle hover:bg-bg-subtle hover:text-fg">
+                      <Link href={rowHref(r)} aria-label="Open" className="inline-grid size-8 place-items-center rounded-none text-subtle hover:bg-bg-subtle hover:text-fg">
                         <ChevronRight className="size-4" />
                       </Link>
                     </td>

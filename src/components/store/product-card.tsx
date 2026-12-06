@@ -14,13 +14,13 @@ export function ProductCard({ product: p, className, priority, style }: { produc
   return (
     <article style={style} data-round className={cn("group relative", className)}>
       <Link href={`/product/${p.slug}`} className="block" aria-label={`${p.name}, ${p.price} rupees`}>
-        <div className="relative aspect-[4/5] overflow-hidden rounded-[22px] bg-neutral-100 md:rounded-[26px]">
+        <div className="relative aspect-[4/5] overflow-hidden rounded-none bg-neutral-100 md:rounded-none">
           <div className="size-full transition-transform duration-500 ease-out group-hover:scale-[1.05]">
             <ProductImage photo={p.photo} seed={p.id} color={p.colors[0].hex} src={p.images?.[0]} rounded={false} title={p.name} priority={priority} />
           </div>
-          {soldOut && <span className="absolute inset-0 grid place-items-center bg-white/65"><span className="rounded-full bg-black px-3.5 py-1.5 text-xs font-bold uppercase tracking-wide text-white">Sold out</span></span>}
-          {!soldOut && left <= 3 && <span className="absolute bottom-2.5 left-2.5 rounded-full bg-white/95 px-2.5 py-1 text-[11px] font-bold text-warning shadow-sm">Only {left} left</span>}
-          {tag && !soldOut && <span className="absolute left-2.5 top-2.5 rounded-full bg-primary px-2.5 py-1 text-[11px] font-bold text-white">{tag}</span>}
+          {soldOut && <span className="absolute inset-0 grid place-items-center bg-white/65"><span className="rounded-none bg-black px-3.5 py-1.5 text-xs font-bold uppercase tracking-wide text-white">Sold out</span></span>}
+          {!soldOut && left <= 3 && <span className="absolute bottom-2.5 left-2.5 rounded-none bg-white/95 px-2.5 py-1 text-[11px] font-bold text-warning shadow-sm">Only {left} left</span>}
+          {tag && !soldOut && <span className="absolute left-2.5 top-2.5 rounded-none bg-primary px-2.5 py-1 text-[11px] font-bold text-white">{tag}</span>}
         </div>
         <div className="px-1 pt-3">
           <h3 className="line-clamp-1 text-[14px] font-semibold leading-snug">{p.name}</h3>

@@ -32,7 +32,7 @@ export default async function FaqPage() {
   if (cms) return <CmsPageView page={cms} />;
   return (
     <InfoPage title="Help & FAQs" intro="Quick answers to the things people ask most. Can’t find yours? Our team replies within 24 hours."
-      aside={<div className="rounded-card bg-ink p-6 text-white"><h2 className="font-display text-xl font-semibold !text-white">Still need help?</h2><p className="mt-1.5 text-sm !text-white/70">Chat with us Mon–Sat, 9am–8pm.</p><Button href="/contact" variant="accent" className="mt-4 rounded-full" full>Contact support</Button></div>}>
+      aside={<div className="rounded-card bg-ink p-6 text-white"><h2 className="font-display text-xl font-semibold !text-white">Still need help?</h2><p className="mt-1.5 text-sm !text-white/70">Chat with us Mon–Sat, 9am–8pm.</p><Button href="/contact" variant="accent" className="mt-4 rounded-none" full>Contact support</Button></div>}>
       {groups.map((g) => (
         <section key={g.title}>
           <h2>{g.title}</h2>

@@ -12,7 +12,7 @@ export function FollowButton({ sellerId, name, initialFollowing = false }: { sel
   const { act, busy } = useAct();
   const router = useRouter();
   return (
-    <Button variant={on ? "outline" : "primary"} className="rounded-full" aria-pressed={on} loading={busy}
+    <Button variant={on ? "outline" : "primary"} className="rounded-none" aria-pressed={on} loading={busy}
       onClick={async () => {
         const r = await act(() => toggleFollow(sellerId), { onOk: (res) => setOn("following" in res ? Boolean(res.following) : !on), onDemo: () => setOn(!on), success: on ? `Unfollowed ${name}` : `Following ${name}` });
         if (r && !r.ok && !r.demo && /sign in/i.test(r.error ?? "")) router.push("/login");

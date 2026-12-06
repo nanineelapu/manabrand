@@ -67,7 +67,7 @@ export function AddressesManager({ initial }: { initial: Address[] }) {
         {list.map((a) => (
           <article key={a.id} className="flex flex-col rounded-card border border-line bg-card p-5 shadow-card">
             <div className="flex items-center gap-2">
-              <span className="grid size-9 place-items-center rounded-full bg-bg-subtle"><MapPin className="size-[18px]" /></span>
+              <span className="grid size-9 place-items-center rounded-none bg-bg-subtle"><MapPin className="size-[18px]" /></span>
               <span className="text-sm font-semibold">{a.label}</span>
               {a.isDefault && <Badge tone="success">Default</Badge>}
             </div>
@@ -79,7 +79,7 @@ export function AddressesManager({ initial }: { initial: Address[] }) {
             </div>
           </article>
         ))}
-        <button onClick={() => setEdit({})} className="flex min-h-40 flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-line-strong text-sm font-medium text-muted transition-colors hover:bg-bg-subtle hover:text-fg">
+        <button onClick={() => setEdit({})} className="flex min-h-40 flex-col items-center justify-center gap-2 rounded-none border-2 border-dashed border-line-strong text-sm font-medium text-muted transition-colors hover:bg-bg-subtle hover:text-fg">
           <Plus className="size-6" /> Add a new address
         </button>
       </div>
@@ -88,7 +88,7 @@ export function AddressesManager({ initial }: { initial: Address[] }) {
         {edit && <AddressForm initial={edit} onSave={save} onCancel={() => setEdit(null)} />}
       </Sheet>
       <Sheet open={!!del} onClose={() => setDel(null)} side="dialog" title="Remove this address?" description={del ? `${del.line1}, ${del.city}` : ""}
-        footer={<div className="grid grid-cols-2 gap-2.5"><Button variant="outline" className="rounded-full" onClick={() => setDel(null)}>Keep</Button><Button variant="danger" className="rounded-full" onClick={() => del && remove(del)}>Remove</Button></div>}>
+        footer={<div className="grid grid-cols-2 gap-2.5"><Button variant="outline" className="rounded-none" onClick={() => setDel(null)}>Keep</Button><Button variant="danger" className="rounded-none" onClick={() => del && remove(del)}>Remove</Button></div>}>
         <p className="text-sm text-muted">This can’t be undone.</p>
       </Sheet>
     </>
