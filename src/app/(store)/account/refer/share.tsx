@@ -52,10 +52,9 @@ export function ReferralShare({ summary }: { summary: ReferralSummary }) {
       </section>
 
       {/* stats */}
-      <section className="grid grid-cols-3 gap-3">
-        <div className="rounded-card border border-line bg-card p-3.5 text-center md:p-5"><Users className="mx-auto size-5 text-accent" /><p className="mt-2 text-lg font-semibold tabular md:text-xl">{summary.invited}</p><p className="text-xs text-muted">Invited</p></div>
-        <div className="rounded-card border border-line bg-card p-3.5 text-center md:p-5"><Gift className="mx-auto size-5 text-accent" /><p className="mt-2 text-lg font-semibold tabular md:text-xl">{summary.converted}</p><p className="text-xs text-muted">Shopped</p></div>
-        <div className="rounded-card border border-line bg-card p-3.5 text-center md:p-5"><span className="mx-auto block text-base font-black text-accent">₹</span><p className="mt-1.5 text-lg font-semibold tabular md:text-xl">{formatINR(summary.earnedInr)}</p><p className="text-xs text-muted">Earned</p></div>
+      <section className="grid grid-cols-2 gap-3">
+        <div className="rounded-card border border-line bg-card p-4 text-center md:p-5"><Users className="mx-auto size-5 text-accent" /><p className="mt-2 text-lg font-semibold tabular md:text-xl">{summary.converted}</p><p className="text-xs text-muted">Friends joined</p></div>
+        <div className="rounded-card border border-line bg-card p-4 text-center md:p-5"><Gift className="mx-auto size-5 text-accent" /><p className="mt-2 text-lg font-semibold tabular md:text-xl">{formatINR(summary.earnedInr)}</p><p className="text-xs text-muted">Earned so far</p></div>
       </section>
 
       <section className="rounded-card border border-line bg-card p-5 text-[13px] text-muted">

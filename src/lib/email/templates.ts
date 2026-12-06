@@ -210,3 +210,14 @@ export const dealBoxPassAdminEmail = (o: { planLabel: string; amount: number; bu
     p(`<b>${esc(o.buyerName)}</b> &lt;${esc(o.buyerEmail)}&gt; just paid <b>${inr(o.amount)}</b> for a <b>${esc(o.planLabel)}</b> pass.`) +
     button(`${o.siteUrl}/admin/customers`, "Open admin"),
 }));
+
+/* -------------------------------------------------------------------- referral */
+export const referralRewardEmail = (o: { referrer: string; referredName: string; amount: number; siteUrl: string }): Mail => mail(`You earned ${inr(o.amount)} — a friend joined ManaBrand`, layout({
+  title: "Referral reward credited", preheader: `${o.referredName} joined through your link — ${inr(o.amount)} is in your wallet.`, siteUrl: o.siteUrl,
+  reason: "You are receiving this because a friend signed up with your ManaBrand referral link.",
+  body: h("Your friend joined ManaBrand 🎉") +
+    p(`Hi ${esc(o.referrer.split(" ")[0])}, <b>${esc(o.referredName.split(" ")[0])}</b> just signed up using your referral link — and <b style="color:${BRAND.pink}">${inr(o.amount)}</b> has been added to your ManaBrand wallet.`) +
+    `<div style="margin:6px 0 14px;padding:14px 16px;border:2px dashed ${BRAND.pink};border-radius:12px;text-align:center"><div style="font-size:13px;color:${BRAND.muted}">Added to your wallet</div><div style="font-size:26px;font-weight:900;color:${BRAND.pink}">${inr(o.amount)}</div><div style="font-size:13px;color:${BRAND.muted}">Use it on any order of ₹999 or more.</div></div>` +
+    p("Keep sharing your link — each friend who signs up puts another ₹50 in your wallet.") +
+    button(`${o.siteUrl}/account/refer`, "Share your link"),
+}));

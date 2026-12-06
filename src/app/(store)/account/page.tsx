@@ -1,17 +1,17 @@
 import Link from "next/link";
-import { ArrowRight, ChevronRight, Crown, Package, Wallet } from "lucide-react";
+import { ArrowRight, ChevronRight, Crown, Gift, Package, Wallet } from "lucide-react";
 import { AccountMenuList } from "@/components/store/account-nav";
 import { OrderCard } from "@/components/store/order-card";
 import { Avatar } from "@/components/ui/display";
 import { getCurrentCustomer, getDealBox, getMyOrders, getWallet } from "@/lib/data";
-import { getDealBoxPass } from "@/lib/actions/store";
+import { getDealBoxPass, getMyReferral } from "@/lib/actions/store";
 import { PLAN_LABEL } from "@/lib/magic-hours";
 import { formatDate, formatINR } from "@/lib/utils";
 
 export const metadata = { title: "My account" };
 
 export default async function AccountPage() {
-  const [me, orders, wallet, pass, deal] = await Promise.all([getCurrentCustomer(), getMyOrders(), getWallet(), getDealBoxPass(), getDealBox()]);
+  const [me, orders, wallet, pass, deal, ref] = await Promise.all([getCurrentCustomer(), getMyOrders(), getWallet(), getDealBoxPass(), getDealBox(), getMyReferral()]);
   const active = orders.filter((o) => !["delivered", "cancelled", "returned"].includes(o.status));
   const cheapestPlan = Math.min(deal.plans.monthly, deal.plans.quarterly, deal.plans.yearly);
   return (
@@ -54,6 +54,20 @@ export default async function AccountPage() {
           <Wallet className="mx-auto size-5 text-accent" /><p className="mt-2 text-lg font-semibold tabular md:text-xl">{formatINR(wallet.balance)}</p><p className="text-xs text-muted">Wallet balance</p>
         </Link>
       </div>
+
+      {/* Refer & earn — always visible so the user remembers it's there. Shows live earnings so it feels real, not promo. */}
+      {ref.code && (
+        <Link href="/account/refer"
+          className="group flex items-center gap-4 overflow-hidden rounded-[24px] border border-primary/30 bg-gradient-to-r from-primary via-primary to-primary/80 p-4 text-white shadow-[0_6px_20px_-10px_rgb(224_36_122_/_0.6)] transition-transform hover:scale-[1.01] md:p-5">
+          <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-white/15 backdrop-blur-sm"><Gift className="size-6" strokeWidth={2} /></span>
+          <div className="min-w-0 flex-1">
+            <p className="text-[12px] font-bold uppercase tracking-[0.14em] text-white/80">Refer &amp; earn</p>
+            <p className="mt-0.5 truncate text-[15px] font-black">Invite a friend, get ₹50 the moment they sign up</p>
+            {ref.converted > 0 && <p className="mt-0.5 text-[12px] font-medium text-white/85">You&rsquo;ve earned {formatINR(ref.earnedInr)} from {ref.converted} friend{ref.converted === 1 ? "" : "s"} so far ✨</p>}
+          </div>
+          <ArrowRight className="size-5 shrink-0 transition-transform group-hover:translate-x-1" />
+        </Link>
+      )}
 
       <AccountMenuList />
 

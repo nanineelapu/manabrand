@@ -82,12 +82,19 @@ export async function registerCustomer(input: {
     const ref = (input.ref ?? "").trim().toUpperCase().slice(0, 16);
     if (/^[A-Z0-9]{4,16}$/.test(ref)) {
       try {
-        const { data: inviter } = await admin.from("profiles").select("id").eq("referral_code", ref).neq("id", newUser.user.id).maybeSingle();
-        const inviterId = (inviter as { id: string } | null)?.id;
-        if (inviterId) {
-          await admin.from("profiles").update({ referred_by: inviterId }).eq("id", newUser.user.id);
-          const { error: awardErr } = await admin.rpc("award_referral_signup", { p_referred: newUser.user.id, p_referrer: inviterId });
+        const { data: inviter } = await admin.from("profiles").select("id, email, full_name").eq("referral_code", ref).neq("id", newUser.user.id).maybeSingle();
+        const row = inviter as { id: string; email: string | null; full_name: string | null } | null;
+        if (row?.id) {
+          await admin.from("profiles").update({ referred_by: row.id }).eq("id", newUser.user.id);
+          const { error: awardErr } = await admin.rpc("award_referral_signup", { p_referred: newUser.user.id, p_referrer: row.id });
           if (awardErr) console.error("[register] referral reward failed:", awardErr.message);   // never blocks sign-up
+          // fire-and-forget email to the referrer so they know the ₹50 arrived
+          else if (row.email) {
+            try {
+              const { referralRewardEmail } = await import("@/lib/email/templates");
+              void sendEmail({ to: row.email, ...referralRewardEmail({ referrer: row.full_name || "there", referredName: input.name.trim(), amount: 50, siteUrl: siteUrl() }) });
+            } catch { /* email failure never blocks sign-up */ }
+          }
         }
       } catch { /* a bad code never blocks sign-up */ }
     }
