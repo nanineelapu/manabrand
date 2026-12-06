@@ -27,7 +27,7 @@ export function Footer({ site, nav }: { site: CmsSite; nav: CmsNav }) {
               <Logo invert size="md" />
               <div className="flex gap-2 lg:hidden">
                 {social.map(([Icon, l, href]) => (
-                  <a key={l} href={href} aria-label={l} {...(href.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {})} className="grid size-10 place-items-center rounded-none border border-white/10 bg-white/[0.03]"><Icon className="size-5" /></a>
+                  <a key={l} href={href} aria-label={l} {...(href.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {})} className="grid size-10 place-items-center rounded-xl border border-white/10 bg-white/[0.03]"><Icon className="size-5" /></a>
                 ))}
               </div>
             </div>
@@ -36,7 +36,7 @@ export function Footer({ site, nav }: { site: CmsSite; nav: CmsNav }) {
             <Link href="/seller/register" className="mt-3 inline-flex items-center gap-3 text-base font-semibold text-accent hover:text-white max-md:hidden"><span aria-hidden className="h-px w-6 bg-accent" />Sell on ManaBrand</Link>
             <div className="mt-5 hidden flex-wrap gap-2.5 lg:flex">
               {social.map(([Icon, l, href]) => (
-                <a key={l} href={href} aria-label={l} {...(href.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {})} className="grid size-10 place-items-center rounded-none border border-white/10 bg-white/[0.03] transition-colors hover:border-accent hover:text-accent"><Icon className="size-5" /></a>
+                <a key={l} href={href} aria-label={l} {...(href.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {})} className="grid size-10 place-items-center rounded-xl border border-white/10 bg-white/[0.03] transition-colors hover:border-accent hover:text-accent"><Icon className="size-5" /></a>
               ))}
             </div>
           </div>
@@ -72,7 +72,7 @@ export function Footer({ site, nav }: { site: CmsSite; nav: CmsNav }) {
           <div>
             <h3 className={heading}><span aria-hidden className="h-px w-5 bg-accent" />Join the journey</h3>
             <NewsletterForm />
-                        <div className="mt-3 hidden rounded-none border border-white/10 bg-white/[0.03] p-4 md:mt-4 md:block">
+                        <div className="mt-3 hidden rounded-2xl border border-white/10 bg-white/[0.03] p-4 md:mt-4 md:block">
               <p className="flex items-center gap-3 text-[11px] font-extrabold uppercase tracking-[0.25em] text-accent"><Sparkles className="size-4" />Welcome offer</p>
               <p className="mt-2.5 text-sm italic leading-relaxed text-white/55">{site.newsletterTitle}. Join the list and we’ll send it straight to your inbox.</p>
             </div>

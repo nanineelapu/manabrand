@@ -45,7 +45,7 @@ export async function OrderDetail({ order: o }: { order: Order }) {
             <ul className="divide-y divide-line">
               {o.items.map((it, i) => (
                 <li key={i} className="flex gap-4 p-5">
-                  <span className="aspect-[3/4] w-20 shrink-0 overflow-hidden rounded-none"><ProductImage photo={it.photo} seed={it.productId} color={it.colorHex} src={it.image} /></span>
+                  <span className="aspect-[3/4] w-20 shrink-0 overflow-hidden rounded-xl"><ProductImage photo={it.photo} seed={it.productId} color={it.colorHex} src={it.image} /></span>
                   <div className="min-w-0 flex-1">
                     <Link href={`/product/${slugs.get(it.productId) ?? ""}`} className="line-clamp-2 text-[15px] font-medium leading-snug hover:underline">{it.name}</Link>
                     <p className="mt-1 text-[13px] text-muted">{it.color} · Size {it.size} · Qty {it.qty}</p>

@@ -50,7 +50,7 @@ export function SearchOverlay({ trending }: { trending: string[] }) {
             <Search className="pointer-events-none absolute left-3.5 top-1/2 size-[18px] -translate-y-1/2 text-subtle" />
             <input ref={input} value={q} onChange={(e) => setQ(e.target.value)} type="search" enterKeyHint="search" autoComplete="off"
               placeholder="Search products, brands and sellers…" aria-label="Search products"
-              className="h-12 w-full rounded-none border border-line-strong bg-card pl-11 pr-10 text-[15px] placeholder:text-subtle focus:border-ring focus:outline-none focus:ring-2 focus:ring-ring/20 [&::-webkit-search-cancel-button]:hidden" />
+              className="h-12 w-full rounded-full border border-line-strong bg-card pl-11 pr-10 text-[15px] placeholder:text-subtle focus:border-ring focus:outline-none focus:ring-2 focus:ring-ring/20 [&::-webkit-search-cancel-button]:hidden" />
             {q && <button type="button" aria-label="Clear" onClick={() => { setQ(""); input.current?.focus(); }} className="absolute right-2 top-1/2 grid size-8 -translate-y-1/2 place-items-center rounded-full hover:bg-bg-subtle"><X className="size-4" /></button>}
           </div>
           <button type="button" onClick={() => setOpen(false)} className="h-11 px-2 text-sm font-medium">Cancel</button>
@@ -64,7 +64,7 @@ export function SearchOverlay({ trending }: { trending: string[] }) {
                   {matches.map((p) => (
                     <li key={p.id}>
                       <Link href={`/product/${p.slug}`} onClick={() => { recent.add(q.trim()); setOpen(false); }} className="flex items-center gap-3 py-3">
-                        <span className="size-14 shrink-0 overflow-hidden rounded-none"><ProductImage photo={p.photo} seed={p.id} color={p.colors[0].hex} src={p.image} /></span>
+                        <span className="size-14 shrink-0 overflow-hidden rounded-xl"><ProductImage photo={p.photo} seed={p.id} color={p.colors[0].hex} src={p.image} /></span>
                         <span className="min-w-0 flex-1">
                           <span className="block truncate text-sm font-medium">{p.name}</span>
                           <span className="block text-xs text-muted">{p.sub} · {p.sellerName}</span>
@@ -89,12 +89,12 @@ export function SearchOverlay({ trending }: { trending: string[] }) {
                     <h3 className="flex items-center gap-2 text-sm font-semibold"><Clock className="size-4 text-muted" /> Recent</h3>
                     <button onClick={recent.clear} className="text-xs text-muted underline">Clear</button>
                   </div>
-                  <div className="flex flex-wrap gap-2">{recent.items.map((r) => <button key={r} onClick={() => go(r)} className="rounded-none border border-line-strong bg-card px-3.5 py-2 text-sm hover:bg-bg-subtle">{r}</button>)}</div>
+                  <div className="flex flex-wrap gap-2">{recent.items.map((r) => <button key={r} onClick={() => go(r)} className="rounded-full border border-line-strong bg-card px-3.5 py-2 text-sm hover:bg-bg-subtle">{r}</button>)}</div>
                 </section>
               )}
               <section>
                 <h3 className="mb-3 flex items-center gap-2 text-sm font-semibold"><TrendingUp className="size-4 text-accent" /> Trending now</h3>
-                <div className="flex flex-wrap gap-2">{trending.map((t) => <button key={t} onClick={() => go(t)} className="rounded-none bg-accent-soft px-3.5 py-2 text-sm font-medium text-accent-soft-fg hover:brightness-95">{t}</button>)}</div>
+                <div className="flex flex-wrap gap-2">{trending.map((t) => <button key={t} onClick={() => go(t)} className="rounded-full bg-accent-soft px-3.5 py-2 text-sm font-medium text-accent-soft-fg hover:brightness-95">{t}</button>)}</div>
               </section>
               <section>
                 <h3 className="mb-3 text-sm font-semibold">Browse</h3>

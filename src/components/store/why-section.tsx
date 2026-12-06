@@ -26,9 +26,9 @@ export function WhySection() {
 
         <div className="rise mt-7 grid gap-4 md:mt-9 md:grid-cols-3 md:gap-5">
           {CARDS.map((c, i) => (
-              <article key={c.n} style={{ "--i": i } as React.CSSProperties} className="group flex h-full flex-col rounded-none border border-black/10 bg-white p-5 transition-colors hover:border-primary md:rounded-none md:p-6">
+              <article key={c.n} style={{ "--i": i } as React.CSSProperties} className="group flex h-full flex-col rounded-[26px] border border-black/10 bg-white p-5 transition-colors hover:border-primary md:rounded-[32px] md:p-6">
                 <div className="flex items-start justify-between">
-                  <span className="grid size-14 place-items-center rounded-[20px] bg-black text-white transition-colors group-hover:bg-primary md:size-16 md:rounded-none">
+                  <span className="grid size-14 place-items-center rounded-[20px] bg-black text-white transition-colors group-hover:bg-primary md:size-16 md:rounded-[22px]">
                     <c.icon className="size-6 md:size-7" strokeWidth={1.8} />
                   </span>
                   <span className="font-mono text-sm tracking-widest text-black/30">{c.n}</span>

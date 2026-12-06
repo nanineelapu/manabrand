@@ -35,11 +35,11 @@ export default async function CategoryPage({ params, searchParams }: PageProps<"
       <div className="container-page pb-16 pt-4 md:pt-6">
         <Breadcrumb items={crumbs} />
         <div className="mx-auto mt-10 max-w-xl text-center md:mt-16">
-          <span className="inline-block rounded-none bg-black px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-white">Coming soon</span>
+          <span className="inline-block rounded-full bg-black px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-white">Coming soon</span>
           <h1 className="mt-4 text-4xl font-black tracking-tight md:text-5xl">{title}</h1>
           <p className="mt-3 text-muted">We are lining up local footwear makers. Sneakers, casual shoes and sandals will land here shortly.</p>
           <div className="mt-7 flex flex-wrap justify-center gap-3">
-            {GROUPS.map((g) => <Link key={g.id} href={`/${g.id}`} className="inline-flex h-12 items-center rounded-none bg-primary px-6 text-[15px] font-bold text-white transition-colors hover:bg-primary-hover">Shop {g.name}</Link>)}
+            {GROUPS.map((g) => <Link key={g.id} href={`/${g.id}`} className="inline-flex h-12 items-center rounded-2xl bg-primary px-6 text-[15px] font-bold text-white transition-colors hover:bg-primary-hover">Shop {g.name}</Link>)}
           </div>
         </div>
       </div>

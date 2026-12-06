@@ -41,8 +41,8 @@ function MagicClock({ cfg }: { cfg: DealBoxConfig }) {
   const MAGIC_LABEL = magicLabel(cfg);
   if (cfg.allDay) {
     return (
-      <div className="flex min-w-0 items-center gap-3.5 rounded-none bg-black p-4 text-white md:p-5" role="status">
-        <span className="grid size-11 shrink-0 place-items-center rounded-none bg-white/10"><Clock className="size-[22px]" strokeWidth={1.8} /></span>
+      <div className="flex min-w-0 items-center gap-3.5 rounded-[22px] bg-black p-4 text-white md:p-5" role="status">
+        <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-white/10"><Clock className="size-[22px]" strokeWidth={1.8} /></span>
         <div className="min-w-0 flex-1">
           <p className="flex items-center gap-2 text-[12px] font-bold uppercase tracking-[0.14em] text-white/60"><span className="size-2 rounded-full bg-emerald-400" /> Live now</p>
           <p className="mt-0.5 text-[13px] text-white/75">The Deal Box is open all day, every day</p>
@@ -52,9 +52,9 @@ function MagicClock({ cfg }: { cfg: DealBoxConfig }) {
     );
   }
   return (
-    <div className="flex min-w-0 flex-col gap-3 rounded-none bg-black p-4 text-white sm:flex-row sm:items-center sm:gap-4 md:p-5" role="timer" aria-live="off">
+    <div className="flex min-w-0 flex-col gap-3 rounded-[22px] bg-black p-4 text-white sm:flex-row sm:items-center sm:gap-4 md:p-5" role="timer" aria-live="off">
       <div className="flex min-w-0 flex-1 items-center gap-3.5">
-        <span className="grid size-11 shrink-0 place-items-center rounded-none bg-white/10"><Clock className="size-[22px]" strokeWidth={1.8} /></span>
+        <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-white/10"><Clock className="size-[22px]" strokeWidth={1.8} /></span>
         <div className="min-w-0 flex-1">
           <p className="flex items-center gap-2 text-[12px] font-bold uppercase tracking-[0.14em] text-white/60">
             {st?.live && <span className="size-2 rounded-full bg-emerald-400" />}
@@ -63,7 +63,7 @@ function MagicClock({ cfg }: { cfg: DealBoxConfig }) {
           <p className="mt-0.5 text-[13px] text-white/75">{st ? (st.live ? "Today’s deal box is open — ends in" : "Next deal box opens in") : "Every day, for a limited time"}</p>
         </div>
       </div>
-      <p className="w-full rounded-none bg-white/10 py-2 text-center text-[32px] font-black tabular-nums leading-none tracking-tight sm:w-auto sm:shrink-0 sm:bg-transparent sm:py-0 sm:text-2xl md:text-3xl">{st ? clock(st.msLeft) : "--:--:--"}</p>
+      <p className="w-full rounded-xl bg-white/10 py-2 text-center text-[32px] font-black tabular-nums leading-none tracking-tight sm:w-auto sm:shrink-0 sm:bg-transparent sm:py-0 sm:text-2xl md:text-3xl">{st ? clock(st.msLeft) : "--:--:--"}</p>
     </div>
   );
 }
@@ -71,15 +71,15 @@ function MagicClock({ cfg }: { cfg: DealBoxConfig }) {
 /** One plan card. "Best value" is auto-decided by lowest per-month cost (shown as a badge). */
 function PlanCard({ plan, price, perMonth, best, busy, onPay }: { plan: DealPlan; price: number; perMonth: number; best: boolean; busy: boolean; onPay: () => void }) {
   return (
-    <div className={cn("relative flex flex-col rounded-none border bg-white p-5 transition-colors", best ? "border-primary shadow-[0_6px_28px_-14px_rgba(224,36,122,0.45)]" : "border-black/10 hover:border-black/25")}>
-      {best && <span className="absolute -top-2.5 left-1/2 -translate-x-1/2 rounded-none bg-primary px-3 py-1 text-[10px] font-black uppercase tracking-[0.14em] text-white">Best value</span>}
+    <div className={cn("relative flex flex-col rounded-[22px] border bg-white p-5 transition-colors", best ? "border-primary shadow-[0_6px_28px_-14px_rgba(224,36,122,0.45)]" : "border-black/10 hover:border-black/25")}>
+      {best && <span className="absolute -top-2.5 left-1/2 -translate-x-1/2 rounded-full bg-primary px-3 py-1 text-[10px] font-black uppercase tracking-[0.14em] text-white">Best value</span>}
       <p className="text-[12px] font-bold uppercase tracking-[0.14em] text-black/50">{PLAN_LABEL[plan]}</p>
       <p className="mt-2 flex items-baseline gap-1">
         <span className="text-4xl font-black tracking-tight tabular">₹{price}</span>
       </p>
       <p className="mt-0.5 text-[12px] font-medium text-black/55">~ ₹{perMonth} / month</p>
       <button type="button" onClick={onPay} disabled={busy}
-        className={cn("mt-5 inline-flex h-11 w-full items-center justify-center gap-2 rounded-none text-[14px] font-bold transition-colors disabled:opacity-60",
+        className={cn("mt-5 inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl text-[14px] font-bold transition-colors disabled:opacity-60",
           best ? "bg-primary text-white hover:bg-primary-hover" : "border border-black bg-white text-black hover:bg-black hover:text-white")}>
         {busy ? "Opening…" : <>Pay ₹{price} <ArrowRight className="size-4" /></>}
       </button>
@@ -163,9 +163,9 @@ export function ManaDealBox({ config, picks = [], activePass = null }: { config:
       <div className="container-page py-12 md:py-16">
         {/* Active-member banner — shows ABOVE the section header when the shopper already has a pass */}
         {activePass && (
-          <div className="mb-6 flex flex-col items-start gap-3 rounded-none border border-primary/25 bg-gradient-to-r from-primary/10 via-primary/5 to-transparent p-4 sm:flex-row sm:items-center sm:justify-between sm:gap-4 md:mb-8 md:p-5" role="status">
+          <div className="mb-6 flex flex-col items-start gap-3 rounded-[22px] border border-primary/25 bg-gradient-to-r from-primary/10 via-primary/5 to-transparent p-4 sm:flex-row sm:items-center sm:justify-between sm:gap-4 md:mb-8 md:p-5" role="status">
             <div className="flex min-w-0 items-center gap-3">
-              <span className="grid size-11 shrink-0 place-items-center rounded-none bg-primary text-white"><Crown className="size-[22px]" strokeWidth={1.9} /></span>
+              <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-primary text-white"><Crown className="size-[22px]" strokeWidth={1.9} /></span>
               <div className="min-w-0">
                 <p className="text-[13px] font-bold uppercase tracking-[0.14em] text-primary">You’re a Deal Box member</p>
                 <p className="mt-0.5 text-[14px] text-black/75"><b className="text-black">{PLAN_LABEL[activePass.plan]}</b> pass · active until <b className="text-black">{untilStr}</b>{daysLeft > 0 && <span className="text-black/55"> · {daysLeft} day{daysLeft === 1 ? "" : "s"} left</span>}</p>
@@ -185,12 +185,12 @@ export function ManaDealBox({ config, picks = [], activePass = null }: { config:
                 const isLink = "href" in k;
                 const inner = (
                   <>
-                    <span className={cn("grid size-12 shrink-0 place-items-center rounded-none text-white", isLink ? "bg-primary" : "bg-black")}><k.icon className="size-[22px]" strokeWidth={1.8} /></span>
+                    <span className={cn("grid size-12 shrink-0 place-items-center rounded-2xl text-white", isLink ? "bg-primary" : "bg-black")}><k.icon className="size-[22px]" strokeWidth={1.8} /></span>
                     <div className="min-w-0 flex-1"><h3 className="text-[16px] font-extrabold tracking-tight">{k.title}</h3><p className="mt-0.5 text-[13px] leading-relaxed text-black/60">{k.desc}</p></div>
                     {isLink && <ArrowRight className="size-4 shrink-0 text-primary" />}
                   </>
                 );
-                const className = "flex items-center gap-4 rounded-none border border-black/10 bg-white p-4 transition-colors hover:border-primary md:p-5";
+                const className = "flex items-center gap-4 rounded-[22px] border border-black/10 bg-white p-4 transition-colors hover:border-primary md:p-5";
                 return (
                   <li key={k.title} style={{ "--i": i } as React.CSSProperties}>
                     {isLink
@@ -204,7 +204,7 @@ export function ManaDealBox({ config, picks = [], activePass = null }: { config:
 
           {/* right column: plan cards for non-members, member summary for members */}
           {activePass ? (
-            <div className="flex h-full flex-col rounded-none border border-primary/20 bg-gradient-to-br from-primary/5 to-neutral-50 p-5 md:p-6">
+            <div className="flex h-full flex-col rounded-[28px] border border-primary/20 bg-gradient-to-br from-primary/5 to-neutral-50 p-5 md:p-6">
               <p className="text-[13px] font-bold uppercase tracking-[0.14em] text-primary">Your pass</p>
               <div className="mt-3 flex items-baseline gap-2">
                 <span className="text-4xl font-black tracking-tight">{PLAN_LABEL[activePass.plan]}</span>
@@ -216,10 +216,10 @@ export function ManaDealBox({ config, picks = [], activePass = null }: { config:
                   <li key={t} className="flex items-center gap-2.5"><Check className="size-4 shrink-0 text-primary" strokeWidth={3} />{t}</li>
                 ))}
               </ul>
-              <Link href="/account/deal-box" className="mt-6 inline-flex h-11 w-full items-center justify-center gap-2 rounded-none bg-primary text-[14px] font-bold text-white hover:bg-primary-hover">Manage my pass <ArrowRight className="size-4" /></Link>
+              <Link href="/account/deal-box" className="mt-6 inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-primary text-[14px] font-bold text-white hover:bg-primary-hover">Manage my pass <ArrowRight className="size-4" /></Link>
             </div>
           ) : (
-            <div className="flex h-full flex-col rounded-none border border-black/10 bg-neutral-50 p-5 md:p-6">
+            <div className="flex h-full flex-col rounded-[28px] border border-black/10 bg-neutral-50 p-5 md:p-6">
               <p className="text-[13px] font-bold uppercase tracking-[0.14em] text-black/50">Pick your pass</p>
               <div className="mt-4 grid gap-3 sm:grid-cols-3">
                 {(["monthly", "quarterly", "yearly"] as DealPlan[]).map((p) => (
@@ -245,22 +245,22 @@ export function ManaDealBox({ config, picks = [], activePass = null }: { config:
         <div role="dialog" aria-modal="true" aria-label={done ? "Mana Deal Box activated" : "Sign in to join the Deal Box"}
           className="fixed inset-0 z-[70] grid place-items-center bg-black/55 p-4 backdrop-blur-sm"
           onClick={() => { setOpen(false); setNotAuth(false); }}>
-          <div className="relative w-full max-w-sm rounded-none bg-white p-6 text-black" onClick={(e) => e.stopPropagation()}>
+          <div className="relative w-full max-w-sm rounded-[28px] bg-white p-6 text-black" onClick={(e) => e.stopPropagation()}>
             <button type="button" onClick={() => { setOpen(false); setNotAuth(false); }} aria-label="Close" className="absolute right-4 top-4 grid size-9 place-items-center rounded-full bg-black/[0.06] hover:bg-black/10"><X className="size-4" /></button>
             {done ? (
               <div className="py-3 text-center">
                 <span className="mx-auto grid size-14 place-items-center rounded-full bg-primary/10 text-primary"><Check className="size-7" strokeWidth={3} /></span>
                 <h3 className="mt-4 text-xl font-black tracking-tight">Welcome to the Deal Box</h3>
                 <p className="mt-1.5 text-sm text-black/60">Your <b className="text-black">{PLAN_LABEL[done.plan]}</b> pass is active until <b className="text-black">{new Date(done.expiresAt).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" })}</b>.</p>
-                <Link href="/shop" onClick={() => setOpen(false)} className="mt-6 inline-flex h-11 w-full items-center justify-center rounded-none bg-primary text-sm font-bold text-white">Shop with free delivery</Link>
+                <Link href="/shop" onClick={() => setOpen(false)} className="mt-6 inline-flex h-11 w-full items-center justify-center rounded-xl bg-primary text-sm font-bold text-white">Shop with free delivery</Link>
               </div>
             ) : notAuth ? (
               <div className="py-3 text-center">
                 <h3 className="pr-10 text-left text-xl font-black tracking-tight">Sign in to join</h3>
                 <p className="mt-1.5 text-left text-sm text-black/60">Create an account or sign in, then come back and pick your pass. Payment is instant.</p>
                 <div className="mt-5 grid grid-cols-2 gap-2.5">
-                  <Link href="/login?redirect=/" onClick={() => setOpen(false)} className="inline-flex h-11 items-center justify-center rounded-none border border-black text-[14px] font-bold">Sign in</Link>
-                  <Link href="/register?redirect=/" onClick={() => setOpen(false)} className="inline-flex h-11 items-center justify-center rounded-none bg-primary text-[14px] font-bold text-white">Create account</Link>
+                  <Link href="/login?redirect=/" onClick={() => setOpen(false)} className="inline-flex h-11 items-center justify-center rounded-xl border border-black text-[14px] font-bold">Sign in</Link>
+                  <Link href="/register?redirect=/" onClick={() => setOpen(false)} className="inline-flex h-11 items-center justify-center rounded-xl bg-primary text-[14px] font-bold text-white">Create account</Link>
                 </div>
               </div>
             ) : null}

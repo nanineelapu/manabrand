@@ -50,7 +50,7 @@ export function ProductGallery({ product }: { product: Product }) {
       <div className="hidden flex-col gap-3 lg:flex" role="tablist" aria-label="Product images">
         {views.map((v) => (
           <button key={v} role="tab" aria-selected={active === v} aria-label={`View ${v + 1}`} onClick={() => setActive(v)}
-            className={cn("aspect-[3/4] overflow-hidden rounded-none border-2 transition-all", active === v ? "border-primary" : "border-transparent opacity-70 hover:opacity-100")}>
+            className={cn("aspect-[3/4] overflow-hidden rounded-xl border-2 transition-all", active === v ? "border-primary" : "border-transparent opacity-70 hover:opacity-100")}>
             <ProductImage photo={product.photo} seed={product.id} color={hex} view={v} src={product.images[v]} />
           </button>
         ))}
@@ -72,7 +72,7 @@ export function ProductGallery({ product }: { product: Product }) {
         <div className="absolute right-3 top-3 flex gap-2 lg:right-4 lg:top-4">
           <WishlistButton productId={product.id} className="size-10 sm:size-11" />
         </div>
-        <span className="absolute bottom-2 left-3 rounded-none bg-black/60 px-2 py-0.5 text-[11px] font-medium text-white tabular backdrop-blur-sm lg:hidden">{active + 1} / {views.length}</span>
+        <span className="absolute bottom-2 left-3 rounded-full bg-black/60 px-2 py-0.5 text-[11px] font-medium text-white tabular backdrop-blur-sm lg:hidden">{active + 1} / {views.length}</span>
       </div>
 
       {/* mobile sub photos thumbnail row */}
@@ -80,7 +80,7 @@ export function ProductGallery({ product }: { product: Product }) {
         <div className="no-scrollbar mt-2.5 flex items-center justify-center gap-2 overflow-x-auto px-2 lg:hidden" role="tablist" aria-label="Product sub photos">
           {views.map((v) => (
             <button key={v} role="tab" aria-selected={active === v} aria-label={`View ${v + 1}`} onClick={() => jump(v)}
-              className={cn("size-12 shrink-0 overflow-hidden rounded-none border-2 bg-neutral-50 transition-all sm:size-14",
+              className={cn("size-12 shrink-0 overflow-hidden rounded-xl border-2 bg-neutral-50 transition-all sm:size-14",
                 active === v ? "border-primary scale-105 shadow-sm" : "border-line opacity-65 hover:opacity-100")}>
               <ProductImage photo={product.photo} seed={product.id} color={hex} view={v} src={product.images[v]} className="[&_img]:!object-contain" />
             </button>
@@ -136,7 +136,7 @@ export function BuyBox({ product, sellerName, sellerSlug }: { product: Product; 
         <h1 className="mt-1 text-xl font-semibold leading-tight tracking-tight sm:text-2xl md:text-3xl">{product.name}</h1>
         <div className="mt-1.5 flex items-center gap-3">
           <a href="#reviews"><Rating value={product.rating} count={product.reviewCount} size="sm" className="sm:text-sm" /></a>
-          {product.badges.includes("bestseller") && <span className="rounded-none bg-gold-100 px-2 py-0.5 text-[11px] font-semibold text-ink sm:text-xs">Bestseller</span>}
+          {product.badges.includes("bestseller") && <span className="rounded-full bg-gold-100 px-2 py-0.5 text-[11px] font-semibold text-ink sm:text-xs">Bestseller</span>}
         </div>
         <div className="mt-2.5 sm:mt-4"><Price price={product.price} mrp={product.mrp} size="lg" className="sm:text-2xl" /></div>
         <p className="mt-0.5 text-xs text-muted">Inclusive of all taxes{off ? ` · You save ${formatINR(product.mrp - product.price)}` : ""}</p>
@@ -151,7 +151,7 @@ export function BuyBox({ product, sellerName, sellerSlug }: { product: Product; 
           <div className="flex flex-wrap gap-2.5 sm:gap-3" role="radiogroup" aria-label="Colour">
             {product.colors.map((col, i) => (
               <button key={col.name} role="radio" aria-checked={i === color} aria-label={col.name} title={col.name} onClick={() => setColor(i)}
-                className={cn("grid size-9.5 place-items-center rounded-none border-2 transition-all sm:size-11", i === color ? "border-primary" : "border-transparent hover:border-line-strong")}>
+                className={cn("grid size-9.5 place-items-center rounded-full border-2 transition-all sm:size-11", i === color ? "border-primary" : "border-transparent hover:border-line-strong")}>
                 <span className="grid size-7 place-items-center rounded-full border border-black/10 sm:size-8" style={{ background: col.hex }}>{i === color && <Check className="size-3.5 text-white mix-blend-difference sm:size-4" strokeWidth={3} />}</span>
               </button>
             ))}
@@ -171,7 +171,7 @@ export function BuyBox({ product, sellerName, sellerSlug }: { product: Product; 
               const out = product.stock[s] === 0, on = size === s;
               return (
                 <button key={s} role="radio" aria-checked={on} disabled={out} onClick={() => { setSize(s); setSizeError(false); }}
-                  className={cn("relative h-10 min-w-12 rounded-none border px-3.5 text-xs font-medium transition-colors sm:h-12 sm:min-w-14 sm:px-5 sm:text-sm",
+                  className={cn("relative h-10 min-w-12 rounded-full border px-3.5 text-xs font-medium transition-colors sm:h-12 sm:min-w-14 sm:px-5 sm:text-sm",
                     on ? "border-primary bg-primary text-primary-fg" : "border-line-strong bg-card hover:border-primary",
                     out && "cursor-not-allowed border-line text-subtle line-through hover:border-line")}>
                   {s}
@@ -189,17 +189,17 @@ export function BuyBox({ product, sellerName, sellerSlug }: { product: Product; 
 
       {/* desktop actions (mobile uses the sticky bar) */}
       <div className="hidden gap-3 md:grid md:grid-cols-[1fr_auto]">
-        <Button size="lg" onClick={() => commit(false)} className="rounded-none">Add to bag</Button>
-        <WishlistButton productId={product.id} variant="outline" className="rounded-none" label="Wishlist" />
-        <Button size="lg" variant="accent" onClick={() => commit(true)} className="col-span-2 rounded-none">Buy now</Button>
+        <Button size="lg" onClick={() => commit(false)} className="rounded-full">Add to bag</Button>
+        <WishlistButton productId={product.id} variant="outline" className="rounded-full" label="Wishlist" />
+        <Button size="lg" variant="accent" onClick={() => commit(true)} className="col-span-2 rounded-full">Buy now</Button>
       </div>
 
       {/* delivery */}
-      <div className="rounded-none border border-line bg-card p-4 sm:rounded-3xl sm:p-5">
+      <div className="rounded-2xl border border-line bg-card p-4 sm:rounded-3xl sm:p-5">
         <p className="mb-2.5 flex items-center gap-2 text-sm font-semibold"><MapPin className="size-4 text-accent" /> Delivery options</p>
         <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); checkPin(); }}>
           <Field htmlFor="pin" className="flex-1"><Input id="pin" inputMode="numeric" maxLength={6} placeholder="Pincode, e.g. 532312" value={pin} aria-label="Pincode" onChange={(e) => { setPin(e.target.value.replace(/\D/g, "")); setPinMsg(null); }} invalid={pinMsg?.ok === false} /></Field>
-          <Button type="submit" variant="outline" className="rounded-none">Check</Button>
+          <Button type="submit" variant="outline" className="rounded-full">Check</Button>
         </form>
         {pinMsg && <p role="status" className={cn("mt-2 text-[13px] font-medium", pinMsg.ok ? "text-success" : "text-danger")}>{pinMsg.text}</p>}
         <ul className="mt-4 space-y-3 text-[13px] text-muted">
@@ -228,8 +228,8 @@ function StickyCta({ product, onAdd, onBuy }: { product: Product; onAdd: () => v
           <p className="text-base font-bold leading-none tabular">{formatINR(product.price)}</p>
           {product.mrp > product.price && <p className="mt-0.5 text-xs text-subtle line-through tabular">{formatINR(product.mrp)}</p>}
         </div>
-        <Button onClick={onAdd} variant="outline" size="sm" className="h-10 flex-1 rounded-none text-[13px] font-bold">Add to bag</Button>
-        <Button onClick={onBuy} variant="accent" size="sm" className="h-10 flex-1 rounded-none text-[13px] font-bold">Buy now</Button>
+        <Button onClick={onAdd} variant="outline" size="sm" className="h-10 flex-1 rounded-full text-[13px] font-bold">Add to bag</Button>
+        <Button onClick={onBuy} variant="accent" size="sm" className="h-10 flex-1 rounded-full text-[13px] font-bold">Buy now</Button>
       </div>
     </div>
   );

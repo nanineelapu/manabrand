@@ -99,7 +99,7 @@ export function Stepper({ steps, current, className }: { steps: string[]; curren
               </span>
               <span className={cn("text-[13px] font-medium", active ? "text-fg" : "text-muted", !active && "hidden xs:inline")}>{s}</span>
             </span>
-            {i < steps.length - 1 && <span className={cn("mx-2 h-0.5 flex-1 rounded-none", done ? "bg-success" : "bg-line-strong")} aria-hidden />}
+            {i < steps.length - 1 && <span className={cn("mx-2 h-0.5 flex-1 rounded-full", done ? "bg-success" : "bg-line-strong")} aria-hidden />}
           </li>
         );
       })}

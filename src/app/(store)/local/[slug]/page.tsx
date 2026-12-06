@@ -96,7 +96,7 @@ export default async function LocalLandingPage({ params }: Params) {
         <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.3em] text-primary">Serving {AREA.town} · {AREA.district} district</p>
         <h1 className="mt-2 font-display text-[34px] font-extrabold leading-[1.05] tracking-tight md:text-5xl">{l.h1}</h1>
         <p className="mt-4 text-[15.5px] leading-relaxed text-muted md:text-base">{l.lead}</p>
-        <Link href={l.category.href} className="mt-6 inline-flex items-center gap-2 rounded-none bg-primary px-6 py-3 text-sm font-bold text-white hover:bg-primary/90">
+        <Link href={l.category.href} className="mt-6 inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3 text-sm font-bold text-white hover:bg-primary/90">
           {l.category.label} <ArrowRight className="size-4" />
         </Link>
       </header>
@@ -108,8 +108,8 @@ export default async function LocalLandingPage({ params }: Params) {
           { icon: Wallet, title: "₹500 welcome in your wallet", text: "New customers get ₹500 added to their ManaBrand Wallet to use on orders above ₹999." },
           { icon: ShoppingBag, title: "7-day exchanges, no questions", text: "If the fit is off or the colour is wrong, we collect the item from your door and bring the replacement." },
         ].map((c) => (
-          <article key={c.title} className="flex gap-3 rounded-none border border-line bg-card p-4 md:p-5">
-            <span className="grid size-10 shrink-0 place-items-center rounded-none bg-primary/10 text-primary"><c.icon className="size-5" strokeWidth={1.9} /></span>
+          <article key={c.title} className="flex gap-3 rounded-2xl border border-line bg-card p-4 md:p-5">
+            <span className="grid size-10 shrink-0 place-items-center rounded-2xl bg-primary/10 text-primary"><c.icon className="size-5" strokeWidth={1.9} /></span>
             <div className="min-w-0">
               <h3 className="text-sm font-bold">{c.title}</h3>
               <p className="mt-0.5 text-[13px] leading-relaxed text-muted">{c.text}</p>
@@ -127,7 +127,7 @@ export default async function LocalLandingPage({ params }: Params) {
       )}
 
       {/* content for Google: a short, honest paragraph about the area we serve */}
-      <section className="mt-12 rounded-none border border-line bg-bg-subtle p-5 md:p-7">
+      <section className="mt-12 rounded-3xl border border-line bg-bg-subtle p-5 md:p-7">
         <h2 className="flex items-center gap-2 text-lg font-bold md:text-xl"><MapPin className="size-5 text-primary" /> Where we deliver</h2>
         <p className="mt-2 max-w-3xl text-[14.5px] leading-relaxed text-muted">
           ManaBrand delivers to {AREA.full} and the surrounding towns and villages: {NEARBY_PLACES.filter((n) => n !== AREA.town).join(", ")}. Enter any pincode starting with 532 at checkout and you are inside our service area.

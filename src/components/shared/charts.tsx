@@ -153,8 +153,8 @@ export function HBars({ rows, format }: { rows: { label: string; value: number; 
             <span className="min-w-0 truncate font-medium">{r.label}</span>
             <span className="shrink-0 font-semibold tabular">{format(r.value)}</span>
           </div>
-          <div className="h-2 overflow-hidden rounded-none bg-bg-subtle">
-            <div className="h-full rounded-none bg-accent" style={{ width: `${(r.value / max) * 100}%` }} />
+          <div className="h-2 overflow-hidden rounded-full bg-bg-subtle">
+            <div className="h-full rounded-full bg-accent" style={{ width: `${(r.value / max) * 100}%` }} />
           </div>
           {r.sub && <p className="mt-1 text-xs text-muted">{r.sub}</p>}
         </li>

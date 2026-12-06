@@ -31,18 +31,18 @@ export default async function SellersPage() {
       </header>
 
       {sellers.length === 0 ? (
-        <p className="mt-10 rounded-none border border-line bg-bg-subtle p-6 text-center text-muted">No sellers to show yet — check back soon.</p>
+        <p className="mt-10 rounded-2xl border border-line bg-bg-subtle p-6 text-center text-muted">No sellers to show yet — check back soon.</p>
       ) : (
         <ul className="mt-10 grid gap-4 sm:grid-cols-2 md:gap-5 lg:grid-cols-3">
           {sellers.map((s) => (
             <li key={s.id}>
               <Link
                 href={`/sellers/${s.slug}`}
-                className="group flex h-full flex-col overflow-hidden rounded-none border border-line bg-card transition-colors hover:border-primary"
+                className="group flex h-full flex-col overflow-hidden rounded-[22px] border border-line bg-card transition-colors hover:border-primary"
               >
                 <div className="h-16 w-full" style={{ background: `linear-gradient(120deg, ${s.tone[0]}, ${s.tone[1]})` }} />
                 <div className="relative -mt-7 flex items-center gap-3 px-5">
-                  <span className="grid size-14 shrink-0 place-items-center rounded-none border-4 border-card font-display text-2xl font-semibold text-white shadow-card" style={{ background: s.tone[1] }}>
+                  <span className="grid size-14 shrink-0 place-items-center rounded-2xl border-4 border-card font-display text-2xl font-semibold text-white shadow-card" style={{ background: s.tone[1] }}>
                     {s.name[0]}
                   </span>
                   <div className="min-w-0 pt-6">

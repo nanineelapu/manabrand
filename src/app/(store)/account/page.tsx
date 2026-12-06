@@ -16,7 +16,7 @@ export default async function AccountPage() {
   const cheapestPlan = Math.min(deal.plans.monthly, deal.plans.quarterly, deal.plans.yearly);
   return (
     <div className="space-y-6">
-      <section className="flex items-center gap-4 rounded-none bg-ink p-5 text-white md:p-7">
+      <section className="flex items-center gap-4 rounded-[24px] bg-ink p-5 text-white md:p-7">
         <Avatar name={me.name} size={64} tone="#cc4a33" />
         <div className="min-w-0 flex-1">
           <p className="text-xs text-white/60">Welcome back</p>
@@ -27,8 +27,8 @@ export default async function AccountPage() {
 
       {/* Mana Deal Box membership — pinned at the top so members and non-members both see it */}
       {pass.active && pass.plan && pass.expiresAt ? (
-        <Link href="/account/deal-box" className="flex items-center gap-4 rounded-none border border-primary/25 bg-gradient-to-r from-primary/10 via-primary/5 to-transparent p-4 transition-colors hover:border-primary/60 md:p-5">
-          <span className="grid size-11 shrink-0 place-items-center rounded-none bg-primary text-white"><Crown className="size-[22px]" strokeWidth={1.9} /></span>
+        <Link href="/account/deal-box" className="flex items-center gap-4 rounded-[24px] border border-primary/25 bg-gradient-to-r from-primary/10 via-primary/5 to-transparent p-4 transition-colors hover:border-primary/60 md:p-5">
+          <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-primary text-white"><Crown className="size-[22px]" strokeWidth={1.9} /></span>
           <div className="min-w-0 flex-1">
             <p className="text-[12px] font-bold uppercase tracking-[0.14em] text-primary">Deal Box member</p>
             <p className="mt-0.5 truncate text-[14px] font-semibold">{PLAN_LABEL[pass.plan]} pass · until {formatDate(pass.expiresAt, { day: "numeric", month: "short", year: "numeric" })}</p>
@@ -36,8 +36,8 @@ export default async function AccountPage() {
           <ArrowRight className="size-4 shrink-0 text-primary" />
         </Link>
       ) : (
-        <Link href="/#dealbox-heading" className="flex items-center gap-4 rounded-none border border-line bg-card p-4 transition-colors hover:border-primary/60 md:p-5">
-          <span className="grid size-11 shrink-0 place-items-center rounded-none bg-bg-subtle text-muted"><Crown className="size-[22px]" strokeWidth={1.8} /></span>
+        <Link href="/#dealbox-heading" className="flex items-center gap-4 rounded-[24px] border border-line bg-card p-4 transition-colors hover:border-primary/60 md:p-5">
+          <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-bg-subtle text-muted"><Crown className="size-[22px]" strokeWidth={1.8} /></span>
           <div className="min-w-0 flex-1">
             <p className="text-[12px] font-bold uppercase tracking-[0.14em] text-muted">Join the Mana Deal Box</p>
             <p className="mt-0.5 truncate text-[14px] font-semibold">Free delivery + daily deals · from {formatINR(cheapestPlan)}</p>
@@ -58,8 +58,8 @@ export default async function AccountPage() {
       {/* Refer & earn — always visible so the user remembers it's there. Shows live earnings so it feels real, not promo. */}
       {ref.code && (
         <Link href="/account/refer"
-          className="group flex items-center gap-4 overflow-hidden rounded-none border border-primary/30 bg-gradient-to-r from-primary via-primary to-primary/80 p-4 text-white shadow-[0_6px_20px_-10px_rgb(224_36_122_/_0.6)] transition-transform hover:scale-[1.01] md:p-5">
-          <span className="grid size-12 shrink-0 place-items-center rounded-none bg-white/15 backdrop-blur-sm"><Gift className="size-6" strokeWidth={2} /></span>
+          className="group flex items-center gap-4 overflow-hidden rounded-[24px] border border-primary/30 bg-gradient-to-r from-primary via-primary to-primary/80 p-4 text-white shadow-[0_6px_20px_-10px_rgb(224_36_122_/_0.6)] transition-transform hover:scale-[1.01] md:p-5">
+          <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-white/15 backdrop-blur-sm"><Gift className="size-6" strokeWidth={2} /></span>
           <div className="min-w-0 flex-1">
             <p className="text-[12px] font-bold uppercase tracking-[0.14em] text-white/80">Refer &amp; earn</p>
             <p className="mt-0.5 truncate text-[15px] font-black">Invite a friend, get ₹50 the moment they sign up</p>

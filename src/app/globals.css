@@ -120,8 +120,8 @@
   --sh-card: none;
   --sh-pop: 0 24px 60px rgb(0 0 0 / 0.18);
   --mesh: #ffffff;
-  --r-ctl: 0px;
-  --r-card: 0px;
+  --r-ctl: 14px;
+  --r-card: 24px;
   --tabbar-h: 74px; /* floating glass tab bar */
   color-scheme: light;
 }

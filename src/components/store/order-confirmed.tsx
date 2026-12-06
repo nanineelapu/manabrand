@@ -25,7 +25,7 @@ export function OrderConfirmed({ number }: { number: string }) {
 
   return (
     <div className="container-page max-w-2xl py-10 text-center md:py-16">
-      <span className="mx-auto grid size-20  place-items-center rounded-none bg-success-bg"><CheckCircle2 className="size-11 text-success" /></span>
+      <span className="mx-auto grid size-20  place-items-center rounded-full bg-success-bg"><CheckCircle2 className="size-11 text-success" /></span>
       <h1 className="mt-6 font-display text-[34px] font-semibold leading-tight md:text-5xl">Thank you{saved?.name ? `, ${saved.name.split(" ")[0]}` : ""}!</h1>
       <p className="mt-2 text-muted">Your order <b className="text-fg">{number}</b> is confirmed. You can follow it from My orders.</p>
 
@@ -37,7 +37,7 @@ export function OrderConfirmed({ number }: { number: string }) {
                 <span className={`grid size-10 place-items-center rounded-full ${s.on ? "bg-success text-white" : "bg-bg-subtle text-subtle"}`}><s.i className="size-5" /></span>
                 <span className={`text-xs font-medium ${s.on ? "text-fg" : "text-subtle"}`}>{s.t}</span>
               </span>
-              {n < steps.length - 1 && <span className="mx-2 mb-5 h-0.5 flex-1 rounded-none bg-line-strong" />}
+              {n < steps.length - 1 && <span className="mx-2 mb-5 h-0.5 flex-1 rounded-full bg-line-strong" />}
             </li>
           ))}
         </ol>
@@ -56,9 +56,9 @@ export function OrderConfirmed({ number }: { number: string }) {
       </div>
 
       <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:justify-center">
-        <Button href="/account/orders" size="lg" className="rounded-none">View my orders</Button>
-        <Button href="/shop" size="lg" variant="outline" className="rounded-none">Continue shopping</Button>
-        <Button href={askAboutOrder(number)} target="_blank" size="lg" variant="outline" className="rounded-none">Questions? WhatsApp us</Button>
+        <Button href="/account/orders" size="lg" className="rounded-full">View my orders</Button>
+        <Button href="/shop" size="lg" variant="outline" className="rounded-full">Continue shopping</Button>
+        <Button href={askAboutOrder(number)} target="_blank" size="lg" variant="outline" className="rounded-full">Questions? WhatsApp us</Button>
       </div>
     </div>
   );

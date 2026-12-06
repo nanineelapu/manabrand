@@ -27,9 +27,9 @@ export default async function AccountDealBoxPage() {
       <AccountPageHeader title="Mana Deal Box" subtitle={active ? "Your membership is active." : "You don’t have an active pass yet."} />
 
       {active ? (
-        <section className="overflow-hidden rounded-none border border-primary/25 bg-gradient-to-br from-primary/10 via-primary/5 to-transparent p-5 md:p-7">
+        <section className="overflow-hidden rounded-[24px] border border-primary/25 bg-gradient-to-br from-primary/10 via-primary/5 to-transparent p-5 md:p-7">
           <div className="flex items-center gap-3">
-            <span className="grid size-11 place-items-center rounded-none bg-primary text-white"><Crown className="size-[22px]" strokeWidth={1.9} /></span>
+            <span className="grid size-11 place-items-center rounded-2xl bg-primary text-white"><Crown className="size-[22px]" strokeWidth={1.9} /></span>
             <div>
               <p className="text-[12px] font-bold uppercase tracking-[0.14em] text-primary">Active member</p>
               <p className="mt-0.5 text-lg font-black tracking-tight">{PLAN_LABEL[active.plan]} pass</p>
@@ -45,21 +45,21 @@ export default async function AccountDealBoxPage() {
               <li key={text} className="flex items-center gap-2.5"><I className="size-4 text-primary" /> {text}</li>
             ))}
           </ul>
-          <Link href="/shop" className="mt-6 inline-flex h-11 items-center gap-2 rounded-none bg-primary px-5 text-[14px] font-bold text-white hover:bg-primary-hover">Shop with free delivery <ArrowRight className="size-4" /></Link>
+          <Link href="/shop" className="mt-6 inline-flex h-11 items-center gap-2 rounded-xl bg-primary px-5 text-[14px] font-bold text-white hover:bg-primary-hover">Shop with free delivery <ArrowRight className="size-4" /></Link>
         </section>
       ) : (
-        <section className="rounded-none border border-line bg-card p-5 md:p-7">
-          <div className="flex items-center gap-3"><span className="grid size-11 place-items-center rounded-none bg-bg-subtle text-muted"><Crown className="size-[22px]" strokeWidth={1.8} /></span><div><p className="text-lg font-black tracking-tight">No active pass</p><p className="mt-0.5 text-sm text-muted">Join the Mana Deal Box from the home page to unlock free delivery and daily members-only deals.</p></div></div>
+        <section className="rounded-[24px] border border-line bg-card p-5 md:p-7">
+          <div className="flex items-center gap-3"><span className="grid size-11 place-items-center rounded-2xl bg-bg-subtle text-muted"><Crown className="size-[22px]" strokeWidth={1.8} /></span><div><p className="text-lg font-black tracking-tight">No active pass</p><p className="mt-0.5 text-sm text-muted">Join the Mana Deal Box from the home page to unlock free delivery and daily members-only deals.</p></div></div>
           <ul className="mt-5 grid gap-2 text-[13px] text-fg/75">
             {planRows.map((r) => (
               <li key={r.plan} className="flex items-center gap-2.5">
                 <Check className="size-4 text-primary" strokeWidth={3} />
                 {r.label} — {formatINR(r.price)}
-                {r.plan === bestPlan && <span className="rounded-none bg-primary/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-primary">best value</span>}
+                {r.plan === bestPlan && <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-primary">best value</span>}
               </li>
             ))}
           </ul>
-          <Link href="/#dealbox-heading" className="mt-6 inline-flex h-11 items-center gap-2 rounded-none bg-primary px-5 text-[14px] font-bold text-white hover:bg-primary-hover">Pick your pass <ArrowRight className="size-4" /></Link>
+          <Link href="/#dealbox-heading" className="mt-6 inline-flex h-11 items-center gap-2 rounded-xl bg-primary px-5 text-[14px] font-bold text-white hover:bg-primary-hover">Pick your pass <ArrowRight className="size-4" /></Link>
         </section>
       )}
 

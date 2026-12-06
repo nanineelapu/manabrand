@@ -49,13 +49,13 @@ export function SellOnMana() {
             <div className="mt-7 flex flex-wrap items-center gap-3">
               <Link
                 href="/seller/register"
-                className="shine inline-flex items-center gap-2 rounded-none bg-primary px-6 py-3 text-sm font-bold text-white transition-colors hover:bg-primary/90"
+                className="shine inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3 text-sm font-bold text-white transition-colors hover:bg-primary/90"
               >
                 Start selling <ArrowRight className="size-4" />
               </Link>
               <Link
                 href="/seller/login"
-                className="inline-flex items-center gap-2 rounded-none border border-black/15 bg-white px-5 py-3 text-sm font-semibold text-black transition-colors hover:border-black hover:bg-black hover:text-white"
+                className="inline-flex items-center gap-2 rounded-full border border-black/15 bg-white px-5 py-3 text-sm font-semibold text-black transition-colors hover:border-black hover:bg-black hover:text-white"
               >
                 Seller sign in
               </Link>
@@ -68,8 +68,8 @@ export function SellOnMana() {
                 {CATEGORIES.map((c) => (
                   <li key={c.label}>
                     <span className={c.flagship
-                      ? "inline-flex items-center gap-1.5 rounded-none bg-primary px-3 py-1.5 text-[12px] font-bold text-white"
-                      : "inline-flex items-center rounded-none border border-black/15 bg-neutral-50 px-3 py-1.5 text-[12px] font-semibold text-black/75"}>
+                      ? "inline-flex items-center gap-1.5 rounded-full bg-primary px-3 py-1.5 text-[12px] font-bold text-white"
+                      : "inline-flex items-center rounded-full border border-black/15 bg-neutral-50 px-3 py-1.5 text-[12px] font-semibold text-black/75"}>
                       {c.flagship && <Shirt className="size-3.5" />}
                       {c.label}
                     </span>
@@ -92,9 +92,9 @@ export function SellOnMana() {
               <article
                 key={p.title}
                 style={{ "--i": i } as React.CSSProperties}
-                className="group flex items-start gap-3 rounded-none border border-black/10 bg-neutral-50 p-4 transition-colors hover:border-primary hover:bg-white md:p-5"
+                className="group flex items-start gap-3 rounded-[22px] border border-black/10 bg-neutral-50 p-4 transition-colors hover:border-primary hover:bg-white md:p-5"
               >
-                <span className="grid size-10 shrink-0 place-items-center rounded-none bg-primary/10 text-primary transition-colors group-hover:bg-primary group-hover:text-white">
+                <span className="grid size-10 shrink-0 place-items-center rounded-2xl bg-primary/10 text-primary transition-colors group-hover:bg-primary group-hover:text-white">
                   <p.icon className="size-5" strokeWidth={1.9} />
                 </span>
                 <div className="min-w-0">
@@ -107,9 +107,9 @@ export function SellOnMana() {
         </div>
 
         {/* bottom: a long thin strip of product photos drifting across the width — very subtle, decorative */}
-        <div aria-hidden className="mt-12 flex gap-3 overflow-hidden rounded-none border border-black/10 bg-neutral-50 p-3 md:mt-14">
+        <div aria-hidden className="mt-12 flex gap-3 overflow-hidden rounded-[28px] border border-black/10 bg-neutral-50 p-3 md:mt-14">
           {["saree", "kurti", "jeans", "shirt", "jacket", "dress"].map((k, i) => (
-            <span key={k + i} className="relative aspect-[3/4] w-[90px] shrink-0 overflow-hidden rounded-none md:w-[110px]">
+            <span key={k + i} className="relative aspect-[3/4] w-[90px] shrink-0 overflow-hidden rounded-xl md:w-[110px]">
               <ProductImage photo={k as never} seed={`sell-${k}-${i}`} rounded={false} />
             </span>
           ))}

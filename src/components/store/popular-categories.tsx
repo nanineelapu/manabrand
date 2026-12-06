@@ -14,7 +14,7 @@ export function CategoryRail({ tiles }: { tiles: CategoryTile[] }) {
       {tiles.map((k, i) => (
         <li key={k.slug} style={{ "--i": i } as React.CSSProperties} className="w-[38vw] shrink-0 snap-start sm:w-[26vw] md:w-auto">
             <Link href={`/category/${k.slug}`} className="zoomable group block">
-              <span className="relative block aspect-[4/5] overflow-hidden rounded-none bg-neutral-100">
+              <span className="relative block aspect-[4/5] overflow-hidden rounded-[24px] bg-neutral-100">
                 <span className="absolute inset-0" data-img>
                   <ProductImage photo={k.photo} seed={k.slug} sizes="(min-width: 1024px) 15vw, 38vw" rounded={false} />
                 </span>
@@ -49,11 +49,11 @@ export function PopularCategories({ title, eyebrow, groups }: { title: string; e
               <div key={g.title}>
                 {soon ? (
                   
-                    <Link href={`/category/${soon.slug}`} className="group relative isolate flex min-h-40 items-end overflow-hidden rounded-none p-6 text-white md:min-h-48 md:p-8">
+                    <Link href={`/category/${soon.slug}`} className="group relative isolate flex min-h-40 items-end overflow-hidden rounded-[28px] p-6 text-white md:min-h-48 md:p-8">
                       <span aria-hidden className="absolute inset-0 -z-10"><ProductImage photo={soon.photo} seed={soon.slug} sizes="100vw" rounded={false} /></span>
                       <span aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-r from-black/85 via-black/55 to-black/10" />
                       <span className="max-w-md">
-                        <span className="inline-block rounded-none bg-white px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-black">Coming soon</span>
+                        <span className="inline-block rounded-full bg-white px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-black">Coming soon</span>
                         <span className="mt-3 block text-2xl font-black tracking-tight md:text-3xl">{g.title}</span>
                         <span className="mt-1 block text-sm text-white/80">Sneakers, casuals and sandals from local makers — arriving shortly.</span>
                       </span>

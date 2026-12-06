@@ -27,7 +27,7 @@ export function WhatsAppButton() {
         <div
           role="status"
           aria-live="polite"
-          className="group relative hidden items-center gap-2 rounded-none border border-black/10 bg-white/95 px-3 py-1 shadow-[0_4px_16px_rgba(0,0,0,0.1)] backdrop-blur-md transition-all sm:flex"
+          className="group relative hidden items-center gap-2 rounded-full border border-black/10 bg-white/95 px-3 py-1 shadow-[0_4px_16px_rgba(0,0,0,0.1)] backdrop-blur-md transition-all sm:flex"
         >
           <span className="relative flex size-2">
             <span className="relative inline-flex size-2 rounded-full bg-[#25D366]" />
@@ -53,7 +53,7 @@ export function WhatsAppButton() {
         rel="noopener noreferrer"
         aria-label={`Chat with ManaBrand support on WhatsApp at ${DISPLAY_PHONE}`}
         className={cn(
-          "group relative flex size-12 items-center justify-center rounded-none bg-[#25D366] text-white",
+          "group relative flex size-12 items-center justify-center rounded-full bg-[#25D366] text-white",
           "shadow-[0_2px_8px_rgba(0,0,0,0.22)] transition-all duration-300",
           "hover:scale-105 hover:bg-[#20ba5a]",
           "active:scale-95 sm:size-13"
