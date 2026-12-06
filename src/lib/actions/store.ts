@@ -405,13 +405,21 @@ export async function getMyReferral(): Promise<ReferralSummary> {
     const supabase = await createClient();
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) return empty;
+    const admin = createAdminClient();
     const [{ data: me }, { data: invitedRows }, { data: rewards }] = await Promise.all([
       supabase.from("profiles").select("referral_code").eq("id", user.id).maybeSingle(),
       // RLS: a customer can read their own profile only, so count via admin for the "invited" number
-      createAdminClient().from("profiles").select("id", { count: "exact", head: true }).eq("referred_by", user.id),
+      admin.from("profiles").select("id", { count: "exact", head: true }).eq("referred_by", user.id),
       supabase.from("referrals").select("reward_inr").eq("referrer_id", user.id),
     ]);
-    const code = (me as { referral_code: string | null } | null)?.referral_code ?? "";
+    let code = (me as { referral_code: string | null } | null)?.referral_code ?? "";
+    // Self-heal: some accounts predate the referral_code backfill trigger. Mint their code now
+    // (same shape as make_referral_code SQL: first 8 chars of the UUID, uppercased).
+    if (!code) {
+      const generated = user.id.replace(/-/g, "").slice(0, 8).toUpperCase();
+      const { error } = await admin.from("profiles").update({ referral_code: generated }).eq("id", user.id);
+      if (!error) code = generated;
+    }
     if (!code) return empty;
     const site = process.env.NEXT_PUBLIC_SITE_URL?.trim() || "https://manabrand.co.in";
     const link = `${site.replace(/\/+$/, "")}/r/${code}`;
