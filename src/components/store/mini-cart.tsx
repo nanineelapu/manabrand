@@ -12,7 +12,10 @@ import { formatINR } from "@/lib/utils";
 import { useStoreData } from "./store-data";
 
 export function CartLines({ compact }: { compact?: boolean }) {
-  const { lines, setQty, remove } = useCart();
+  // Narrow selectors — unrelated cart state changes (hydration, coupon) won't re-render the line list.
+  const lines = useCart((s) => s.lines);
+  const setQty = useCart((s) => s.setQty);
+  const remove = useCart((s) => s.remove);
   const { byId, coupons } = useStoreData();
   const cart = priceCart(lines, byId, coupons, null);
   return (
@@ -44,7 +47,7 @@ export function CartLines({ compact }: { compact?: boolean }) {
 export function MiniCart() {
   const open = useUi((s) => s.cartOpen);
   const setOpen = useUi((s) => s.setCart);
-  const { lines } = useCart();
+  const lines = useCart((s) => s.lines);
   const { byId, coupons } = useStoreData();
   const cart = priceCart(lines, byId, coupons, null);
   const close = () => setOpen(false);
