@@ -21,13 +21,8 @@ export function CartView({ isGuest = false, walletBalance = 0 }: { isGuest?: boo
   // a line that cannot be fulfilled (sold out, or more than what is left) blocks checkout until fixed
   const blocked = cart.lines.some((l) => stockIssue(l)?.blocking);
   const itemsValue = Math.max(0, cart.subtotal - cart.discount);   // the wallet tier follows what you buy, not delivery fees
-  // Narrow selectors so cart/wishlist state changes elsewhere don't re-render this view.
-  // Action refs are stable, so one selector per action avoids the "new object" re-render pitfall.
-  const setQty = useCart((s) => s.setQty);
-  const remove = useCart((s) => s.remove);
-  const wishHas = useWishlist((s) => s.has);
-  const wishToggle = useWishlist((s) => s.toggle);
-  const wish = { has: wishHas, toggle: wishToggle };
+  const { setQty, remove } = useCart();
+  const wish = useWishlist();
 
   if (!mounted) return <div className="container-page space-y-4 py-8"><Skeleton className="h-8 w-40" /><Skeleton className="h-32" /><Skeleton className="h-32" /></div>;
 

@@ -19,14 +19,8 @@ const BuyNowCtx = createContext<LinesSource | null>(null);
 /** Price breakdown, coupon box and checkout all read their lines from here, so they work the same for the bag and for Buy now. */
 export function useLinesSource(): LinesSource {
   const override = useContext(BuyNowCtx);
-  // Narrow selectors: pick only what this hook returns so unrelated cart state changes (e.g. hydration flags) don't re-render callers.
-  const lines = useCart((s) => s.lines);
-  const coupon = useCart((s) => s.coupon);
-  const applyCoupon = useCart((s) => s.applyCoupon);
-  const setQty = useCart((s) => s.setQty);
-  const remove = useCart((s) => s.remove);
-  const clear = useCart((s) => s.clear);
-  return override ?? { lines, coupon, applyCoupon, setQty, remove, clear };
+  const cart = useCart();
+  return override ?? { lines: cart.lines, coupon: cart.coupon, applyCoupon: cart.applyCoupon, setQty: cart.setQty, remove: cart.remove, clear: cart.clear };
 }
 
 /** Wrap checkout in this for Buy now: only the tapped product is in the order and the bag is left untouched. */
