@@ -153,7 +153,7 @@ const rvBodies = [
   "Packaging was lovely and the product matched the description. Happy with the purchase.",
 ];
 export const reviews: Review[] = products.flatMap((p, pi) => {
-  const n = 3 + (pi % 3);
+  const n = Math.min(p.reviewCount, 3 + (pi % 3));
   return Array.from({ length: n }, (_, k): Review => {
     const rating = ([5, 5, 4, 5, 4, 3] as const)[(pi + k) % 6];
     return {

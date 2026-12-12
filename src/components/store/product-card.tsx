@@ -29,7 +29,7 @@ export function ProductCard({ product: p, className, priority, style }: { produc
               <span className="text-[15px] font-semibold">{formatINR(p.price)}</span>
               {off > 0 && <span className="text-xs text-subtle line-through">{formatINR(p.mrp)}</span>}
             </p>
-            <span className="inline-flex items-center gap-0.5 text-xs font-medium text-muted tabular"><Star className="size-3 fill-gold-500 text-gold-500" />{p.rating.toFixed(1)}</span>
+            {p.rating > 0 && <span className="inline-flex items-center gap-0.5 text-xs font-medium text-muted tabular"><Star className="size-3 fill-gold-500 text-gold-500" />{p.rating.toFixed(1)}</span>}
           </div>
         </div>
       </Link>

@@ -43,18 +43,6 @@ export async function placeOrder(input: {
     }
     const row = (Array.isArray(data) ? data[0] : data) as { order_id: string; order_number: string; total: number };
 
-    // Mana Deal Box: active members get the admin-picked products at the configured % off.
-    // Runs AFTER place_order so wallet/coupon/shipping stay as they were — only the item prices and totals move.
-    try {
-      const admin = createAdminClient();
-      const mdc = await admin.rpc("apply_dealbox_member_discount", { p_order: row.order_id });
-      if (!mdc.error) {
-        // read the fresh total; if the discount changed anything, the order total is now lower
-        const { data: fresh } = await admin.from("orders").select("total").eq("id", row.order_id).maybeSingle();
-        if (fresh && typeof (fresh as { total: number }).total === "number") row.total = (fresh as { total: number }).total;
-      }
-    } catch { /* if the function doesn't exist yet (migration not run), fall through — order still works */ }
-
     if (row.total > 0 && input.method !== "cod" && !onlinePaymentsLive()) return { ok: false, error: "Online payment isn’t available yet — please choose Cash on delivery." };
 
     // PAYMENTS: cash on delivery is "pending" until delivery. If the order was 100% covered by wallet,
@@ -351,7 +339,7 @@ export async function confirmDealBoxPayment(input: { plan: DealPlan; rzpOrderId:
       if (buyer?.email) {
         const site = siteUrl();
         const planLabel = PLAN_LABEL[input.plan];
-        await sendEmail({ to: buyer.email, ...dealBoxPassEmail({ name: buyer.full_name || "there", planLabel, amount, expiresAt, siteUrl: site, memberDiscountPct: cfg.memberDiscountPct }) });
+        await sendEmail({ to: buyer.email, ...dealBoxPassEmail({ name: buyer.full_name || "there", planLabel, amount, expiresAt, siteUrl: site }) });
         const admins = ADMIN_ORDER_EMAILS();
         if (admins.length) await sendEmail({ to: admins, ...dealBoxPassAdminEmail({ planLabel, amount, buyerEmail: buyer.email, buyerName: buyer.full_name || "", siteUrl: site }) });
       }
@@ -371,32 +359,14 @@ export async function getDealBoxPass(): Promise<{ active: boolean; plan: DealPla
   } catch { return { active: false, plan: null, expiresAt: null }; }
 }
 
-/** Small, cacheable info used by the product page to decide whether to show the "Members pay ₹X" chip.
- *  `active` means the shopper currently has a Deal Box pass. Signed-out callers see `active: false`. */
-export async function getMemberDealContext(productId: string): Promise<{ eligible: boolean; discountPct: number; memberPrice: number | null; active: boolean }> {
+/** Wallet balance for the product page's price line. Never throws. */
+export async function getProductPricingContext(productId: string): Promise<{ walletBalance: number }> {
+  void productId;
   try {
-    const { getDealBox } = await import("@/lib/data");
-    const cfg = await getDealBox();
-    const eligible = cfg.memberDealIds.includes(productId);
-    if (!eligible) return { eligible: false, discountPct: cfg.memberDiscountPct, memberPrice: null, active: false };
-    const pass = await getDealBoxPass();
-    return { eligible, discountPct: cfg.memberDiscountPct, memberPrice: null, active: pass.active };
-  } catch { return { eligible: false, discountPct: 50, memberPrice: null, active: false }; }
-}
-
-/** One round-trip for everything the product page's price pills need (wallet balance + member-deal
- *  eligibility), instead of two separate client fetches racing on mount. Never throws. */
-export async function getProductPricingContext(productId: string): Promise<{ walletBalance: number; memberDeal: { eligible: boolean; discountPct: number; active: boolean } }> {
-  try {
-    const { getDealBox } = await import("@/lib/data");
     const { getWallet } = await import("@/lib/data");
-    const [wallet, cfg] = await Promise.all([getWallet().catch(() => null), getDealBox().catch(() => null)]);
-    const walletBalance = Math.max(0, Math.floor(Number(wallet?.balance) || 0));
-    const eligible = !!cfg?.memberDealIds.includes(productId);
-    if (!eligible) return { walletBalance, memberDeal: { eligible: false, discountPct: cfg?.memberDiscountPct ?? 50, active: false } };
-    const pass = await getDealBoxPass();
-    return { walletBalance, memberDeal: { eligible, discountPct: cfg!.memberDiscountPct, active: pass.active } };
-  } catch { return { walletBalance: 0, memberDeal: { eligible: false, discountPct: 50, active: false } }; }
+    const wallet = await getWallet().catch(() => null);
+    return { walletBalance: Math.max(0, Math.floor(Number(wallet?.balance) || 0)) };
+  } catch { return { walletBalance: 0 }; }
 }
 
 export interface DealBoxPassRow { id: string; plan: DealPlan; amount: number; startedAt: string; expiresAt: string; active: boolean }

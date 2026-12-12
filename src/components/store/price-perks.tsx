@@ -1,8 +1,7 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useState } from "react";
-import { Crown, Truck, Wallet } from "lucide-react";
+import { Truck, Wallet } from "lucide-react";
 import { getProductPricingContext } from "@/lib/actions/store";
 import { MIN_WALLET_ORDER, walletToUse } from "@/lib/wallet";
 import { AREA } from "@/lib/locale";
@@ -10,13 +9,16 @@ import { formatINR } from "@/lib/utils";
 import { type CouponLite, useStoreData } from "./store-data";
 
 /**
- * Replaces the old BestPrice + MemberPriceChip pair: one server round-trip (instead of two racing
- * fetches), one calm line under the price instead of up to three stacked pills. Priority when more
- * than one saving applies: Deal Box member price > best coupon/wallet price > plain delivery line.
+ * One server round-trip (instead of two racing fetches), one calm line under the price instead of
+ * up to three stacked pills: best coupon/wallet price, or a wallet nudge, or nothing.
+ *
+ * The savings line's height is reserved up front (from the coupon-only estimate, available
+ * synchronously) so the async wallet balance never shifts the layout once it resolves — that
+ * shift was the cause of the scroll jank right below this block (size selector, delivery card, etc).
  */
 export function PricePerks({ productId, price }: { productId: string; price: number }) {
   const { coupons } = useStoreData();
-  const [ctx, setCtx] = useState<{ walletBalance: number; memberDeal: { eligible: boolean; discountPct: number; active: boolean } } | null>(null);
+  const [ctx, setCtx] = useState<{ walletBalance: number } | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -31,8 +33,11 @@ export function PricePerks({ productId, price }: { productId: string; price: num
   const saved = price - best;
   const sources = [coupon?.code, walletUse > 0 ? "wallet" : null].filter(Boolean) as string[];
 
-  const memberDeal = ctx?.memberDeal;
-  const memberPrice = memberDeal?.eligible ? Math.max(1, Math.round(price * (1 - memberDeal.discountPct / 100))) : null;
+  // Before the wallet balance resolves, show the coupon-only line (or the eligibility nudge) so the
+  // row is never blank-then-filled — height stays identical before and after the fetch settles.
+  const savedPreWallet = price - afterCoupon;
+  const showBest = saved > 0 || (!ctx && savedPreWallet > 0);
+  const showNudge = !showBest && price >= MIN_WALLET_ORDER && (ctx ? balance === 0 : true);
 
   return (
     <div className="mt-2.5 space-y-1.5">
@@ -41,22 +46,12 @@ export function PricePerks({ productId, price }: { productId: string; price: num
         <Truck className="size-3.5 shrink-0" /> Super fast delivery · {AREA.town}
       </p>
 
-      {/* at most ONE savings line: member price wins, then best coupon/wallet price, else nothing */}
-      {memberDeal?.eligible && memberPrice !== null ? (
-        memberDeal.active ? (
-          <p className="flex items-center gap-1.5 text-[12.5px] font-semibold text-primary">
-            <Crown className="size-3.5 shrink-0" strokeWidth={2.4} /> Your member price {formatINR(memberPrice)} · {memberDeal.discountPct}% off at checkout
-          </p>
-        ) : (
-          <Link href="/#dealbox-heading" className="flex items-center gap-1.5 text-[12.5px] font-semibold text-primary hover:underline">
-            <Crown className="size-3.5 shrink-0" strokeWidth={2.4} /> Members pay {formatINR(memberPrice)} · join Deal Box
-          </Link>
-        )
-      ) : saved > 0 ? (
+      {/* at most ONE savings line: best coupon/wallet price, else a wallet nudge, else nothing */}
+      {showBest ? (
         <p className="flex items-center gap-1.5 text-[12.5px] font-semibold text-success">
           <Wallet className="size-3.5 shrink-0" /> Best price {formatINR(best)}{sources.length ? ` · with ${sources.join(" + ")}` : ""}
         </p>
-      ) : price >= MIN_WALLET_ORDER && balance === 0 && ctx ? (
+      ) : showNudge ? (
         <p className="flex items-center gap-1.5 text-[12.5px] font-semibold text-accent-soft-fg">
           <Wallet className="size-3.5 shrink-0" /> Save up to {formatINR(walletToUse(999, afterCoupon, afterCoupon))} with your wallet
         </p>

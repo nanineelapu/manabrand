@@ -141,9 +141,9 @@ export function BuyBox({ product, sellerName, sellerSlug }: { product: Product; 
     <div className="space-y-4 md:space-y-6">
       <div>
         <Link href={`/sellers/${sellerSlug}`} className="text-xs font-semibold uppercase tracking-wider text-accent hover:underline sm:text-sm">{sellerName}</Link>
-        <h1 className="mt-1 text-xl font-semibold leading-tight tracking-tight sm:text-2xl md:text-3xl">{product.name}</h1>
-        <div className="mt-1.5 flex items-center gap-3">
-          <a href="#reviews"><Rating value={product.rating} count={product.reviewCount} size="sm" className="sm:text-sm" /></a>
+        <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1">
+          <h1 className="text-xl font-semibold leading-tight tracking-tight sm:text-2xl md:text-3xl">{product.name}</h1>
+          {product.reviewCount > 0 && <a href="#reviews" className="shrink-0"><Rating value={product.rating} count={product.reviewCount} size="sm" className="sm:text-sm" /></a>}
           {product.badges.includes("bestseller") && <span className="rounded-full bg-gold-100 px-2 py-0.5 text-[11px] font-semibold text-ink sm:text-xs">Bestseller</span>}
         </div>
         <div className="mt-2.5 sm:mt-4"><Price price={product.price} mrp={product.mrp} size="lg" className="sm:text-2xl" /></div>
@@ -229,14 +229,14 @@ export function BuyBox({ product, sellerName, sellerSlug }: { product: Product; 
 
 function StickyCta({ product, onAdd, onBuy }: { product: Product; onAdd: () => void; onBuy: () => void }) {
   return (
-    <div className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-card/97 px-4 py-2.5 pb-[max(0.5rem,env(safe-area-inset-bottom))] shadow-[0_-6px_20px_rgb(26_22_19/0.06)] backdrop-blur md:hidden">
+    <div className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-card/97 px-4 py-3.5 pb-[max(0.875rem,env(safe-area-inset-bottom))] shadow-[0_-6px_20px_rgb(26_22_19/0.06)] backdrop-blur md:hidden">
       <div className="mx-auto flex max-w-md items-center gap-3">
         <div className="min-w-0 shrink-0">
-          <p className="text-base font-bold leading-none tabular">{formatINR(product.price)}</p>
-          {product.mrp > product.price && <p className="mt-0.5 text-xs text-subtle line-through tabular">{formatINR(product.mrp)}</p>}
+          <p className="text-lg font-bold leading-none tabular">{formatINR(product.price)}</p>
+          {product.mrp > product.price && <p className="mt-1 text-[13px] text-subtle line-through tabular">{formatINR(product.mrp)}</p>}
         </div>
-        <Button onClick={onAdd} variant="outline" size="sm" className="h-10 flex-1 rounded-full text-[13px] font-bold">Add to bag</Button>
-        <Button onClick={onBuy} variant="accent" size="sm" className="h-10 flex-1 rounded-full text-[13px] font-bold">Buy now</Button>
+        <Button onClick={onAdd} variant="outline" className="h-12 flex-1 rounded-full text-[15px] font-bold">Add to bag</Button>
+        <Button onClick={onBuy} variant="accent" className="h-12 flex-1 rounded-full text-[15px] font-bold">Buy now</Button>
       </div>
     </div>
   );

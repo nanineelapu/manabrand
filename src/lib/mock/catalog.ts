@@ -117,12 +117,13 @@ export const products: Product[] = seeds.map((s, i) => {
   options.forEach((o) => { const sold = rnd() < 0.1 && options.length > 1; stock[o] = sold ? 0 : Math.floor(rnd() * 28) + 2; });
   if (name === "Selvedge Straight Jeans") Object.keys(stock).forEach((k) => (stock[k] = k === "32" ? 2 : 0)); // low-stock exemplar
   const badges = [flags.includes("n") && "new", flags.includes("b") && "bestseller", flags.includes("s") && "sale", flags.includes("l") && "limited"].filter(Boolean) as Product["badges"];
-  const reviewCount = Math.floor(rnd() * 480) + 18;
+  // Startup-realistic review counts: mostly 0-4, so the site doesn't read as an established store.
+  const reviewCount = Math.floor(rnd() * 5);
   const day = 28 - Math.floor(rnd() * 28) - (flags.includes("n") ? 0 : 40);
   const c = copy.fashion;
   return {
     id: `p${i + 1}`, slug: slug(name), name, sellerId: seller, categorySlug: cat, subcategory: sub, photo, price, mrp, colors, optionLabel,
-    sizes: options, stock, rating: Math.round((3.9 + rnd() * 1.0) * 10) / 10, reviewCount, sold: Math.floor(reviewCount * (2 + rnd() * 4)),
+    sizes: options, stock, rating: reviewCount === 0 ? 0 : Math.round((3.9 + rnd() * 1.0) * 10) / 10, reviewCount, sold: Math.floor(reviewCount * (2 + rnd() * 4)),
     badges, description: c.desc[i % c.desc.length], fabric: c.spec(s), care: c.care, details: c.details,
     createdAt: new Date(Date.UTC(2026, 9, 31 + day)).toISOString(),
     status: name === "Embroidered Festive Sherwani" ? "pending_review" : name === "Utility Cargo Shorts" ? "draft" : Object.values(stock).every((v) => v === 0) ? "out_of_stock" : "active",

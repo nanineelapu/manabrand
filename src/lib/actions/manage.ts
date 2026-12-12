@@ -124,6 +124,19 @@ export async function emailCustomer(userId: string, subject: string, message: st
     return res.ok ? { ok: true } : { ok: false, error: "The email could not be sent. Check the Resend settings." };
   });
 }
+/** Admin → customer: send the same "forgot PIN" reset-link email the customer could request themselves.
+ *  Nothing is stored or changed here — it just saves the customer a trip to the forgot-PIN page. */
+export async function adminResetCustomerPin(userId: string): Promise<Result> {
+  return guarded(["admin"], async () => {
+    if (!isUuid(userId)) return { ok: false, error: "Customer not found." };
+    const { data } = await createAdminClient().from("profiles").select("email").eq("id", userId).maybeSingle();
+    const email = (data as { email: string } | null)?.email;
+    if (!email) return { ok: false, error: "This customer has no email address on file." };
+    const { requestPinReset } = await import("@/lib/auth/actions");
+    const res = await requestPinReset(email);
+    return res.ok ? { ok: true } : { ok: false, error: res.error ?? "Could not send the reset link." };
+  });
+}
 export async function decideReturn(returnId: string, status: "approved" | "rejected" | "picked_up" | "refunded"): Promise<Result> {
   return guarded(["admin", "seller"], async () => {
     const { error } = await (await createClient()).rpc("decide_return", { p_return: returnId, p_status: status });
@@ -479,9 +492,8 @@ export async function saveSetting(key: "shipping" | "payments" | "commission" | 
     if (key === "dealbox") value = normalizeDealBox(value as never) as unknown as Record<string, unknown>;
     const { error } = await (await createClient()).from("settings").upsert({ key, value }, { onConflict: "key" });
     if (error) throw new Error(error.message);
-    // /account/* also reads the dealbox config (deal-box page + dashboard chip);
-    // /deal-box-deals + /product/* read it for the member-price chip and discount rail.
-    bust("/admin", "/cart", "/checkout", "/", "/account", "/account/deal-box", "/deal-box-deals", "/product"); return { ok: true };
+    // /account/* also reads the dealbox config (deal-box page + dashboard chip).
+    bust("/admin", "/cart", "/checkout", "/", "/account", "/account/deal-box", "/product"); return { ok: true };
   });
 }
 export async function markNotificationsRead(): Promise<Result> {
