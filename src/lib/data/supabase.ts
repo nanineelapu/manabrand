@@ -707,7 +707,7 @@ export async function getSettings() {
   return {
     shipping: { freeAbove: 9999999, standardFee: 49, expressFee: 149, codFee: 40, ...(m.shipping ?? {}) },
     payments: { upi: true, card: true, netbanking: true, cod: true, wallet: false, ...(m.payments ?? {}) },
-    commission: { default: 12, ...(m.commission ?? {}) },
+    commission: { default: 12, women: 12, ethnic: 10, footwear: 14, ...(m.commission ?? {}) },
     business: { name: "ManaBrand Pvt. Ltd.", supportEmail: "care@manabrand.co.in", supportPhone: "+91 831 765 8309", ...(m.business ?? {}) },
   };
 }

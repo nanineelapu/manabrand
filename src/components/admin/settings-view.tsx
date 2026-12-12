@@ -20,7 +20,12 @@ export function SettingsView({ initial }: { initial: SettingsData }) {
   const [g, setG] = useState({ name: initial.business.name, email: initial.business.supportEmail, phone: initial.business.supportPhone, gstin: initial.business.gstin ?? "" });
   const [pay, setPay] = useState({ upi: true, card: true, netbanking: true, cod: true, wallet: false, ...initial.payments });
   const [ship, setShip] = useState({ free: String(initial.shipping.freeAbove), fee: String(initial.shipping.standardFee), codFee: String(initial.shipping.codFee), express: String(initial.shipping.expressFee) });
-  const [commission, setCommission] = useState({ default: String(initial.commission.default), women: "12", ethnic: "10", footwear: "14" });
+  const [commission, setCommission] = useState({
+    default: String(initial.commission.default),
+    women: String(initial.commission.women ?? 12),
+    ethnic: String(initial.commission.ethnic ?? 10),
+    footwear: String(initial.commission.footwear ?? 14),
+  });
   const [err, setErr] = useState<Record<string, string>>({});
 
   const saveGeneral = (e: React.FormEvent) => {
@@ -63,7 +68,7 @@ export function SettingsView({ initial }: { initial: SettingsData }) {
       )}
 
       {tab === "commission" && (
-        <Panel title="Marketplace commission"><form className="grid max-w-2xl gap-4 sm:grid-cols-2" onSubmit={(e) => { e.preventDefault(); act(() => saveSetting("commission", { default: Number(commission.default) }), { success: "Commission rates updated", refresh: false }); }}>
+        <Panel title="Marketplace commission"><form className="grid max-w-2xl gap-4 sm:grid-cols-2" onSubmit={(e) => { e.preventDefault(); act(() => saveSetting("commission", { default: Number(commission.default), women: Number(commission.women), ethnic: Number(commission.ethnic), footwear: Number(commission.footwear) }), { success: "Commission rates updated", refresh: false }); }}>
           {([["default", "Default rate"], ["women", "Women"], ["ethnic", "Ethnic"], ["footwear", "Footwear"]] as const).map(([k, l]) => <Field key={k} label={`${l} (%)`} htmlFor={`cm-${k}`}><Input id={`cm-${k}`} inputMode="decimal" value={commission[k]} onChange={(e) => setCommission({ ...commission, [k]: e.target.value })} /></Field>)}
           <p className="text-xs text-muted sm:col-span-2">Per-seller overrides live on each seller’s profile.</p>
           <div className="sm:col-span-2"><Button type="submit">Save rates</Button></div>
