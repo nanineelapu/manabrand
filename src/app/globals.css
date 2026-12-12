@@ -274,15 +274,25 @@ body {
  * This is native, so there is no JS loop or FPS cost on phones, and it respects prefers-reduced-motion. */
 html { scroll-behavior: smooth; scroll-padding-top: 88px; }
 
-/* Each surface paints its own mesh behind the glass. */
-[data-surface] { background: var(--mesh); background-attachment: fixed; }
+/* Each surface paints its own mesh behind the glass.
+ * NOTE: `background-attachment: fixed` was removed from phones — it forces the browser to repaint
+ * the full mesh on every scroll frame, which was the main source of initial-scroll jank on the
+ * product and listing pages. Desktops still get it, where paint cost is a non-issue. */
+[data-surface] { background: var(--mesh); }
+@media (min-width: 1024px) and (pointer: fine) {
+  [data-surface] { background-attachment: fixed; }
+}
 
-/* ---- Glass: any element using the card / panel tokens frosts what's behind it */
-[class*="bg-card"] {
+/* ---- Glass: ONLY opt-in elements frost (navbar, sheets, sticky pills).
+ * The blanket `[class*="bg-card"]` / `[class*="bg-panel"]` selectors were applying a backdrop blur to
+ * every one of the ~56 components on a listing page, forcing a re-rasterization on every scroll
+ * frame — the second half of the scroll-jank problem. Components that truly want the glass look
+ * now opt in via `.glass` / `.glass-strong` explicitly. */
+.glass {
   -webkit-backdrop-filter: blur(18px) saturate(160%);
   backdrop-filter: blur(18px) saturate(160%);
 }
-[class*="bg-panel"] {
+.glass-strong {
   -webkit-backdrop-filter: blur(30px) saturate(170%);
   backdrop-filter: blur(30px) saturate(170%);
 }
