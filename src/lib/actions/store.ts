@@ -384,6 +384,21 @@ export async function getMemberDealContext(productId: string): Promise<{ eligibl
   } catch { return { eligible: false, discountPct: 50, memberPrice: null, active: false }; }
 }
 
+/** One round-trip for everything the product page's price pills need (wallet balance + member-deal
+ *  eligibility), instead of two separate client fetches racing on mount. Never throws. */
+export async function getProductPricingContext(productId: string): Promise<{ walletBalance: number; memberDeal: { eligible: boolean; discountPct: number; active: boolean } }> {
+  try {
+    const { getDealBox } = await import("@/lib/data");
+    const { getWallet } = await import("@/lib/data");
+    const [wallet, cfg] = await Promise.all([getWallet().catch(() => null), getDealBox().catch(() => null)]);
+    const walletBalance = Math.max(0, Math.floor(Number(wallet?.balance) || 0));
+    const eligible = !!cfg?.memberDealIds.includes(productId);
+    if (!eligible) return { walletBalance, memberDeal: { eligible: false, discountPct: cfg?.memberDiscountPct ?? 50, active: false } };
+    const pass = await getDealBoxPass();
+    return { walletBalance, memberDeal: { eligible, discountPct: cfg!.memberDiscountPct, active: pass.active } };
+  } catch { return { walletBalance: 0, memberDeal: { eligible: false, discountPct: 50, active: false } }; }
+}
+
 export interface DealBoxPassRow { id: string; plan: DealPlan; amount: number; startedAt: string; expiresAt: string; active: boolean }
 /** All passes the current shopper has ever bought, newest first. The first row with `active: true` is their current pass. */
 export async function getMyDealBoxPasses(): Promise<DealBoxPassRow[]> {
