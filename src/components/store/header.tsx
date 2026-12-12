@@ -156,7 +156,7 @@ export function DeveloperCredit({ className }: { className?: string }) {
   return (
     <a href="https://wa.me/917661891711?text=Hi%20Nani%2C%20I%20found%20your%20work%20on%20ManaBrand." target="_blank" rel="noopener noreferrer"
       className={cn("block text-center text-xs text-muted transition-colors hover:text-fg", className)}>
-      Developed by <span className="font-medium">Nani Reddy</span>
+      Developed by <span className="font-bold">Nani Reddy Dost of @vikas</span>
     </a>
   );
 }
