@@ -8,7 +8,10 @@ export const COD_FEE = 40;
 
 export interface PricedLine extends CartLine { product: ProductLite; colorHex: string; lineTotal: number; lineMrp: number }
 
-export function priceCart(lines: CartLine[], byId: Map<string, ProductLite>, coupons: CouponLite[], couponCode: string | null) {
+/** `isMember`: the shopper has an active Mana Deal Box pass — waives the standard delivery fee,
+ *  same as the server's place_order does at checkout (see supabase/migrations/..._dealbox_free_delivery.sql).
+ *  Express delivery and COD fees are separate line items and are not affected. */
+export function priceCart(lines: CartLine[], byId: Map<string, ProductLite>, coupons: CouponLite[], couponCode: string | null, isMember = false) {
   const priced: PricedLine[] = lines.flatMap((l) => {
     const product = byId.get(l.productId);
     if (!product) return [];
@@ -25,7 +28,7 @@ export function priceCart(lines: CartLine[], byId: Map<string, ProductLite>, cou
     else if (coupon.type === "percent") discount = Math.min(coupon.maxDiscount ?? Infinity, Math.round((subtotal * coupon.value) / 100));
     else if (coupon.type === "flat") discount = coupon.value;
   }
-  const freeShip = subtotal - discount >= FREE_SHIPPING_AT || (coupon?.type === "shipping" && !couponError);
+  const freeShip = isMember || subtotal - discount >= FREE_SHIPPING_AT || (coupon?.type === "shipping" && !couponError);
   const shipping = priced.length === 0 ? 0 : freeShip ? 0 : SHIPPING_FEE;
   const total = Math.max(0, subtotal - discount + shipping);
   return {

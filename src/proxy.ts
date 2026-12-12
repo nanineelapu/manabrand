@@ -3,15 +3,30 @@ import { NextResponse, type NextRequest } from "next/server";
 import { SESSION_COOKIE_OPTIONS } from "@/lib/supabase/cookies";
 import { isSupabaseConfigured, supabaseAnonKey, supabaseUrl } from "@/lib/supabase/env";
 
+/** /r/CODE referral code, 4-16 URL-safe characters (matches the shape minted for profiles.referral_code). */
+const REFERRAL_PATH = /^\/r\/([A-Za-z0-9]{4,16})\/?$/;
+
 /**
  * 1) Keeps the Supabase session fresh on every request.
  * 2) Fast route guards (the real authorisation is still RLS + server checks).
+ * 3) Referral link capture: /r/CODE sets the mb_ref cookie (read by the register form) and forwards
+ *    to the referral landing page. Cookie writes are only legal from middleware/Route Handlers in
+ *    the App Router — doing this from the page's Server Component threw "Cookies can only be
+ *    modified in a Server Action or Route Handler" and crashed to the global error screen.
  * Demo mode (no Supabase keys): does nothing, so the mock storefront keeps working.
  */
 export async function proxy(request: NextRequest) {
-  if (!isSupabaseConfigured()) return NextResponse.next();
-
   const path = request.nextUrl.pathname;
+
+  const refMatch = path.match(REFERRAL_PATH);
+  if (refMatch) {
+    const code = refMatch[1].toUpperCase();
+    const res = NextResponse.next();
+    res.cookies.set("mb_ref", code, { maxAge: 60 * 60 * 24 * 30, sameSite: "lax", path: "/" });
+    return res;
+  }
+
+  if (!isSupabaseConfigured()) return NextResponse.next();
   const inArea = (area: string) => path === area || path.startsWith(area + "/");
   // pages that need a verified login (the guards below). Everything else is the public storefront.
   const guarded = inArea("/admin") || inArea("/seller") || inArea("/account") || path === "/checkout" || path === "/reset-pin" || path === "/login" || path === "/register";
