@@ -33,7 +33,7 @@ export function SellOnMana() {
   return (
     <section aria-labelledby="sell-h" data-round className="bg-white text-black">
       <div className="container-page py-14 md:py-20">
-        <div className="grid items-center gap-10 md:grid-cols-[1.1fr_1fr] md:gap-14">
+        <div className="grid items-start gap-6 md:grid-cols-[1.1fr_1fr] md:items-center md:gap-14">
           {/* left: the pitch */}
           <div>
             <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.3em] text-primary">For sellers · Ichapuram</p>
@@ -61,17 +61,18 @@ export function SellOnMana() {
               </Link>
             </div>
 
-            {/* "What can you sell?" — clothing is the current flagship; the rest is coming on as sellers join */}
+            {/* "What can you sell?" — clothing is the current flagship; the rest is coming on as sellers join.
+                Rendered as a fixed 2-col grid so chips wrap neatly on phones instead of overflowing sideways. */}
             <div className="mt-7">
               <p className="mb-3 flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.18em] text-black/50"><Sparkles className="size-3.5 text-primary" /> What can you sell?</p>
-              <ul className="flex flex-wrap gap-2">
+              <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-4">
                 {CATEGORIES.map((c) => (
                   <li key={c.label}>
                     <span className={c.flagship
-                      ? "inline-flex items-center gap-1.5 rounded-full bg-primary px-3 py-1.5 text-[12px] font-bold text-white"
-                      : "inline-flex items-center rounded-full border border-black/15 bg-neutral-50 px-3 py-1.5 text-[12px] font-semibold text-black/75"}>
-                      {c.flagship && <Shirt className="size-3.5" />}
-                      {c.label}
+                      ? "flex h-9 w-full items-center justify-center gap-1.5 rounded-full bg-primary px-2 text-[12px] font-bold text-white"
+                      : "flex h-9 w-full items-center justify-center rounded-full border border-black/15 bg-neutral-50 px-2 text-[12px] font-semibold text-black/75"}>
+                      {c.flagship && <Shirt className="size-3.5 shrink-0" />}
+                      <span className="truncate">{c.label}</span>
                     </span>
                   </li>
                 ))}
