@@ -270,9 +270,11 @@ body {
   overscroll-behavior-y: none;
 }
 
-/* Browser-level smooth scrolling. Covers wheel, keyboard arrows, and any in-page link to a #section.
- * This is native, so there is no JS loop or FPS cost on phones, and it respects prefers-reduced-motion. */
-html { scroll-behavior: smooth; scroll-padding-top: 88px; }
+/* Anchor-navigation smoothness without forcing it on touch scrolls. On phones, `scroll-behavior: smooth`
+ * on <html> can make the browser fight touch inertia — animating programmatic scrolls (anchor links)
+ * is what we actually want, so we scope it via @media (hover: hover) for pointer-driven devices. */
+html { scroll-padding-top: 88px; }
+@media (hover: hover) and (pointer: fine) { html { scroll-behavior: smooth; } }
 
 /* Each surface paints its own mesh behind the glass.
  * NOTE: `background-attachment: fixed` was removed from phones — it forces the browser to repaint
@@ -549,6 +551,12 @@ html[data-preloaded] #preloader { display: none; }  /* repeat visit: set by the 
 /* Hide the browser's scrollbars across the whole site (scrolling itself still works with wheel, touch and keyboard). */
 html, body, * { scrollbar-width: none; -ms-overflow-style: none; }
 html::-webkit-scrollbar, body::-webkit-scrollbar, *::-webkit-scrollbar { display: none; width: 0; height: 0; }
+
+/* Skip rendering + painting below-the-fold sections until they're near the viewport. Massive scroll
+ * smoothness win on phones because the browser no longer has to recompute layout/paint for sections
+ * the shopper hasn't scrolled to yet. `contain-intrinsic-size` reserves rough space so scrollbars
+ * and anchor links stay correct. Opt-in via the .lazy-paint class. */
+.lazy-paint { content-visibility: auto; contain-intrinsic-size: 1px 600px; }
 
 /* Auto-scrolling marquee: the list is rendered twice inside .marquee-track, and the track is animated
  * from translateX(0) to translateX(-50%) so when the first copy slides out the second copy slides in

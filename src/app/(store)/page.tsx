@@ -45,7 +45,7 @@ export default async function HomePage() {
       <Hero c={c} slides={c.slides} site={site} />
       <InstagramFollow href={site.instagram} />
       <PopularCategories title={c.categoriesCardTitle} eyebrow={c.categoriesTitle} groups={groups} />
-      <section aria-labelledby="tr-h" data-round className="bg-white">
+      <section aria-labelledby="tr-h" data-round className="lazy-paint bg-white">
         <div className="container-page py-12 md:py-16">
           <SectionHeader id="tr-h" eyebrow="Handpicked" title={c.trendingTitle} href="/shop" />
           <ProductRail products={trending} className="mt-7" />
@@ -53,7 +53,7 @@ export default async function HomePage() {
       </section>
 
       {/* two collection cards — edit the text, photo and link here */}
-      <section aria-labelledby="col-h" data-round className="bg-neutral-50">
+      <section aria-labelledby="col-h" data-round className="lazy-paint bg-neutral-50">
         <div className="container-page py-12 md:py-16">
           <SectionHeader id="col-h" eyebrow="Curated" title="Fashion edits" href="/collections" hrefLabel="All collections" />
           <div className="rise mt-7 grid gap-4 md:grid-cols-2 md:gap-6">
@@ -74,7 +74,7 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <section aria-labelledby="new-h" data-round className="bg-white">
+      <section aria-labelledby="new-h" data-round className="lazy-paint bg-white">
         <div className="container-page py-12 md:py-16">
           <SectionHeader id="new-h" eyebrow="Just in" title={c.newArrivalsTitle} href="/new" />
           <ProductRail products={fresh} className="mt-7" />
@@ -82,13 +82,15 @@ export default async function HomePage() {
       </section>
 
       {/* Mana Deal Box: Exclusive VIP membership club */}
-      <ManaDealBox config={deal} picks={picks} activePass={pass.active ? { plan: pass.plan!, expiresAt: pass.expiresAt! } : null} />
+      <div className="lazy-paint">
+        <ManaDealBox config={deal} picks={picks} activePass={pass.active ? { plan: pass.plan!, expiresAt: pass.expiresAt! } : null} />
+      </div>
 
       {/* sits right above the big "Find your next look" card (rendered by the layout) */}
-      <WhySection />
+      <div className="lazy-paint"><WhySection /></div>
 
       {/* Sell on ManaBrand — tells makers and shops they can list products, sits above the footer */}
-      <SellOnMana />
+      <div className="lazy-paint"><SellOnMana /></div>
     </>
   );
 }
