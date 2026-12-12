@@ -86,20 +86,20 @@ export function SellOnMana() {
             </ul>
           </div>
 
-          {/* right: the perks card */}
-          <div className="rise grid gap-3 sm:grid-cols-2">
+          {/* right: the perks card — horizontal scroll row on mobile, 2-col grid from sm up */}
+          <div className="rise no-scrollbar -mx-4 flex gap-3 overflow-x-auto px-4 pb-1 sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0">
             {PERKS.map((p, i) => (
               <article
                 key={p.title}
                 style={{ "--i": i } as React.CSSProperties}
-                className="group flex items-start gap-3 rounded-[22px] border border-black/10 bg-neutral-50 p-4 transition-colors hover:border-primary hover:bg-white md:p-5"
+                className="group flex w-[64vw] shrink-0 items-start gap-3 rounded-[22px] border border-black/10 bg-neutral-50 p-3.5 transition-colors hover:border-primary hover:bg-white sm:w-auto md:p-5"
               >
-                <span className="grid size-10 shrink-0 place-items-center rounded-2xl bg-primary/10 text-primary transition-colors group-hover:bg-primary group-hover:text-white">
-                  <p.icon className="size-5" strokeWidth={1.9} />
+                <span className="grid size-9 shrink-0 place-items-center rounded-2xl bg-primary/10 text-primary transition-colors group-hover:bg-primary group-hover:text-white sm:size-10">
+                  <p.icon className="size-4.5 sm:size-5" strokeWidth={1.9} />
                 </span>
                 <div className="min-w-0">
-                  <h3 className="text-sm font-bold">{p.title}</h3>
-                  <p className="mt-0.5 text-[12.5px] leading-relaxed text-black/60">{p.text}</p>
+                  <h3 className="text-[13px] font-bold sm:text-sm">{p.title}</h3>
+                  <p className="mt-0.5 line-clamp-2 text-[12px] leading-relaxed text-black/60 sm:line-clamp-none sm:text-[12.5px]">{p.text}</p>
                 </div>
               </article>
             ))}

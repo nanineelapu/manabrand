@@ -1,6 +1,5 @@
 import type { Metadata, Viewport } from "next";
 import { Crimson_Pro, DM_Sans, Montserrat, Poppins } from "next/font/google";
-import Script from "next/script";
 import { getSiteContent } from "@/lib/cms";
 import { JsonLd, organizationJsonLd, siteNavigationJsonLd, websiteJsonLd } from "@/lib/seo";
 import { StoreHydrator } from "@/lib/stores/hydrate";
@@ -64,8 +63,14 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en-IN" suppressHydrationWarning className={`${montserrat.variable} ${dmSans.variable} ${poppins.variable} ${crimsonPro.variable}`}>
       <head>
-        {/* Preloader bypass: if the shopper has already seen it this session, mark the <html> so it never paints again. */}
-        <Script id="mb-preloader-flag" strategy="beforeInteractive">{`try{if(sessionStorage.getItem("mb_preloaded"))document.documentElement.setAttribute("data-preloaded","true")}catch(e){}`}</Script>
+        {/* Preloader bypass: if the shopper has already seen it this session, mark the <html> so it never paints again.
+         * Rendered as a native <script dangerouslySetInnerHTML> — the next/script wrapper no longer plays nicely in
+         * React 19 (Encountered a script tag while rendering React component). */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: 'try{if(sessionStorage.getItem("mb_preloaded"))document.documentElement.setAttribute("data-preloaded","true")}catch(e){}',
+          }}
+        />
         <link rel="preconnect" href="https://images.unsplash.com" crossOrigin="" />
         <link rel="dns-prefetch" href="https://images.unsplash.com" />
         <link rel="dns-prefetch" href="https://cdn.sanity.io" />
