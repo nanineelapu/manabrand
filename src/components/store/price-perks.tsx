@@ -10,7 +10,8 @@ import { type CouponLite, useStoreData } from "./store-data";
 
 /**
  * One server round-trip (instead of two racing fetches), one calm line under the price instead of
- * up to three stacked pills: best coupon/wallet price, or a wallet nudge, or nothing.
+ * up to three stacked pills: the final "Best price" after every offer that applies (coupon + wallet),
+ * plus a separate wallet-signup nudge when there's more to unlock.
  *
  * The savings line's height is reserved up front (from the coupon-only estimate, available
  * synchronously) so the async wallet balance never shifts the layout once it resolves — that
@@ -33,11 +34,9 @@ export function PricePerks({ productId, price }: { productId: string; price: num
   const saved = price - best;
   const sources = [coupon?.code, walletUse > 0 ? "wallet" : null].filter(Boolean) as string[];
 
-  // Before the wallet balance resolves, show the coupon-only line (or the eligibility nudge) so the
-  // row is never blank-then-filled — height stays identical before and after the fetch settles.
-  const savedPreWallet = price - afterCoupon;
-  const showBest = saved > 0 || (!ctx && savedPreWallet > 0);
-  const showNudge = !showBest && price >= MIN_WALLET_ORDER && (ctx ? balance === 0 : true);
+  // Signed-out / zero-balance shoppers could still save more by using the wallet — shown as a second,
+  // separate line, never in place of the definitive best price above.
+  const showNudge = price >= MIN_WALLET_ORDER && (ctx ? balance === 0 : true) && walletUse === 0;
 
   return (
     <div className="mt-2.5 space-y-1.5">
@@ -46,16 +45,17 @@ export function PricePerks({ productId, price }: { productId: string; price: num
         <Truck className="size-3.5 shrink-0" /> Super fast delivery · {AREA.town}
       </p>
 
-      {/* at most ONE savings line: best coupon/wallet price, else a wallet nudge, else nothing */}
-      {showBest ? (
-        <p className="flex items-center gap-1.5 text-[12.5px] font-semibold text-success">
-          <Wallet className="size-3.5 shrink-0" /> Best price {formatINR(best)}{sources.length ? ` · with ${sources.join(" + ")}` : ""}
-        </p>
-      ) : showNudge ? (
+      {/* the final price after every offer that applies — always shown, so shoppers see what they'll actually pay */}
+      <p className="flex items-center gap-1.5 text-[12.5px] font-semibold text-success">
+        <Wallet className="size-3.5 shrink-0" /> Best price {formatINR(best)}{saved > 0 && sources.length ? ` · with ${sources.join(" + ")}` : ""}
+      </p>
+
+      {/* secondary hint: more savings available if they use the wallet */}
+      {showNudge && (
         <p className="flex items-center gap-1.5 text-[12.5px] font-semibold text-accent-soft-fg">
-          <Wallet className="size-3.5 shrink-0" /> Save up to {formatINR(walletToUse(999, afterCoupon, afterCoupon))} with your wallet
+          <Wallet className="size-3.5 shrink-0" /> Save up to {formatINR(walletToUse(999, afterCoupon, afterCoupon))} more with your wallet
         </p>
-      ) : null}
+      )}
     </div>
   );
 }
