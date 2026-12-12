@@ -49,7 +49,7 @@ export function MobileTabBar() {
         Kept narrow and left-anchored so it never sits under the floating WhatsApp button on the right. */}
     {mounted && bag > 0 && (
       <Link key={bag} href="/cart" aria-label={`View bag, ${bag} ${bag === 1 ? "item" : "items"}, ${formatINR(subtotal)}`} data-round
-        className="fixed bottom-[calc(max(0.35rem,env(safe-area-inset-bottom))+4.2rem)] left-3 z-40 flex max-w-[78vw] items-center gap-1.5 rounded-full border border-white/10 bg-black/90 py-1.5 pl-1.5 pr-1.5 text-white shadow-[0_8px_24px_rgba(0,0,0,0.25)] backdrop-blur-xl sm:max-w-xs lg:hidden">
+        className="fixed bottom-[calc(max(0.35rem,env(safe-area-inset-bottom))+4.2rem)] left-3 right-[4.5rem] z-40 flex items-center gap-2 rounded-full border border-white/10 bg-black/90 py-1.5 pl-1.5 pr-1.5 text-white shadow-[0_8px_24px_rgba(0,0,0,0.25)] backdrop-blur-xl sm:right-auto sm:max-w-sm lg:hidden">
         <span className="relative grid size-9 shrink-0 place-items-center rounded-full bg-primary text-white">
           <ShoppingBag className="size-4.5" />
           <span className="absolute -right-1 -top-1 grid min-w-[16px] place-items-center rounded-full bg-white px-1 text-[9px] font-bold leading-[16px] text-primary tabular">{bag}</span>
