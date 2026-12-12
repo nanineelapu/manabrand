@@ -549,3 +549,13 @@ html[data-preloaded] #preloader { display: none; }  /* repeat visit: set by the 
 /* Hide the browser's scrollbars across the whole site (scrolling itself still works with wheel, touch and keyboard). */
 html, body, * { scrollbar-width: none; -ms-overflow-style: none; }
 html::-webkit-scrollbar, body::-webkit-scrollbar, *::-webkit-scrollbar { display: none; width: 0; height: 0; }
+
+/* Auto-scrolling marquee: the list is rendered twice inside .marquee-track, and the track is animated
+ * from translateX(0) to translateX(-50%) so when the first copy slides out the second copy slides in
+ * — the loop is seamless. Duration is set per-instance via --marquee-s. No JS, so no main-thread cost. */
+.marquee { -webkit-mask-image: linear-gradient(to right, transparent 0, black 24px, black calc(100% - 24px), transparent 100%);
+           mask-image: linear-gradient(to right, transparent 0, black 24px, black calc(100% - 24px), transparent 100%); }
+.marquee-track { width: max-content; animation: marquee-scroll var(--marquee-s, 30s) linear infinite; will-change: transform; }
+.marquee:hover .marquee-track, .marquee:focus-within .marquee-track { animation-play-state: paused; }
+@keyframes marquee-scroll { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+@media (prefers-reduced-motion: reduce) { .marquee-track { animation: none; } }

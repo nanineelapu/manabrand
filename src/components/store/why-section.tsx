@@ -24,24 +24,42 @@ export function WhySection() {
           </h2>
         
 
-        {/* Mobile: single horizontal row of compact cards. Desktop: the original 3-column grid. */}
-        <div className="rise no-scrollbar -mx-4 mt-7 flex gap-3 overflow-x-auto px-4 pb-1 md:mx-0 md:mt-9 md:grid md:grid-cols-3 md:gap-5 md:overflow-visible md:px-0">
+        {/* Mobile: pure-CSS auto-scrolling marquee of the cards (list duplicated so the loop is seamless).
+            Desktop: the original 3-column grid, static. */}
+        <div className="mt-7 md:mt-9 md:grid md:grid-cols-3 md:gap-5">
+          <div className="marquee -mx-4 overflow-hidden md:hidden" aria-label="Why ManaBrand cards (auto-scrolling)">
+            <div className="marquee-track flex gap-3 pb-1 pl-4 pr-1" style={{ "--marquee-s": "30s" } as React.CSSProperties}>
+              {[...CARDS, ...CARDS].map((c, i) => (
+                <article key={`${c.n}-${i}`} aria-hidden={i >= CARDS.length} className="group flex w-[72vw] shrink-0 flex-col rounded-[22px] border border-black/10 bg-white p-4 sm:w-[52vw]">
+                  <div className="flex items-start justify-between">
+                    <span className="grid size-11 place-items-center rounded-[16px] bg-black text-white">
+                      <c.icon className="size-5" strokeWidth={1.8} />
+                    </span>
+                    <span className="font-mono text-xs tracking-widest text-black/30">{c.n}</span>
+                  </div>
+                  <p className="mt-4 font-mono text-[10px] font-medium uppercase tracking-[0.28em] text-primary/80">{c.label}</p>
+                  <h3 className="mt-1.5 text-[20px] font-extrabold leading-[1.05] tracking-[-0.03em] text-black">
+                    {c.title[0]} <span className="text-black/30">{c.title[1]}</span>
+                  </h3>
+                  <p className="mt-2 line-clamp-3 text-[13px] leading-relaxed text-black/60">{c.text}</p>
+                </article>
+              ))}
+            </div>
+          </div>
           {CARDS.map((c, i) => (
-              <article key={c.n} style={{ "--i": i } as React.CSSProperties} className="group flex w-[72vw] shrink-0 flex-col rounded-[22px] border border-black/10 bg-white p-4 transition-colors hover:border-primary sm:w-[52vw] md:w-auto md:rounded-[32px] md:p-6">
-                <div className="flex items-start justify-between">
-                  <span className="grid size-11 place-items-center rounded-[16px] bg-black text-white transition-colors group-hover:bg-primary md:size-16 md:rounded-[22px]">
-                    <c.icon className="size-5 md:size-7" strokeWidth={1.8} />
-                  </span>
-                  <span className="font-mono text-xs tracking-widest text-black/30 md:text-sm">{c.n}</span>
-                </div>
-
-                <p className="mt-4 font-mono text-[10px] font-medium uppercase tracking-[0.28em] text-primary/80 md:mt-7 md:text-[11px]">{c.label}</p>
-                <h3 className="mt-1.5 text-[20px] font-extrabold leading-[1.05] tracking-[-0.03em] text-black md:mt-2 md:text-[30px]">
-                  {c.title[0]} <span className="text-black/30">{c.title[1]}</span>
-                </h3>
-                <p className="mt-2 line-clamp-3 text-[13px] leading-relaxed text-black/60 md:mt-3 md:line-clamp-none md:max-w-sm md:text-sm">{c.text}</p>
-              </article>
-
+            <article key={c.n} style={{ "--i": i } as React.CSSProperties} className="group hidden h-full flex-col rounded-[32px] border border-black/10 bg-white p-6 transition-colors hover:border-primary md:flex">
+              <div className="flex items-start justify-between">
+                <span className="grid size-16 place-items-center rounded-[22px] bg-black text-white transition-colors group-hover:bg-primary">
+                  <c.icon className="size-7" strokeWidth={1.8} />
+                </span>
+                <span className="font-mono text-sm tracking-widest text-black/30">{c.n}</span>
+              </div>
+              <p className="mt-7 font-mono text-[11px] font-medium uppercase tracking-[0.28em] text-primary/80">{c.label}</p>
+              <h3 className="mt-2 text-[30px] font-extrabold leading-[1.05] tracking-[-0.03em] text-black">
+                {c.title[0]}<br /><span className="text-black/30">{c.title[1]}</span>
+              </h3>
+              <p className="mt-3 max-w-sm text-sm leading-relaxed text-black/60">{c.text}</p>
+            </article>
           ))}
         </div>
       </div>
