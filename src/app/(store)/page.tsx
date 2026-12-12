@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Hero } from "@/components/store/hero";
+import { InstagramFollow } from "@/components/store/instagram-follow";
 import { PopularCategories } from "@/components/store/popular-categories";
 import { ManaDealBox } from "@/components/store/mana-deal-box";
 import { WhySection } from "@/components/store/why-section";
@@ -40,6 +41,7 @@ export default async function HomePage() {
   return (
     <>
       <Hero c={c} slides={c.slides} site={site} />
+      <InstagramFollow href={site.instagram} />
       <PopularCategories title={c.categoriesCardTitle} eyebrow={c.categoriesTitle} groups={groups} />
       <section aria-labelledby="tr-h" data-round className="bg-white">
         <div className="container-page py-12 md:py-16">

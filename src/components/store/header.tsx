@@ -146,7 +146,18 @@ export function MobileMenu({ items, quickLinks = [] }: Props) {
         <span><span className="block text-sm font-semibold">Sell on ManaBrand</span><span className="text-xs text-muted">Open your store in minutes</span></span>
         <span aria-hidden className="text-accent">→</span>
       </Link>
+      <DeveloperCredit className="mt-5 pb-1" />
     </Sheet>
+  );
+}
+
+/** Minimal developer credit — taps through to WhatsApp. Shown in the hamburger menu and the footer. */
+export function DeveloperCredit({ className }: { className?: string }) {
+  return (
+    <a href="https://wa.me/917661891711?text=Hi%20Nani%2C%20I%20found%20your%20work%20on%20ManaBrand." target="_blank" rel="noopener noreferrer"
+      className={cn("block text-center text-xs text-muted transition-colors hover:text-fg", className)}>
+      Developed by <span className="font-medium">Nani Reddy</span>
+    </a>
   );
 }
 

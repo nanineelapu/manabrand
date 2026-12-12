@@ -16,6 +16,7 @@ export const DEFAULT_SITE: CmsSite = {
   copyright: "© 2026 ManaBrand Pvt. Ltd. All rights reserved.",
   madeIn: "Made in Ichapuram",
   supportPhone: "+91 831 765 8309",
+  instagram: "https://www.instagram.com/manabrand.co.in",
 };
 
 export const DEFAULT_NAV: CmsNav = {

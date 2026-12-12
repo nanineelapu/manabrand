@@ -3,6 +3,7 @@ import { Clock, Mail, Phone, Sparkles } from "lucide-react";
 import { InstagramIcon, YoutubeIcon } from "@/components/ui/brand-icons";
 import { Logo } from "@/components/brand/logo";
 import type { CmsNav, CmsSite } from "@/lib/cms/types";
+import { DeveloperCredit } from "./header";
 import { InstallButton } from "./install-app";
 import { NewsletterForm } from "./newsletter";
 
@@ -97,7 +98,10 @@ export function Footer({ site, nav }: { site: CmsSite; nav: CmsNav }) {
 
         <div className="flex flex-col gap-1.5 border-t border-white/10 py-3 text-[11px] text-white/45 md:py-4 md:text-xs md:flex-row md:items-center md:justify-between">
           <p>{site.copyright}</p>
-          {site.madeIn && <p className="font-semibold uppercase tracking-[0.2em]">{site.madeIn}</p>}
+          <div className="flex items-center gap-3 md:gap-4">
+            {site.madeIn && <p className="font-semibold uppercase tracking-[0.2em]">{site.madeIn}</p>}
+            <DeveloperCredit className="text-white/45 hover:text-white" />
+          </div>
         </div>
       </div>
       <div className="h-[var(--tabbar-h)] lg:hidden" aria-hidden />
