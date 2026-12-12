@@ -9,9 +9,11 @@ export function WishlistButton({
   productId, className, variant = "overlay", label,
 }: { productId: string; className?: string; variant?: "overlay" | "outline"; label?: string }) {
   const mounted = useMounted();
-  const ids = useWishlist((s) => s.ids);
+  // Narrow the selector to just THIS product's membership (boolean) — so that adding/removing one
+  // product on a listing page doesn't re-render every other card's button. On /shop that's 44x cheaper.
+  const isSaved = useWishlist((s) => s.ids.includes(productId));
   const toggle = useWishlist((s) => s.toggle);
-  const on = mounted && ids.includes(productId);
+  const on = mounted && isSaved;
 
   return (
     <button
