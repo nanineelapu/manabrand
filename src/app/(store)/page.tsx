@@ -28,10 +28,12 @@ const PROMOS = [
 ] as const;
 
 export default async function HomePage() {
+  // Keep each home rail short (4 cards) so the page feels snappy and the user doesn't have to
+  // scroll through long rails to reach the next section. Full catalogues live behind "View all".
   const [cats, trending, fresh, c, site, deal, pass] = await Promise.all([
-    getCategories(), getTrending(8), getNewArrivals(8), getHomeContent(), getSiteContent(), getDealBox(), getDealBoxPass(),
+    getCategories(), getTrending(4), getNewArrivals(4), getHomeContent(), getSiteContent(), getDealBox(), getDealBoxPass(),
   ]);
-  const picks = deal.productIds.length ? (await queryProducts({ ids: deal.productIds, pageSize: 12 })).items : [];
+  const picks = (deal.productIds.length ? (await queryProducts({ ids: deal.productIds, pageSize: 12 })).items : []).slice(0, 4);
   const tile = (k: (typeof cats)[number]) => ({ name: k.name, slug: k.slug, photo: k.photo, count: k.productCount, soon: !groupOf(k.slug) && k.productCount === 0 });
   const groups = [
     ...GROUPS.map((g) => ({ title: g.title, href: `/${g.id}`, tiles: cats.filter((k) => groupOf(k.slug) === g.id).map(tile) })),
