@@ -479,25 +479,6 @@ html[data-preloaded] #preloader { display: none; }  /* repeat visit: set by the 
 }
 @keyframes pl-fade { from { opacity: 0; } to { opacity: 1; } }
 
-/* Route-level loading fallback (src/app/(store)/loading.tsx) — same dark background + centered
- * logo as #preloader so the handoff into the real Preloader never flashes a different look.
- * Indeterminate animation only: this screen has no real progress to report. */
-#route-loading {
-  position: fixed; inset: 0; z-index: 200; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 28px;
-  background: #000; color: #fff;
-}
-#route-loading .rl-logo { animation: pl-breathe 1.8s ease-in-out infinite; }
-#route-loading .rl-track { position: relative; width: min(220px, 55vw); height: 3px; border-radius: 3px; background: rgba(255, 255, 255, 0.12); overflow: hidden; }
-#route-loading .rl-bar {
-  position: absolute; inset: 0; width: 40%; border-radius: 3px;
-  background: linear-gradient(90deg, transparent, #e0247a, #ff5fb0, transparent);
-  animation: rl-sweep 1.3s ease-in-out infinite;
-}
-@keyframes rl-sweep { 0% { transform: translateX(-120%); } 100% { transform: translateX(340%); } }
-@media (prefers-reduced-motion: reduce) {
-  #route-loading .rl-logo, #route-loading .rl-bar { animation: none; }
-}
-
 /* mobile tab bar — active pill: majestic pink glass shining on both sides, white marble in the middle */
 .tab-pill {
   background:
