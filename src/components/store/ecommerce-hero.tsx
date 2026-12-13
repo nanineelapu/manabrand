@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ArrowRight, Clock, Crown, Gift, Grid3x3, Sparkles, Truck, Wallet } from "lucide-react";
+import { ArrowRight, BellRing, Clock, Crown, Footprints, Gift, Grid3x3, Sparkles, Truck, Wallet } from "lucide-react";
 import { BrandMarkSlide } from "@/components/store/brand-mark-slide";
 import { ProductImage } from "@/components/brand/product-image";
 import { GROUPS, groupOf } from "@/lib/fashion";
@@ -119,33 +119,36 @@ export function EcommerceHero({
   );
 }
 
-type TabId = "all" | "men" | "women";
+type TabId = "all" | "men" | "women" | "footwear";
 
 function ShoppingPanel({ categories, dealBox }: { categories: Category[]; dealBox: DealBoxConfig }) {
   const [tab, setTab] = useState<TabId>("all");
 
   // In-place filtering: tapping MEN swaps the icon rail to men's categories, same for WOMEN.
-  // Tabs no longer route away — the shopping panel updates its content on tap, like Myntra/Ajio.
+  // FOOTWEAR is a special case — the category exists (so it's listed in /category/footwear) but
+  // has no products yet, so the panel shows a "Coming soon" card instead of the icon rail.
   const scoped = useMemo(() => {
     if (tab === "all") return categories;
+    if (tab === "footwear") return []; // handled by the coming-soon state below
     return categories.filter((c) => groupOf(c.slug) === tab);
   }, [tab, categories]);
 
   const featured = useMemo(() => pickFeaturedCategories(scoped, 8), [scoped]);
 
   // "View all" link alongside the tabs so shoppers can still jump to the full listing when they want.
-  const viewAllHref = tab === "all" ? "/shop" : `/${tab}`;
+  const viewAllHref = tab === "all" ? "/shop" : tab === "footwear" ? "/category/footwear" : `/${tab}`;
 
   return (
     <div className="relative z-10 bg-white text-black">
       {/* top tabs — now client-side filters, not links */}
       <nav aria-label="Shop by section" className="border-b border-black/[0.06]">
         <div className="container-page flex items-center">
-          <div role="tablist" aria-label="Shop by section" className="flex flex-1 items-end gap-6 overflow-x-auto pt-3 sm:gap-8">
+          <div role="tablist" aria-label="Shop by section" className="flex flex-1 items-end gap-5 overflow-x-auto pt-3 sm:gap-7">
             <Tab id="all" label="ALL" active={tab === "all"} onClick={() => setTab("all")} />
             {GROUPS.map((g) => (
               <Tab key={g.id} id={g.id} label={g.name.toUpperCase()} active={tab === g.id} onClick={() => setTab(g.id as TabId)} />
             ))}
+            <Tab id="footwear" label="FOOTWEAR" active={tab === "footwear"} onClick={() => setTab("footwear")} soon />
           </div>
           <div className="flex items-center gap-2 py-3 pl-3">
             <Link href={viewAllHref} className="hidden items-center gap-0.5 text-[12px] font-bold text-primary hover:underline sm:inline-flex">
@@ -158,9 +161,11 @@ function ShoppingPanel({ categories, dealBox }: { categories: Category[]; dealBo
         </div>
       </nav>
 
-      {/* category icons rail — filtered by active tab */}
+      {/* category icons rail — filtered by active tab. Footwear shows its own coming-soon card. */}
       <div className="container-page">
-        {featured.length > 0 ? (
+        {tab === "footwear" ? (
+          <ComingSoonCard />
+        ) : featured.length > 0 ? (
           <ul className="no-scrollbar -mx-4 flex gap-5 overflow-x-auto px-4 py-4 sm:gap-7">
             {featured.map((c) => (
               <li key={c.slug} className="shrink-0 text-center">
@@ -205,7 +210,35 @@ function ShoppingPanel({ categories, dealBox }: { categories: Category[]; dealBo
   );
 }
 
-function Tab({ id, label, active, onClick }: { id: string; label: string; active: boolean; onClick: () => void }) {
+/** Shown in the rail area when the active tab points to a category that isn't live yet. */
+function ComingSoonCard() {
+  return (
+    <div className="my-3 flex items-center gap-3 rounded-[16px] border border-black/[0.06] bg-gradient-to-br from-primary/[0.08] via-white to-neutral-50 p-3 sm:gap-4 sm:p-4">
+      <span className="grid size-11 shrink-0 place-items-center rounded-full bg-black text-white sm:size-12">
+        <Footprints className="size-5 sm:size-[22px]" strokeWidth={1.9} />
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-[0.18em] text-primary">
+          <Sparkles className="size-3" strokeWidth={2.4} /> Launching soon
+        </span>
+        <span className="mt-0.5 block text-[13.5px] font-black tracking-tight text-black sm:text-[14.5px]">
+          Footwear is on the way
+        </span>
+        <span className="mt-0.5 block text-[11.5px] text-black/60">
+          Sneakers, casuals and sandals from local makers — arriving shortly.
+        </span>
+      </span>
+      <Link
+        href="/category/footwear"
+        className="inline-flex shrink-0 items-center gap-1 rounded-full border border-black bg-white px-3 py-1.5 text-[11.5px] font-bold text-black transition-colors hover:bg-black hover:text-white sm:text-[12.5px]"
+      >
+        <BellRing className="size-3.5" strokeWidth={2.2} /> Notify me
+      </Link>
+    </div>
+  );
+}
+
+function Tab({ id, label, active, onClick, soon }: { id: string; label: string; active: boolean; onClick: () => void; soon?: boolean }) {
   return (
     <button
       type="button"
@@ -213,9 +246,17 @@ function Tab({ id, label, active, onClick }: { id: string; label: string; active
       aria-selected={active}
       aria-controls={`cat-rail-${id}`}
       onClick={onClick}
-      className={cn("relative inline-flex shrink-0 items-center pb-3 pt-1 text-[13px] font-bold tracking-[0.08em] transition-colors sm:text-[14px]", active ? "text-primary" : "text-black/60 hover:text-black")}
+      className={cn(
+        "relative inline-flex shrink-0 items-center gap-1 pb-3 pt-1 text-[13px] font-bold tracking-[0.08em] transition-colors sm:text-[14px]",
+        active ? "text-primary" : "text-black/60 hover:text-black",
+      )}
     >
       {label}
+      {soon && (
+        <span aria-hidden className="rounded-sm bg-black/80 px-1 py-0 text-[7.5px] font-extrabold uppercase tracking-[0.1em] text-white sm:text-[8px]">
+          Soon
+        </span>
+      )}
       {active && <span aria-hidden className="absolute inset-x-0 bottom-0 h-[3px] rounded-t-full bg-primary" />}
     </button>
   );
