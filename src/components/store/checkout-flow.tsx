@@ -14,7 +14,7 @@ import { Field, Input, QuantityStepper, Radio, Select } from "@/components/ui/fo
 import { Sheet } from "@/components/ui/sheet";
 import { COD_FEE, stockIssue } from "@/lib/cart";
 import { toast } from "@/lib/stores";
-import { placeOrder, saveAddress } from "@/lib/actions/store";
+import { cancelOrder, placeOrder, saveAddress } from "@/lib/actions/store";
 import { useMounted } from "@/lib/stores/hydrate";
 import { cn, formatINR } from "@/lib/utils";
 import type { Address } from "@/types";
@@ -109,9 +109,19 @@ function CheckoutSteps({ addresses: initial, onlinePayments = true, gateway = fa
       if (pay !== "cod" && res.total > 0) {   // online payment: open Razorpay for what is left after the wallet
         const pr = await payWithRazorpay(res.orderId);
         if (pr.status !== "paid") {
-          clear();   // the order exists — keep the bag empty and let the customer finish paying from the order page
-          toast.error(pr.status === "error" ? pr.message : "Payment not completed. Your order is saved — you can pay from My orders.");
-          router.replace(`/account/orders/${res.orderId}`);
+          // Payment was dismissed or failed → auto-cancel the order so the shopper never sees a
+          // ghost "placed" order and stock / wallet / coupon all roll back cleanly on the server.
+          // Fire-and-forget: the server-side rollback (stock + wallet + coupon) is authoritative;
+          // if the network drops here the next paid attempt will fail cleanly, not double-charge.
+          const reason = pr.status === "dismissed" ? "Payment window closed" : `Payment failed: ${pr.message}`;
+          void cancelOrder(res.orderId, reason).catch((e) => console.error("[checkout] cancel-on-dismiss failed", e));
+          // Cart is untouched so the shopper lands back on /cart with every item still in place
+          // and can retry whenever they want — no reload, no re-pick of sizes/colors.
+          setPlacing(false);
+          toast.error(pr.status === "dismissed"
+            ? "Payment cancelled — your cart is saved. Try again whenever you're ready."
+            : pr.message || "Payment failed. Your cart is saved — please try again.");
+          router.replace("/cart");
           return;
         }
       }
