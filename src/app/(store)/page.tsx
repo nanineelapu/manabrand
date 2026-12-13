@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Hero } from "@/components/store/hero";
+import { EcommerceHero } from "@/components/store/ecommerce-hero";
 import { InstagramFollow } from "@/components/store/instagram-follow";
 import { PopularCategories } from "@/components/store/popular-categories";
 import { ManaDealBox } from "@/components/store/mana-deal-box";
@@ -42,7 +42,7 @@ export default async function HomePage() {
 
   return (
     <>
-      <Hero c={c} slides={c.slides} site={site} />
+      <EcommerceHero slides={c.slides} site={site} categories={cats} dealBox={deal} />
       <InstagramFollow href={site.instagram} />
       <PopularCategories title={c.categoriesCardTitle} eyebrow={c.categoriesTitle} groups={groups} />
       <section aria-labelledby="tr-h" data-round className="lazy-paint bg-white">
