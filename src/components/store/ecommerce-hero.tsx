@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ArrowRight, Clock, Crown, Gift, Grid3x3, Sparkles, Truck, Wallet } from "lucide-react";
 import { AnnouncementBar } from "@/components/store/announcement-bar";
-import { HeroBrandFlow } from "@/components/store/hero-brand-flow";
+import { BrandMarkSlide } from "@/components/store/brand-mark-slide";
 import { ProductImage } from "@/components/brand/product-image";
 import { GROUPS } from "@/lib/fashion";
 import { clock, magicLabel, magicState, type DealBoxConfig } from "@/lib/magic-hours";
@@ -83,7 +83,7 @@ export function EcommerceHero({
             return (
               <div key={k} role="group" aria-roledescription="slide" aria-label={`${k + 1} of ${n}`} aria-hidden={!active} inert={!active} className="relative size-full shrink-0 overflow-hidden">
                 {k === 0 ? (
-                  <HeroBrandFlow active={active} />
+                  <BrandMarkSlide active={active} />
                 ) : (
                   <>
                     <div className="absolute inset-0 -z-20">
