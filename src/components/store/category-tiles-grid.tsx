@@ -26,15 +26,15 @@ export function CategoryTilesGrid({ categories, categoryImage }: { categories: C
 
   return (
     <section aria-labelledby="cat-grid-h" data-round className="bg-white">
-      <div className="container-page py-4 md:py-6">
+      <div className="container-page py-3 md:py-5">
         <h2 id="cat-grid-h" className="sr-only">Shop by category</h2>
-        <ul className="grid grid-cols-3 gap-2 sm:grid-cols-4 sm:gap-3 lg:grid-cols-6">
+        <ul className="grid grid-cols-4 gap-1.5 sm:grid-cols-5 sm:gap-2 lg:grid-cols-8">
           {ordered.map((c) => (
             <li key={c.slug}>
               <Link
                 href={`/category/${c.slug}`}
                 className={cn(
-                  "group relative block overflow-hidden rounded-[14px] border border-black/5 bg-neutral-100 transition-transform duration-200 hover:scale-[1.015] sm:rounded-[16px]",
+                  "group relative block overflow-hidden rounded-[10px] border border-black/5 bg-neutral-100 transition-transform duration-200 hover:scale-[1.015] sm:rounded-[12px]",
                   c.soon && "opacity-70"
                 )}
               >
@@ -43,20 +43,20 @@ export function CategoryTilesGrid({ categories, categoryImage }: { categories: C
                     photo={c.photo}
                     seed={c.slug}
                     src={categoryImage?.[c.slug]}
-                    sizes="(min-width:1024px) 15vw, 32vw"
+                    sizes="(min-width:1024px) 12vw, 24vw"
                     rounded={false}
                   />
                   {/* bottom gradient so the label reads over any photo */}
-                  <span aria-hidden className="absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-black/70 via-black/20 to-transparent" />
+                  <span aria-hidden className="absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-black/70 via-black/20 to-transparent" />
                   {c.soon && (
-                    <span className="absolute left-1.5 top-1.5 rounded-full bg-black/70 px-1.5 py-0.5 text-[8px] font-bold uppercase tracking-[0.1em] text-white">
+                    <span className="absolute left-1 top-1 rounded-full bg-black/70 px-1 py-0 text-[7px] font-bold uppercase tracking-[0.08em] text-white">
                       Soon
                     </span>
                   )}
-                  <span className="absolute inset-x-1.5 bottom-1.5 flex items-center justify-between gap-1 text-white sm:inset-x-2 sm:bottom-2">
-                    <span className="min-w-0 truncate text-[11px] font-bold tracking-tight drop-shadow-sm sm:text-[12.5px]">{c.name}</span>
+                  <span className="absolute inset-x-1 bottom-1 flex items-center justify-between gap-0.5 text-white">
+                    <span className="min-w-0 truncate text-[9.5px] font-bold tracking-tight drop-shadow-sm sm:text-[10.5px]">{c.name}</span>
                     {!c.soon && c.productCount > 0 && (
-                      <span className="shrink-0 rounded-full bg-white/20 px-1 py-0 text-[9px] font-semibold tabular backdrop-blur-sm">
+                      <span className="shrink-0 rounded-full bg-white/20 px-1 text-[8px] font-semibold leading-[13px] tabular backdrop-blur-sm">
                         {c.productCount}
                       </span>
                     )}
