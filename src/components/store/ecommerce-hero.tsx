@@ -300,43 +300,23 @@ function DealBoxStrip({ dealBox }: { dealBox: DealBoxConfig }) {
     <Link
       href="/#dealbox-heading"
       aria-label={`${eyebrow}: ${headline}`}
-      className="dealbox-card group relative flex items-center gap-2.5 overflow-hidden border-t border-black/[0.06] px-3 py-1.5 sm:gap-3 sm:px-4"
+      className="flex items-center gap-2 border-t border-black/[0.06] bg-primary/[0.04] px-3 py-1.5 sm:px-4"
     >
-      {/* animated shine */}
-      <span aria-hidden className="dealbox-shine pointer-events-none absolute inset-0" />
+      {allDay ? <Gift className="size-4 shrink-0 text-primary" strokeWidth={2.2} /> : live ? <Crown className="size-4 shrink-0 text-primary" strokeWidth={2.4} /> : <Clock className="size-4 shrink-0 text-primary" strokeWidth={2.2} />}
 
-      {/* left icon */}
-      <span className="relative z-10 grid size-8 shrink-0 place-items-center rounded-full bg-gradient-to-br from-primary to-[#c01865] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.35)]">
-        {allDay ? <Gift className="size-[15px]" strokeWidth={2.2} /> : live ? <Crown className="size-[15px]" strokeWidth={2.4} /> : <Clock className="size-[15px]" strokeWidth={2.2} />}
-        {live && (
-          <span aria-hidden className="absolute -right-0.5 -top-0.5 inline-flex size-2">
-            <span className="absolute inset-0 animate-ping rounded-full bg-emerald-400/70" />
-            <span className="relative inline-flex size-2 rounded-full border border-white/80 bg-emerald-400" />
-          </span>
+      <span className="min-w-0 flex-1 truncate text-[12px] font-semibold text-black sm:text-[12.5px]">
+        {countdownText ? (
+          <>
+            <span className="font-bold text-primary tabular">{countdownText}</span>
+            <span className="ml-1 text-black/60">{live ? "left · members only" : `· opens daily ${magicLabel(dealBox)}`}</span>
+          </>
+        ) : (
+          headline
         )}
       </span>
 
-      {/* middle */}
-      <span className="relative z-10 flex min-w-0 flex-1 items-baseline gap-1.5">
-        <span className="hidden text-[9.5px] font-bold uppercase tracking-[0.14em] text-primary sm:inline">
-          {eyebrow}
-        </span>
-        <span className="truncate text-[12px] font-extrabold tracking-tight text-black sm:text-[12.5px]">
-          {countdownText ? (
-            <>
-              <span className="tabular text-primary">{countdownText}</span>
-              <span className="ml-1 font-semibold text-black/55">{live ? "· live" : "· opens"}</span>
-            </>
-          ) : (
-            headline
-          )}
-        </span>
-      </span>
-
-      {/* right CTA */}
-      <span className="relative z-10 inline-flex shrink-0 items-center gap-0.5 rounded-full bg-gradient-to-r from-primary to-[#c01865] px-2.5 py-1 text-[10.5px] font-bold text-white shadow-[0_3px_10px_-2px_rgba(224,36,122,0.45)] sm:px-3 sm:text-[11.5px]">
-        {cta}
-        <ArrowRight className="size-3" strokeWidth={2.4} />
+      <span className="inline-flex shrink-0 items-center gap-0.5 text-[11.5px] font-bold text-primary hover:underline">
+        {cta} <ArrowRight className="size-3" strokeWidth={2.4} />
       </span>
     </Link>
   );
