@@ -13,7 +13,10 @@ export const dynamic = "force-dynamic";
  * cleanly. Razorpay's own webhook (payment.captured) will beat this to the punch if the shopper did
  * actually pay, so a legitimately-paid order can never be cancelled here.
  *
- * Runs every 15 minutes (see vercel.json). Vercel invokes it with `Authorization: Bearer $CRON_SECRET`.
+ * Runs once a day (see vercel.json; Vercel Hobby plan is limited to daily crons). The client-side
+ * cancelOrder() call on payment dismissal handles the common case instantly; this cron only mops
+ * up orphans where the browser was killed before that call could run. Vercel invokes it with
+ * `Authorization: Bearer $CRON_SECRET`.
  */
 export async function GET(req: Request) {
   const secret = process.env.CRON_SECRET?.trim();
