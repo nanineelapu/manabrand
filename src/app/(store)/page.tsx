@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { CategoryTilesGrid } from "@/components/store/category-tiles-grid";
 import { EcommerceHero } from "@/components/store/ecommerce-hero";
 import { InstagramFollow } from "@/components/store/instagram-follow";
 import { PopularCategories } from "@/components/store/popular-categories";
@@ -42,7 +43,8 @@ export default async function HomePage() {
 
   return (
     <>
-      <EcommerceHero slides={c.slides} site={site} categories={cats} dealBox={deal} />
+      <EcommerceHero slides={c.slides} categories={cats} dealBox={deal} />
+      <CategoryTilesGrid categories={cats} />
       <InstagramFollow href={site.instagram} />
       <PopularCategories title={c.categoriesCardTitle} eyebrow={c.categoriesTitle} groups={groups} />
       <section aria-labelledby="tr-h" data-round className="lazy-paint bg-white">

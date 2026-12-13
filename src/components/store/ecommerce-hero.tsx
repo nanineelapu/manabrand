@@ -3,13 +3,12 @@
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ArrowRight, Clock, Crown, Gift, Grid3x3, Sparkles, Truck, Wallet } from "lucide-react";
-import { AnnouncementBar } from "@/components/store/announcement-bar";
 import { BrandMarkSlide } from "@/components/store/brand-mark-slide";
 import { ProductImage } from "@/components/brand/product-image";
 import { GROUPS, groupOf } from "@/lib/fashion";
 import { clock, magicLabel, magicState, type DealBoxConfig } from "@/lib/magic-hours";
 import type { Category } from "@/types";
-import type { CmsSite, HeroSlide } from "@/lib/cms/types";
+import type { HeroSlide } from "@/lib/cms/types";
 import { cn } from "@/lib/utils";
 
 /** Compact, shopping-first hero in the Myntra/Ajio style:
@@ -36,10 +35,9 @@ const photoProps = (s: HeroSlide) => ({ src: urlAt(s, 1024), srcSet: WIDTHS.map(
 const AUTOPLAY_MS = 6000;
 
 export function EcommerceHero({
-  slides, site, categories, dealBox,
+  slides, categories, dealBox,
 }: {
   slides: HeroSlideData[];
-  site: Pick<CmsSite, "announcementEnabled" | "announcements">;
   categories: Category[];
   dealBox: DealBoxConfig;
 }) {
@@ -117,8 +115,6 @@ export function EcommerceHero({
 
       {/* Shopping panel — pinned to the bottom of the hero, floats above the photo */}
       <ShoppingPanel categories={categories} dealBox={dealBox} />
-
-      <AnnouncementBar site={site} />
     </section>
   );
 }
@@ -197,12 +193,12 @@ function ShoppingPanel({ categories, dealBox }: { categories: Category[]; dealBo
       {/* Deal Box countdown / welcome strip */}
       <DealBoxStrip dealBox={dealBox} />
 
-      {/* Honest offer strip */}
+      {/* Honest offer strip — single line, no wrap */}
       <div className="border-t border-black/[0.06] bg-gradient-to-r from-primary/5 via-white to-primary/5">
-        <div className="container-page flex flex-wrap items-center justify-center gap-x-5 gap-y-1 py-2 text-center text-[11px] font-semibold text-black/70 sm:text-[12.5px]">
-          <span className="inline-flex items-center gap-1.5"><Truck className="size-3.5 text-primary" /> Free delivery for Deal Box members</span>
+        <div className="container-page flex items-center justify-center gap-4 whitespace-nowrap py-2 text-center text-[11px] font-semibold text-black/70 sm:gap-6 sm:text-[12.5px]">
+          <span className="inline-flex items-center gap-1.5"><Truck className="size-3.5 text-primary" /> Free delivery for members</span>
           <span aria-hidden className="text-black/20">·</span>
-          <span className="inline-flex items-center gap-1.5"><Wallet className="size-3.5 text-primary" /> Cash on Delivery available</span>
+          <span className="inline-flex items-center gap-1.5"><Wallet className="size-3.5 text-primary" /> Cash on Delivery</span>
         </div>
       </div>
     </div>
