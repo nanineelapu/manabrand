@@ -35,6 +35,13 @@ export default async function HomePage() {
     getCategories(), getTrending(4), getNewArrivals(4), getHomeContent(), getSiteContent(), getDealBox(), getDealBoxPass(),
   ]);
   const picks = (deal.productIds.length ? (await queryProducts({ ids: deal.productIds, pageSize: 12 })).items : []).slice(0, 4);
+  // Build a per-category sample image lookup so the category tiles show real product photos
+  // instead of the generic stock category photo. Pulls the highest-rated product per live category.
+  const samples = await queryProducts({ sort: "rating", pageSize: 120 });
+  const categoryImage: Record<string, string> = {};
+  for (const p of samples.items) {
+    if (!categoryImage[p.categorySlug] && p.images && p.images.length) categoryImage[p.categorySlug] = p.images[0];
+  }
   const tile = (k: (typeof cats)[number]) => ({ name: k.name, slug: k.slug, photo: k.photo, count: k.productCount, soon: !groupOf(k.slug) && k.productCount === 0 });
   const groups = [
     ...GROUPS.map((g) => ({ title: g.title, href: `/${g.id}`, tiles: cats.filter((k) => groupOf(k.slug) === g.id).map(tile) })),
@@ -44,7 +51,7 @@ export default async function HomePage() {
   return (
     <>
       <EcommerceHero slides={c.slides} categories={cats} dealBox={deal} />
-      <CategoryTilesGrid categories={cats} />
+      <CategoryTilesGrid categories={cats} categoryImage={categoryImage} />
       <InstagramFollow href={site.instagram} />
       <PopularCategories title={c.categoriesCardTitle} eyebrow={c.categoriesTitle} groups={groups} />
       <section aria-labelledby="tr-h" data-round className="lazy-paint bg-white">
