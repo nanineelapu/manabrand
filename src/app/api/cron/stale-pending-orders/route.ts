@@ -22,7 +22,9 @@ export async function GET(req: Request) {
   }
 
   const db = createAdminClient();
-  const cutoff = new Date(Date.now() - 15 * 60e3).toISOString();
+  // 30 minutes: gives Razorpay's own webhook (typically arrives within seconds) a huge margin
+  // before we pre-emptively cancel. Longer than this and stock sits reserved for a ghost order.
+  const cutoff = new Date(Date.now() - 30 * 60e3).toISOString();
 
   // Only non-COD orders that never finished paying can go stale. COD orders are legitimately
   // "pending" until delivery, so they are excluded.
