@@ -17,7 +17,7 @@ export function BrandMarkSlide({ active }: { active: boolean }) {
       <div className="absolute inset-0 bg-[radial-gradient(44%_52%_at_12%_90%,rgba(98,64,255,0.18),transparent_60%)]" />
 
       {/* centred logo — simple breathe animation */}
-      <div className="pointer-events-none absolute inset-x-0 top-[clamp(72px,10svh,120px)] grid place-items-center lg:top-1/2 lg:-translate-y-1/2">
+      <div className="pointer-events-none absolute inset-0 grid place-items-center pb-[clamp(16px,2svh,24px)] pt-[clamp(72px,10svh,110px)]">
         <Image
           src="/logo-dark.png"
           alt=""
@@ -25,8 +25,8 @@ export function BrandMarkSlide({ active }: { active: boolean }) {
           height={1024}
           priority={active}
           quality={90}
-          sizes="(min-width:1024px) 320px, 200px"
-          className="mana-breathe h-[min(150px,17svh)] w-auto object-contain drop-shadow-[0_18px_40px_rgba(224,36,122,0.45)] sm:h-[min(200px,20svh)] lg:h-[min(280px,34svh)]"
+          sizes="(min-width:1024px) 320px, 180px"
+          className="mana-breathe h-[min(140px,28svh)] w-auto object-contain drop-shadow-[0_18px_40px_rgba(224,36,122,0.45)] sm:h-[min(180px,32svh)] lg:h-[min(240px,34svh)]"
         />
       </div>
 

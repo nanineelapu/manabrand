@@ -63,14 +63,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en-IN" suppressHydrationWarning className={`${montserrat.variable} ${dmSans.variable} ${poppins.variable} ${crimsonPro.variable}`}>
       <head>
-        {/* Preloader bypass: if the shopper has already seen it this session, mark the <html> so it never paints again.
-         * Rendered as a native <script dangerouslySetInnerHTML> — the next/script wrapper no longer plays nicely in
-         * React 19 (Encountered a script tag while rendering React component). */}
-        <script
-          dangerouslySetInnerHTML={{
-            __html: 'try{if(sessionStorage.getItem("mb_preloaded"))document.documentElement.setAttribute("data-preloaded","true")}catch(e){}',
-          }}
-        />
+        {/* The Preloader component reads sessionStorage in its own initial-state check (useState
+         * initializer), so the earlier inline <script> that flipped the data-preloaded attribute
+         * before hydration was redundant — and triggered a React 19 "Encountered a script tag while
+         * rendering React component" console warning. Removed. */}
         <link rel="preconnect" href="https://images.unsplash.com" crossOrigin="" />
         <link rel="dns-prefetch" href="https://images.unsplash.com" />
         <link rel="dns-prefetch" href="https://cdn.sanity.io" />

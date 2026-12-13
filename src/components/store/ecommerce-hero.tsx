@@ -1,12 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ArrowRight, Clock, Crown, Gift, Grid3x3, Sparkles, Truck, Wallet } from "lucide-react";
 import { AnnouncementBar } from "@/components/store/announcement-bar";
 import { BrandMarkSlide } from "@/components/store/brand-mark-slide";
 import { ProductImage } from "@/components/brand/product-image";
-import { GROUPS } from "@/lib/fashion";
+import { GROUPS, groupOf } from "@/lib/fashion";
 import { clock, magicLabel, magicState, type DealBoxConfig } from "@/lib/magic-hours";
 import type { Category } from "@/types";
 import type { CmsSite, HeroSlide } from "@/lib/cms/types";
@@ -71,9 +71,10 @@ export function EcommerceHero({
   return (
     <section aria-label="Shop by category"
       data-theme="dark" data-round
-      className="relative isolate -mt-[68px] flex min-h-[72svh] flex-col overflow-hidden bg-black text-white lg:-mt-[80px] lg:min-h-[100svh]">
-      {/* backdrop: branded flow for slide 0, photo slides after */}
-      <div className="relative flex-1 overflow-hidden"
+      className="relative isolate -mt-[68px] flex flex-col overflow-hidden bg-black text-white lg:-mt-[80px]">
+      {/* backdrop: branded flow for slide 0, photo slides after. Explicit viewport-relative height
+          so the shopping panel below can never squeeze this out of view on short phones. */}
+      <div className="relative h-[46svh] min-h-[280px] overflow-hidden sm:h-[52svh] lg:h-[64svh]"
         onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}
         onFocus={() => setPaused(true)} onBlur={() => setPaused(false)}
         onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
@@ -122,42 +123,75 @@ export function EcommerceHero({
   );
 }
 
+type TabId = "all" | "men" | "women";
+
 function ShoppingPanel({ categories, dealBox }: { categories: Category[]; dealBox: DealBoxConfig }) {
-  // Top row: 6 real categories, Footwear last with a Coming-soon pill if it has no products.
-  const featured = pickFeaturedCategories(categories, 6);
+  const [tab, setTab] = useState<TabId>("all");
+
+  // In-place filtering: tapping MEN swaps the icon rail to men's categories, same for WOMEN.
+  // Tabs no longer route away — the shopping panel updates its content on tap, like Myntra/Ajio.
+  const scoped = useMemo(() => {
+    if (tab === "all") return categories;
+    return categories.filter((c) => groupOf(c.slug) === tab);
+  }, [tab, categories]);
+
+  const featured = useMemo(() => pickFeaturedCategories(scoped, 8), [scoped]);
+
+  // "View all" link alongside the tabs so shoppers can still jump to the full listing when they want.
+  const viewAllHref = tab === "all" ? "/shop" : `/${tab}`;
 
   return (
     <div className="relative z-10 bg-white text-black">
-      {/* top tabs: All / Men / Women */}
+      {/* top tabs — now client-side filters, not links */}
       <nav aria-label="Shop by section" className="border-b border-black/[0.06]">
-        <ul className="container-page flex items-end gap-6 overflow-x-auto pt-3 sm:gap-8">
-          <Tab href="/shop" label="ALL" active />
-          {GROUPS.map((g) => <Tab key={g.id} href={`/${g.id}`} label={g.name.toUpperCase()} />)}
-          <li className="ml-auto py-3">
+        <div className="container-page flex items-center">
+          <div role="tablist" aria-label="Shop by section" className="flex flex-1 items-end gap-6 overflow-x-auto pt-3 sm:gap-8">
+            <Tab id="all" label="ALL" active={tab === "all"} onClick={() => setTab("all")} />
+            {GROUPS.map((g) => (
+              <Tab key={g.id} id={g.id} label={g.name.toUpperCase()} active={tab === g.id} onClick={() => setTab(g.id as TabId)} />
+            ))}
+          </div>
+          <div className="flex items-center gap-2 py-3 pl-3">
+            <Link href={viewAllHref} className="hidden items-center gap-0.5 text-[12px] font-bold text-primary hover:underline sm:inline-flex">
+              View all <ArrowRight className="size-3.5" />
+            </Link>
             <Link href="/#categories" aria-label="All categories" className="grid size-9 place-items-center rounded-xl bg-black text-white">
               <Grid3x3 className="size-4" />
             </Link>
-          </li>
-        </ul>
+          </div>
+        </div>
       </nav>
 
-      {/* category icons rail */}
+      {/* category icons rail — filtered by active tab */}
       <div className="container-page">
-        <ul className="no-scrollbar -mx-4 flex gap-5 overflow-x-auto px-4 py-4 sm:gap-7">
-          {featured.map((c) => (
-            <li key={c.slug} className="shrink-0 text-center">
-              <Link href={`/category/${c.slug}`} className="group inline-flex flex-col items-center gap-1.5">
-                <span className="relative grid size-[62px] place-items-center overflow-hidden rounded-full border border-black/5 bg-neutral-100 transition-transform duration-200 group-hover:scale-[1.04] sm:size-[74px]">
-                  <span className="size-[88%] overflow-hidden rounded-full">
-                    <ProductImage photo={c.photo} seed={c.slug} sizes="74px" rounded={false} />
+        {featured.length > 0 ? (
+          <ul className="no-scrollbar -mx-4 flex gap-5 overflow-x-auto px-4 py-4 sm:gap-7">
+            {featured.map((c) => (
+              <li key={c.slug} className="shrink-0 text-center">
+                <Link href={`/category/${c.slug}`} className="group inline-flex flex-col items-center gap-1.5">
+                  <span className="relative grid size-[62px] place-items-center overflow-hidden rounded-full border border-black/5 bg-neutral-100 transition-transform duration-200 group-hover:scale-[1.04] sm:size-[74px]">
+                    <span className="size-[88%] overflow-hidden rounded-full">
+                      <ProductImage photo={c.photo} seed={c.slug} sizes="74px" rounded={false} />
+                    </span>
+                    {c.soon && <span className="absolute inset-x-0 bottom-0 bg-black/70 py-0.5 text-[8px] font-bold uppercase tracking-[0.1em] text-white">Soon</span>}
                   </span>
-                  {c.soon && <span className="absolute inset-x-0 bottom-0 bg-black/70 py-0.5 text-[8px] font-bold uppercase tracking-[0.1em] text-white">Soon</span>}
+                  <span className="max-w-[72px] truncate text-[11.5px] font-semibold tracking-tight sm:text-[12.5px]">{c.name}</span>
+                </Link>
+              </li>
+            ))}
+            {/* trailing "see all in group" tile so shoppers can jump through from the rail */}
+            <li className="shrink-0 text-center">
+              <Link href={viewAllHref} className="group inline-flex flex-col items-center gap-1.5">
+                <span className="grid size-[62px] place-items-center rounded-full border-2 border-dashed border-black/15 bg-white text-primary transition-colors group-hover:border-primary sm:size-[74px]">
+                  <ArrowRight className="size-5" />
                 </span>
-                <span className="text-[11.5px] font-semibold tracking-tight sm:text-[12.5px]">{c.name}</span>
+                <span className="text-[11.5px] font-semibold tracking-tight sm:text-[12.5px]">See all</span>
               </Link>
             </li>
-          ))}
-        </ul>
+          </ul>
+        ) : (
+          <div className="py-6 text-center text-[13px] text-black/55">No categories here yet. <Link href={viewAllHref} className="font-semibold text-primary underline">Browse all products</Link></div>
+        )}
       </div>
 
       {/* Deal Box countdown / welcome strip */}
@@ -175,14 +209,19 @@ function ShoppingPanel({ categories, dealBox }: { categories: Category[]; dealBo
   );
 }
 
-function Tab({ href, label, active }: { href: string; label: string; active?: boolean }) {
+function Tab({ id, label, active, onClick }: { id: string; label: string; active: boolean; onClick: () => void }) {
   return (
-    <li className="relative">
-      <Link href={href} className={cn("relative inline-flex items-center pb-3 pt-1 text-[13px] font-bold tracking-[0.08em] transition-colors sm:text-[14px]", active ? "text-primary" : "text-black/60 hover:text-black")}>
-        {label}
-        {active && <span aria-hidden className="absolute inset-x-0 bottom-0 h-[3px] rounded-t-full bg-primary" />}
-      </Link>
-    </li>
+    <button
+      type="button"
+      role="tab"
+      aria-selected={active}
+      aria-controls={`cat-rail-${id}`}
+      onClick={onClick}
+      className={cn("relative inline-flex shrink-0 items-center pb-3 pt-1 text-[13px] font-bold tracking-[0.08em] transition-colors sm:text-[14px]", active ? "text-primary" : "text-black/60 hover:text-black")}
+    >
+      {label}
+      {active && <span aria-hidden className="absolute inset-x-0 bottom-0 h-[3px] rounded-t-full bg-primary" />}
+    </button>
   );
 }
 
