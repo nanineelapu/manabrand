@@ -224,8 +224,6 @@ function Tab({ id, label, active, onClick }: { id: string; label: string; active
 function DealBoxStrip({ dealBox }: { dealBox: DealBoxConfig }) {
   const [st, setSt] = useState<{ live: boolean; msLeft: number } | null>(null);
 
-  // Live countdown only matters when the daily magic-hours mode is on. The 24/7 case is a static
-  // badge. We keep the effect gated to avoid a 1-second rerender on a static strip.
   useEffect(() => {
     if (dealBox.allDay) return;
     const tick = () => setSt(magicState(dealBox));
@@ -236,46 +234,93 @@ function DealBoxStrip({ dealBox }: { dealBox: DealBoxConfig }) {
 
   if (!dealBox.enabled) return null;
 
-  if (dealBox.allDay) {
-    return (
-      <Link href="/#dealbox-heading" className="group flex items-center gap-3 border-t border-black/[0.06] bg-gradient-to-r from-primary/10 via-primary/5 to-transparent px-4 py-2.5 sm:px-6">
-        <span className="grid size-9 shrink-0 place-items-center rounded-full bg-primary text-white"><Gift className="size-[18px]" /></span>
-        <span className="min-w-0 flex-1">
-          <span className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-primary">
-            <Sparkles className="size-3" /> Welcome gift
-          </span>
-          <span className="block truncate text-[13.5px] font-bold text-black">Mana Deal Box is open 24/7 · ₹500 welcome wallet inside</span>
-        </span>
-        <span className="hidden shrink-0 items-center gap-1 rounded-full bg-primary px-3.5 py-1.5 text-[12px] font-bold text-white sm:inline-flex">
-          Join now <ArrowRight className="size-3.5" />
-        </span>
-        <ArrowRight className="size-5 shrink-0 text-primary sm:hidden" />
-      </Link>
-    );
-  }
-
-  const live = st?.live ?? false;
-  const left = st?.msLeft ?? 0;
+  const allDay = dealBox.allDay;
+  const live = allDay || (st?.live ?? false);
+  const msLeft = st?.msLeft ?? 0;
   const label = magicLabel(dealBox);
 
+  const eyebrow = allDay
+    ? "Welcome gift"
+    : live
+      ? "Deal Box · live now"
+      : "Deal Box opens in";
+
+  const headline = allDay
+    ? "Open 24/7 · ₹500 welcome wallet"
+    : live
+      ? "Members-only deals · ends soon"
+      : `Daily magic hours · ${label}`;
+
+  const cta = allDay || !live ? "Join now" : "Shop deals";
+
   return (
-    <Link href="/#dealbox-heading" className="group flex items-center gap-3 border-t border-black/[0.06] bg-gradient-to-r from-primary/10 via-primary/5 to-transparent px-4 py-2.5 sm:px-6">
-      <span className={cn("grid size-9 shrink-0 place-items-center rounded-full text-white", live ? "bg-primary" : "bg-black")}>
-        {live ? <Crown className="size-[18px]" strokeWidth={2.2} /> : <Clock className="size-[18px]" />}
+    <Link
+      href="/#dealbox-heading"
+      aria-label={`${eyebrow}: ${headline}`}
+      className="dealbox-card group relative flex items-stretch gap-3 overflow-hidden border-t border-black/[0.06] px-3 py-2.5 sm:gap-4 sm:px-4"
+    >
+      {/* animated shine sweep across the whole card */}
+      <span aria-hidden className="dealbox-shine pointer-events-none absolute inset-0" />
+
+      {/* left icon — glassy pink badge with a soft inner highlight */}
+      <span className="relative z-10 grid size-11 shrink-0 place-items-center self-center rounded-[14px] bg-gradient-to-br from-primary to-[#c01865] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.35),0_8px_18px_-6px_rgba(224,36,122,0.55)]">
+        {allDay ? <Gift className="size-[20px]" strokeWidth={2} /> : live ? <Crown className="size-[20px]" strokeWidth={2.2} /> : <Clock className="size-[20px]" strokeWidth={2} />}
+        {live && (
+          <span aria-hidden className="absolute -right-0.5 -top-0.5 inline-flex size-2.5">
+            <span className="absolute inset-0 animate-ping rounded-full bg-emerald-400/70" />
+            <span className="relative inline-flex size-2.5 rounded-full border border-white/80 bg-emerald-400" />
+          </span>
+        )}
       </span>
-      <span className="min-w-0 flex-1">
-        <span className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-primary">
-          <Sparkles className="size-3" /> {live ? "Mana Deal Box · Live" : "Mana Deal Box opens in"}
+
+      {/* middle — eyebrow + headline (or countdown digits) */}
+      <span className="relative z-10 flex min-w-0 flex-1 flex-col justify-center gap-0.5">
+        <span className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.18em] text-primary sm:text-[11px]">
+          <Sparkles className="size-3" strokeWidth={2.4} />
+          {eyebrow}
         </span>
-        <span className="block truncate text-[13.5px] font-bold tabular text-black">
-          {st ? (live ? `${clock(left)} left · members only` : `${clock(left)} · daily ${label}`) : `Daily magic hours · ${label}`}
+
+        {!allDay && !live && st ? (
+          <CountdownDigits ms={msLeft} />
+        ) : !allDay && live && st ? (
+          <span className="flex items-baseline gap-1.5 text-[13px] font-extrabold tracking-tight text-black">
+            <span className="tabular text-primary">{clock(msLeft)}</span>
+            <span className="text-[11.5px] font-semibold text-black/60">left · members only</span>
+          </span>
+        ) : (
+          <span className="truncate text-[13px] font-extrabold tracking-tight text-black sm:text-[13.5px]">
+            {headline}
+          </span>
+        )}
+      </span>
+
+      {/* right — CTA chip with its own shine */}
+      <span className="relative z-10 flex shrink-0 items-center self-center">
+        <span className="dealbox-cta relative inline-flex items-center gap-1 overflow-hidden rounded-full bg-gradient-to-r from-primary to-[#c01865] px-3 py-1.5 text-[11.5px] font-bold text-white shadow-[0_4px_12px_-2px_rgba(224,36,122,0.5)] sm:px-4 sm:text-[12.5px]">
+          {cta}
+          <ArrowRight className="size-3.5" strokeWidth={2.4} />
         </span>
       </span>
-      <span className="hidden shrink-0 items-center gap-1 rounded-full bg-primary px-3.5 py-1.5 text-[12px] font-bold text-white sm:inline-flex">
-        {live ? "Shop deals" : "Join now"} <ArrowRight className="size-3.5" />
-      </span>
-      <ArrowRight className="size-5 shrink-0 text-primary sm:hidden" />
     </Link>
+  );
+}
+
+/** Three little digital cards for H H : M M : S S, like the countdown reference. */
+function CountdownDigits({ ms }: { ms: number }) {
+  const s = Math.max(0, Math.floor(ms / 1000));
+  const h = Math.floor(s / 3600);
+  const m = Math.floor((s % 3600) / 60);
+  const sec = s % 60;
+  const pad = (n: number) => String(n).padStart(2, "0");
+  const cell = "relative inline-flex min-w-[26px] items-center justify-center overflow-hidden rounded-md bg-black px-1 py-0.5 text-[12px] font-extrabold tabular text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.1)] sm:min-w-[28px] sm:text-[13px]";
+  return (
+    <span className="flex items-center gap-1 text-black">
+      <span className={cell}>{pad(h)}</span>
+      <span className="text-[13px] font-black text-black/40">:</span>
+      <span className={cell}>{pad(m)}</span>
+      <span className="text-[13px] font-black text-black/40">:</span>
+      <span className={cell}>{pad(sec)}</span>
+    </span>
   );
 }
 
