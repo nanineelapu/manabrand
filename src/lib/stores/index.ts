@@ -3,6 +3,19 @@
 import { create } from "zustand";
 import { persist, createJSONStorage } from "zustand/middleware";
 
+/** SSR-safe localStorage factory. On the server we hand back a no-op in-memory storage so
+ *  Zustand never touches Node's experimental localStorage polyfill (which spams the server logs
+ *  with "localStorage is not available because --localstorage-file was not provided."). */
+const noopStorage: Storage = {
+  length: 0,
+  clear: () => {},
+  getItem: () => null,
+  key: () => null,
+  removeItem: () => {},
+  setItem: () => {},
+};
+const safeLocalStorage = () => (typeof window === "undefined" ? noopStorage : window.localStorage);
+
 /* ---------------------------------------------------------------- Cart */
 export interface CartLine {
   key: string; // productId|color|size
@@ -42,7 +55,7 @@ export const useCart = create<CartState>()(
       clear: () => set({ lines: [], coupon: null }),
       applyCoupon: (code) => set({ coupon: code }),
     }),
-    { name: "mana-cart", storage: createJSONStorage(() => localStorage), skipHydration: true },
+    { name: "mana-cart", storage: createJSONStorage(safeLocalStorage), skipHydration: true },
   ),
 );
 
@@ -66,7 +79,7 @@ export const useWishlist = create<WishlistState>()(
       has: (id) => get().ids.includes(id),
       remove: (id) => set((s) => ({ ids: s.ids.filter((x) => x !== id) })),
     }),
-    { name: "mana-wishlist", storage: createJSONStorage(() => localStorage), skipHydration: true },
+    { name: "mana-wishlist", storage: createJSONStorage(safeLocalStorage), skipHydration: true },
   ),
 );
 
@@ -120,6 +133,6 @@ export const useRecentSearches = create<RecentState>()(
       add: (q) => set((s) => ({ items: [q, ...s.items.filter((x) => x.toLowerCase() !== q.toLowerCase())].slice(0, 6) })),
       clear: () => set({ items: [] }),
     }),
-    { name: "mana-recent", storage: createJSONStorage(() => localStorage), skipHydration: true },
+    { name: "mana-recent", storage: createJSONStorage(safeLocalStorage), skipHydration: true },
   ),
 );
