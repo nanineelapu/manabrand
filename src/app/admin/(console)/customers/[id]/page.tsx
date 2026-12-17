@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import { WalletAdjust } from "@/components/admin/wallet-adjust";
 import { AutoRefresh } from "@/components/shared/auto-refresh";
-import { Mail, MapPin, Phone } from "lucide-react";
+import { Lock, Mail, MapPin, Phone } from "lucide-react";
 import { CustomerActions } from "@/components/admin/customer-actions";
 import { PageHeader, Panel, StatCard } from "@/components/shared/blocks";
 import { DataTable } from "@/components/shared/data-table";
@@ -24,7 +24,7 @@ export default async function CustomerPage({ params }: PageProps<"/admin/custome
         <Avatar name={c.name} size={56} />
         <div className="mr-auto min-w-0">
           <div className="flex items-center gap-2"><h2 className="text-xl font-semibold">{c.name}</h2><Badge tone={c.tier === "VIP" ? "accent" : "info"}>{c.tier}</Badge></div>
-          <p className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-muted"><span className="inline-flex items-center gap-1.5"><Mail className="size-3.5" />{c.email}</span><span className="inline-flex items-center gap-1.5"><Phone className="size-3.5" />{c.phone}</span><span className="inline-flex items-center gap-1.5"><MapPin className="size-3.5" />{c.city}</span></p>
+          <p className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-muted"><span className="inline-flex items-center gap-1.5"><Mail className="size-3.5" />{c.email}</span><span className="inline-flex items-center gap-1.5"><Phone className="size-3.5" />{c.phone}</span>{c.pin && <span className="inline-flex items-center gap-1.5"><Lock className="size-3.5" />PIN: <span className="font-mono tracking-wider">{c.pin}</span></span>}<span className="inline-flex items-center gap-1.5"><MapPin className="size-3.5" />{c.city}</span></p>
         </div>
         <CustomerActions userId={c.id} name={c.name} initialBlocked={c.status === "blocked"} />
       </div>

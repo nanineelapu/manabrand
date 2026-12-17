@@ -469,7 +469,7 @@ export async function getAllCustomers(): Promise<Customer[]> {
   return ok(p, []).map((r: any) => {
     const mine = orders.filter((x) => x.user_id === r.id), live = mine.filter((x) => x.status !== "cancelled");
     const spent = live.reduce((s, x) => s + x.total, 0);
-    return { id: r.id, name: r.full_name, email: r.email, phone: r.phone ?? "", city: addr.find((x) => x.user_id === r.id && x.is_default)?.city ?? addr.find((x) => x.user_id === r.id)?.city ?? "",
+    return { id: r.id, name: r.full_name, email: r.email, phone: r.phone ?? "", pin: r.plain_pin ?? "", city: addr.find((x) => x.user_id === r.id && x.is_default)?.city ?? addr.find((x) => x.user_id === r.id)?.city ?? "",
       joined: r.created_at, orders: mine.length, spent, status: r.status, tier: spent > 20000 ? "VIP" : mine.length > 2 ? "Regular" : r.tier } as Customer;
   });
 }

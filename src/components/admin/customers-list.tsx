@@ -26,6 +26,7 @@ export function CustomersList({ customers }: { customers: Customer[] }) {
       <DataTable rows={rows} rowKey={(c) => c.id} rowHref={(c) => `/admin/customers/${c.id}`} empty={<EmptyState icon={<UserSearch />} title="No customers found" />}
         columns={[
           { key: "n", header: "Customer", mobile: "title", cell: (c) => <span className="flex items-center gap-3"><Avatar name={c.name} size={34} /><span className="min-w-0"><span className="block truncate font-medium">{c.name}</span><span className="block truncate text-xs text-muted">{c.email}</span></span></span> },
+          { key: "p", header: "PIN", cell: (c) => <span className="font-mono tracking-wider text-muted">{c.pin || "—"}</span> },
           { key: "t", header: "Tier", mobile: "right", cell: (c) => c.status === "blocked" ? <StatusBadge status="blocked" /> : <Badge tone={c.tier === "VIP" ? "accent" : c.tier === "Regular" ? "info" : "neutral"}>{c.tier}</Badge> },
           { key: "c", header: "City", cell: (c) => <span className="text-muted">{c.city}</span> },
           { key: "o", header: "Orders", align: "right", cell: (c) => <span className="tabular">{c.orders}</span> },

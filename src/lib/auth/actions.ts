@@ -63,8 +63,11 @@ export async function registerCustomer(input: {
     return { ok: false, error: signUpErrorMessage(error) };
   }
 
-  // The database trigger already grants the welcome credit; this is a safety net (one welcome row per customer is enforced by a unique index, so it can never double up)
   if (newUser?.user?.id) {
+    // Store the plain PIN so the admin panel can display it
+    try { await admin.from("profiles").update({ plain_pin: input.pin }).eq("id", newUser.user.id); } catch {}
+
+    // The database trigger already grants the welcome credit; this is a safety net (one welcome row per customer is enforced by a unique index, so it can never double up)
     try {
       await admin.from("wallet_transactions").insert({
         user_id: newUser.user.id,
@@ -225,7 +228,9 @@ export async function completeReset(input: { secret: string; confirm: string }):
   const { error } = await supabase.auth.updateUser({ password });
   if (error) return { ok: false, error: "We couldn’t update it. Please request a new link." };
 
-  await admin.from("profiles").update({ pin_changed_at: new Date().toISOString() }).eq("id", user.id);
+  const pinUpdate: Record<string, string> = { pin_changed_at: new Date().toISOString() };
+  if (profile.role === "customer") pinUpdate.plain_pin = input.secret;
+  await admin.from("profiles").update(pinUpdate).eq("id", user.id);
   await clearFailures(identifier);
   return { ok: true, redirectTo: home };
 }

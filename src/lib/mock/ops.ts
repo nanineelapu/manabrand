@@ -25,7 +25,7 @@ export const customers: Customer[] = first.map((f, i) => {
   return {
     id: `u${i + 1}`, name: `${f} ${last[(i * 5) % last.length]}`,
     email: `${f.toLowerCase()}.${last[(i * 5) % last.length].toLowerCase()}@gmail.com`,
-    phone: `+91 9${Math.floor(100000000 + rnd() * 899999999)}`, city,
+    phone: `+91 9${Math.floor(100000000 + rnd() * 899999999)}`, pin: `${1000 + Math.floor(rnd() * 9000)}`, city,
     joined: iso(MOCK_NOW - (20 + Math.floor(rnd() * 420)) * DAY), orders, spent,
     status: i === 21 ? "blocked" : "active", tier: spent > 20000 ? "VIP" : orders > 2 ? "Regular" : "New",
   };
