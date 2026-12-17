@@ -196,7 +196,7 @@ export function RegisterForm({ next }: { next?: string }) {
         <Field label="Email address" htmlFor="re" error={fields.email} hint="We send order updates, receipts and your PIN-reset link here.">
           <Input id="re" type="email" inputMode="email" autoComplete="email" leading={<Mail className="size-4" />} value={v.email} onChange={(e) => set("email", e.target.value)} invalid={!!fields.email} />
         </Field>
-        <SecretField id="rpin" label="Create a 4-digit PIN" autoComplete="new-password" value={v.pin} onChange={(x) => set("pin", x)} error={fields.pin} hint="Avoid birth years, 1234 or repeated digits." />
+        <SecretField id="rpin" label="Create a 4-digit PIN" autoComplete="new-password" value={v.pin} onChange={(x) => set("pin", x)} error={fields.pin} />
         <SecretField id="rpin2" label="Confirm PIN" autoComplete="new-password" value={v.confirmPin} onChange={(x) => set("confirmPin", x)} error={fields.confirmPin} />
         <p className="flex items-start gap-2 bg-accent-soft px-3.5 py-3 text-[13px] text-accent-soft-fg"><ShieldCheck className="mt-0.5 size-4 shrink-0" /> Your PIN is stored securely and can never be viewed — not even by us. We will never ask for it.</p>
         <div>
