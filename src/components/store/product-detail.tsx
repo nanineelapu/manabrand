@@ -6,7 +6,7 @@ import { OUT_OF_AREA, inServiceArea } from "@/lib/locale";
 import { groupOf } from "@/lib/fashion";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { createContext, useContext, useRef, useState } from "react";
+import { createContext, useContext, useEffect, useRef, useState } from "react";
 import { startRouteProgress } from "@/components/ui/route-progress";
 import { Check, Clock, MapPin, Ruler, ShieldCheck, Truck } from "lucide-react";
 import { ProductImage } from "@/components/brand/product-image";
@@ -39,12 +39,16 @@ export function ProductGallery({ product }: { product: Product }) {
   const [active, setActive] = useState(0);
   const scroller = useRef<HTMLDivElement>(null);
   const scrollFrame = useRef<number | null>(null);
-  const prevColor = useRef(color);
   const c = product.colors[color];
   const colorImages = c.images.length ? c.images : product.images;
   const views = colorImages.length ? colorImages.map((_, i) => i) : [0, 1, 2, 3];
   const hex = c.hex;
-  if (prevColor.current !== color) { prevColor.current = color; if (active >= views.length) setActive(0); else setActive(0); }
+
+  useEffect(() => {
+    setActive(0);
+    const el = scroller.current;
+    if (el) el.scrollTo({ left: 0, behavior: "smooth" });
+  }, [color]);
 
   const jump = (i: number) => { setActive(i); const el = scroller.current; if (el) el.scrollTo({ left: i * el.clientWidth, behavior: "smooth" }); };
   // Swipe fires many scroll events per frame; batch the active-dot update to once per paint instead of re-rendering on every tick.
@@ -160,13 +164,15 @@ export function BuyBox({ product, sellerName, sellerSlug }: { product: Product; 
         <div>
           <p className="mb-2 text-xs font-medium sm:text-sm"><span className="font-semibold text-fg">More colours:</span> <span className="text-muted">{c.name}</span></p>
           {product.colors.some((col) => col.images.length > 0) ? (
-            <div className="flex flex-wrap gap-2 sm:gap-2.5" role="radiogroup" aria-label="Colour">
+            <div className="flex flex-wrap gap-2 sm:gap-3" role="radiogroup" aria-label="Colour">
               {product.colors.map((col, i) => (
-                <button key={col.name} role="radio" aria-checked={i === color} aria-label={col.name} title={col.name} onClick={() => { setColor(i); }}
-                  className={cn("relative aspect-[3/4] w-14 overflow-hidden rounded-lg border-2 transition-all sm:w-16", i === color ? "border-primary shadow-sm" : "border-transparent opacity-75 hover:opacity-100 hover:border-line-strong")}>
-                  <ProductImage photo={product.photo} seed={product.id} color={col.hex} src={col.images[0]} className="[&_img]:!object-cover" rounded={false} />
-                  {i === color && <span className="absolute inset-x-0 bottom-0 h-0.5 bg-primary" />}
-                </button>
+                <div key={col.name} className="flex flex-col items-center gap-1">
+                  <button role="radio" aria-checked={i === color} aria-label={col.name} title={col.name} onClick={() => { setColor(i); }}
+                    className={cn("relative aspect-[3/4] w-14 overflow-hidden rounded-lg border-2 transition-all sm:w-16", i === color ? "border-primary shadow-sm" : "border-line opacity-75 hover:opacity-100 hover:border-line-strong")}>
+                    <ProductImage photo={product.photo} seed={product.id} color={col.hex} src={col.images[0]} className="[&_img]:!object-cover" rounded={false} />
+                  </button>
+                  <span className={cn("text-[10px] leading-tight sm:text-[11px]", i === color ? "font-semibold text-fg" : "text-muted")}>{col.name}</span>
+                </div>
               ))}
             </div>
           ) : (
