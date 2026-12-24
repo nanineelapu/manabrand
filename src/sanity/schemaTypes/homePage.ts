@@ -1,45 +1,124 @@
 import { HomeIcon } from "@sanity/icons/Home";
 import { defineArrayMember, defineField, defineType } from "sanity";
 
-const cta = (name: string, title: string) => defineField({
-  name, title, type: "object", group: "hero",
+const cta = (name: string, title: string, desc: string) => defineField({
+  name, title, type: "object", group: "hero", description: desc,
   fields: [
-    defineField({ name: "label", title: "Button text", type: "string" }),
-    defineField({ name: "href", title: "Goes to", type: "string", description: "e.g. /shop or /collections", validation: (r) => r.custom((v) => (!v || /^(\/|https?:\/\/)/.test(String(v)) ? true : "Start with / or https://")) }),
+    defineField({ name: "label", title: "Button text", type: "string", description: 'What the button says, e.g. "Shop now" or "Browse categories".' }),
+    defineField({ name: "href", title: "Where it goes", type: "string", description: "The page it opens when clicked. Examples: /shop, /men, /women, /collections, /#categories", validation: (r) => r.custom((v) => (!v || /^(\/|https?:\/\/)/.test(String(v)) ? true : "Must start with / or https://")) }),
   ],
 });
 
 export const homePage = defineType({
   name: "homePage", title: "Home page", type: "document", icon: HomeIcon,
-  groups: [{ name: "hero", title: "Hero", default: true }, { name: "sections", title: "Section titles" }],
+  groups: [
+    { name: "hero", title: "Hero", default: true },
+    { name: "sections", title: "Section titles" },
+  ],
   fields: [
+    /* ───────────────────── HERO TAB ───────────────────── */
     defineField({
-      name: "heroSlides", title: "Hero slides", type: "array", group: "hero",
-      description: "Each slide is one full hero. Add as many as you like — visitors see them as a carousel (it slides by itself, and has arrows + dots). The two buttons below stay fixed on top of every slide.",
+      name: "heroSlides", title: "Hero banner slides", type: "array", group: "hero",
+      description:
+        "These are the big banner images at the very top of the homepage. " +
+        "Each slide fills the full screen width with a photo, headline and subtitle. " +
+        "Visitors see them as an auto-sliding carousel with arrows and dots. " +
+        "Add 2–4 slides for the best effect. The two buttons below appear on every slide.",
       of: [defineArrayMember({
         type: "object", name: "heroSlide", title: "Slide",
         fields: [
-          defineField({ name: "headline", title: "Headline", type: "text", rows: 2, validation: (r) => r.required(), description: "Press Enter for a new line." }),
-          defineField({ name: "headlineEmphasis", title: "Special word in the headline", type: "string", description: "Optional — one word from the headline, shown on a red highlight." }),
-          defineField({ name: "subtitle", title: "Sub-headline", type: "text", rows: 3, validation: (r) => r.required() }),
-          defineField({ name: "subtitleShort", title: "Shorter sub-headline for phones", type: "string", description: "Optional — one short line shown on phones instead of the full sub-headline.", validation: (r) => r.max(90) }),
-          defineField({ name: "subtitleHighlight", title: "Highlighted phrase in the sub-headline", type: "string", description: "Optional — words from the sub-headline shown bold and underlined." }),
-          defineField({ name: "category", title: "Category", type: "string", description: "Optional — category slug (men or women). Used for the small label and to pick a matching stock photo when you don't upload one." }),
-          defineField({ name: "mobileImage", title: "Phone photo (portrait)", type: "image", options: { hotspot: true }, description: "Optional — a tall photo (e.g. 1080×1920) shown on phones instead of the main photo." }),
-          defineField({ name: "image", title: "Slide photo", type: "image", options: { hotspot: true }, description: "The big full-width photo for this slide (landscape, about 2400×1400). Leave empty to use a stock photo that matches the category." }),
+          defineField({
+            name: "headline", title: "Big headline", type: "text", rows: 2,
+            validation: (r) => r.required(),
+            description:
+              "The large text visitors see first (1–2 lines). Press Enter for a second line. " +
+              'Example: "Fashion for Everyone,\\nAll in One Place."',
+          }),
+          defineField({
+            name: "headlineEmphasis", title: "Highlighted word(s) in the headline", type: "string",
+            description:
+              "Optional — type one or two words exactly as they appear in the headline above. " +
+              'Those words get a red highlight effect. Example: if the headline is "Style That Feels Like You", ' +
+              'type "You" here to highlight it.',
+          }),
+          defineField({
+            name: "subtitle", title: "Description below the headline", type: "text", rows: 3,
+            validation: (r) => r.required(),
+            description:
+              "A short paragraph shown below the headline on desktop (2–3 lines). " +
+              "Describe what makes ManaBrand special — local shops, fast delivery, unique fashion, etc.",
+          }),
+          defineField({
+            name: "subtitleShort", title: "Short version for phones", type: "string",
+            validation: (r) => r.max(90),
+            description:
+              "Optional — phones show this instead of the full description above (max 90 characters). " +
+              'Keep it punchy, e.g. "The best of Ichapuram fashion, at your door."',
+          }),
+          defineField({
+            name: "subtitleHighlight", title: "Bold words in the description", type: "string",
+            description:
+              "Optional — type a phrase from the description above to make it bold and underlined. " +
+              'Example: if the description says "delivered within 48 hours", type that here.',
+          }),
+          defineField({
+            name: "category", title: "Product category for this slide", type: "string",
+            description:
+              'Optional — type "men" or "women" to show a small label on the slide. ' +
+              "Also picks a matching stock photo automatically if you don't upload your own photo below.",
+          }),
+          defineField({
+            name: "image", title: "Banner photo (desktop)", type: "image", options: { hotspot: true },
+            description:
+              "Upload a wide landscape photo for this slide (recommended: 2400×1400 pixels or similar). " +
+              "This is the big background image visitors see on laptops and tablets. " +
+              "Leave empty to use a stock photo that matches the category above.",
+          }),
+          defineField({
+            name: "mobileImage", title: "Banner photo (phone)", type: "image", options: { hotspot: true },
+            description:
+              "Optional — upload a tall portrait photo for phones (recommended: 1080×1920 pixels). " +
+              "If you skip this, the desktop photo above is used on phones too (it may crop differently).",
+          }),
         ],
-        preview: { select: { title: "headline", subtitle: "category" }, prepare: ({ title, subtitle }) => ({ title: String(title ?? "").replace(/\n/g, " "), subtitle: subtitle ? `Products: ${subtitle}` : "Products: trending" }) },
+        preview: {
+          select: { title: "headline", subtitle: "category", media: "image" },
+          prepare: ({ title, subtitle, media }) => ({
+            title: String(title ?? "").replace(/\n/g, " "),
+            subtitle: subtitle ? `Category: ${subtitle}` : "No category set",
+            media,
+          }),
+        },
       })],
     }),
-    cta("primaryCta", "Fixed button 1 (red)"),
-    cta("secondaryCta", "Fixed button 2 (outlined)"),
+    cta("primaryCta", "Main button (red)", 'The red button on the hero banner. Default: "Shop now" → /shop'),
+    cta("secondaryCta", "Second button (outlined)", 'The outlined button next to the red one. Default: "Categories" → /#categories'),
 
-    defineField({ name: "categoriesCardTitle", title: "“Popular categories” heading", type: "string", group: "sections" }),
-    defineField({ name: "categoriesTitle", title: "Small line above that heading", type: "string", group: "sections" }),
-    defineField({ name: "trendingTitle", title: "“Trending” heading", type: "string", group: "sections" }),
-    defineField({ name: "newArrivalsTitle", title: "“New arrivals” heading", type: "string", group: "sections" }),
-    defineField({ name: "sellersTitle", title: "“Top sellers” heading", type: "string", group: "sections" }),
-    defineField({ name: "sellersSubtitle", title: "“Top sellers” sub-heading", type: "string", group: "sections" }),
+    /* ──────────────── SECTION TITLES TAB ──────────────── */
+    defineField({
+      name: "categoriesCardTitle", title: "Categories section — main heading", type: "string", group: "sections",
+      description: 'The big heading above the category circles. Default: "Popular categories". Change it to whatever fits your brand.',
+    }),
+    defineField({
+      name: "categoriesTitle", title: "Categories section — small label above heading", type: "string", group: "sections",
+      description: 'The small text above the categories heading. Default: "Shop by category".',
+    }),
+    defineField({
+      name: "trendingTitle", title: "Trending section heading", type: "string", group: "sections",
+      description: 'Heading for the trending products row. Default: "Trending now". These products are auto-picked based on sales.',
+    }),
+    defineField({
+      name: "newArrivalsTitle", title: "New arrivals section heading", type: "string", group: "sections",
+      description: 'Heading for the newest products row. Default: "New arrivals". Shows the most recently added products.',
+    }),
+    defineField({
+      name: "sellersTitle", title: "Sellers section heading", type: "string", group: "sections",
+      description: 'Heading for the sellers section. Default: "Local sellers".',
+    }),
+    defineField({
+      name: "sellersSubtitle", title: "Sellers section description", type: "string", group: "sections",
+      description: 'Text below the sellers heading. Default: "Shops from right here in Ichapuram — verified, and rated by your neighbours."',
+    }),
   ],
   preview: { prepare: () => ({ title: "Home page" }) },
 });
