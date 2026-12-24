@@ -5,7 +5,7 @@ import { normalizeDealBox } from "@/lib/magic-hours";
 import { revalidatePath } from "next/cache";
 import { passwordError, normalizeEmail, normalizePhone, nameError } from "@/lib/auth/validation";
 import { createAdminClient, createClient } from "@/lib/supabase/server";
-import { clampStr, demoResult, fail, guarded, isUuid, live, slugify, type Result } from "./common";
+import { clampStr, demoResult, fail, friendly, guarded, isUuid, live, slugify, type Result } from "./common";
 import { lockoutStatus, recordAttempt, clientIp } from "@/lib/auth/throttle";
 import { DEFAULT_PERMISSIONS, mergePermissions } from "@/lib/permissions";
 import { sendEmail, SUPPORT_EMAIL } from "@/lib/email/send";
@@ -206,17 +206,19 @@ export async function saveProduct(input: ProductInput): Promise<Result<{ id: str
       id = (data as { id: string }).id;
     }
 
-    // colours & options: upsert what's listed, remove what's gone
+    // colours & options: delete-then-insert (avoids upsert constraint issues)
     const colors = input.colors.slice(0, 20).map((c, i) => ({ product_id: id, name: clampStr(c.name, 30), hex: /^#[0-9a-f]{6}$/i.test(c.hex) ? c.hex : "#d9d3c7", sort: i }));
     const options = input.options.slice(0, 40).map((o, i) => ({ product_id: id, value: clampStr(o.value, 30), stock: Math.max(0, Math.floor(o.stock)), sort: i }));
-    const [c1, o1] = await Promise.all([
-      supabase.from("product_colors").upsert(colors, { onConflict: "product_id,name" }),
-      supabase.from("product_options").upsert(options, { onConflict: "product_id,value" }),
+    await Promise.all([
+      supabase.from("product_colors").delete().eq("product_id", id),
+      supabase.from("product_options").delete().eq("product_id", id),
     ]);
-    if (c1.error) throw new Error(c1.error.message);
-    if (o1.error) throw new Error(o1.error.message);
-    await supabase.from("product_colors").delete().eq("product_id", id).not("name", "in", `(${colors.map((c) => `"${c.name.replace(/"/g, "")}"`).join(",")})`);
-    await supabase.from("product_options").delete().eq("product_id", id).not("value", "in", `(${options.map((o) => `"${o.value.replace(/"/g, "")}"`).join(",")})`);
+    const [c1, o1] = await Promise.all([
+      supabase.from("product_colors").insert(colors),
+      supabase.from("product_options").insert(options),
+    ]);
+    if (c1.error) return { ok: false, error: `Colours: ${friendly(c1.error.message)}` };
+    if (o1.error) return { ok: false, error: `Options: ${friendly(o1.error.message)}` };
 
     void notifyRestock(id!);
     bust("/admin", "/seller", "/shop", "/product");

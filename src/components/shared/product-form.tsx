@@ -112,7 +112,10 @@ export function ProductForm({
       const owner = role === "admin" ? v.seller : sellerId;
       const allNewUrls: string[] = [];
       if (fresh.length && owner) {
-        for (const f of fresh) allNewUrls.push(await uploadPublicImage("product-images", `${owner}/${res.id}/${crypto.randomUUID()}.${fileExt(f.file)}`, f.file));
+        for (const f of fresh) {
+          try { allNewUrls.push(await uploadPublicImage("product-images", `${owner}/${res.id}/${crypto.randomUUID()}.${fileExt(f.file)}`, f.file)); }
+          catch { toast.error("Photo upload failed — try using a URL instead"); }
+        }
       }
       for (const u of urlPhotos) allNewUrls.push(u.url);
       if (allNewUrls.length) {
