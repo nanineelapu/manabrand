@@ -84,20 +84,23 @@ export const notifySellerDecision = (s: { store: string; owner: string; email: s
 /** Stock was added to a product → email everyone waiting for it (each alert is used once, then deleted). */
 export const notifyRestock = (productId: string) => safe(async () => {
   const db = createAdminClient();
-  const { data: alerts } = await db.from("stock_alerts").select("id, email, option_value").eq("product_id", productId);
+  const { data: alerts } = await db.from("stock_alerts").select("id, email, option_value, color").eq("product_id", productId);
   if (!alerts?.length) return;
-  const [{ data: opts }, { data: p }] = await Promise.all([
-    db.from("product_options").select("value, stock").eq("product_id", productId),
+  const [{ data: opts }, { data: colors }, { data: p }] = await Promise.all([
+    db.from("product_options").select("value, stock, color_id").eq("product_id", productId),
+    db.from("product_colors").select("id, name").eq("product_id", productId),
     db.from("products").select("name, slug, status").eq("id", productId).maybeSingle(),
   ]);
   const product = p as { name: string; slug: string; status: string } | null;
   if (!product || product.status !== "active") return;
-  const inStock = new Set(((opts ?? []) as { value: string; stock: number }[]).filter((o) => o.stock > 0).map((o) => o.value));
+  const colorName = new Map(((colors ?? []) as { id: string; name: string }[]).map((c) => [c.id, c.name]));
+  const inStock = ((opts ?? []) as { value: string; stock: number; color_id: string }[]).filter((o) => o.stock > 0).map((o) => ({ size: o.value, color: colorName.get(o.color_id) ?? "" }));
   const sentIds: string[] = [];
-  for (const a of alerts as { id: string; email: string; option_value: string }[]) {
-    const ready = a.option_value === "" ? inStock.size > 0 : inStock.has(a.option_value);
+  for (const a of alerts as { id: string; email: string; option_value: string; color: string }[]) {
+    // '' means "any" for both the colour and the size the shopper was waiting for
+    const ready = inStock.some((s) => (a.color === "" || s.color === a.color) && (a.option_value === "" || s.size === a.option_value));
     if (!ready) continue;
-    const r = await sendEmail({ to: a.email, ...t.backInStockEmail({ name: product.name, size: a.option_value || undefined, slug: product.slug, siteUrl: siteUrl() }) });
+    const r = await sendEmail({ to: a.email, ...t.backInStockEmail({ name: product.name, size: a.option_value || undefined, color: a.color || undefined, slug: product.slug, siteUrl: siteUrl() }) });
     if (r.ok) sentIds.push(a.id);
   }
   if (sentIds.length) await db.from("stock_alerts").delete().in("id", sentIds);

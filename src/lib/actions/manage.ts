@@ -150,7 +150,9 @@ export async function decideReturn(returnId: string, status: "approved" | "rejec
 /* ================================================================ products */
 export interface ProductInput {
   id?: string; name: string; categorySlug: string; subcategory?: string; description: string; material?: string;
-  price: number; mrp: number; optionLabel: string; colors: { name: string; hex: string; price?: number; mrp?: number }[]; options: { value: string; stock: number }[];
+  price: number; mrp: number; optionLabel: string; colors: { name: string; hex: string; price?: number; mrp?: number }[];
+  /** one entry per colour + size: how many units of that size exist in that colour */
+  options: { color: string; value: string; stock: number }[];
   publish: boolean; sellerId?: string; featured?: boolean; seoTitle?: string; seoDescription?: string;
 }
 
@@ -225,11 +227,23 @@ export async function saveProduct(input: ProductInput): Promise<Result<{ id: str
       }
     }
 
-    // options: delete-then-insert (no FK dependencies)
-    const options = input.options.slice(0, 40).map((o, i) => ({ product_id: id, value: clampStr(o.value, 30), stock: Math.max(0, Math.floor(o.stock)), sort: i }));
-    await supabase.from("product_options").delete().eq("product_id", id);
-    const { error: o1Error } = await supabase.from("product_options").insert(options);
-    if (o1Error) return { ok: false, error: `Options: ${friendly(o1Error.message)}` };
+    // stock: one row per colour + size. Upsert, then drop rows that are no longer wanted — never a moment with no stock rows.
+    const { data: colorRows } = await supabase.from("product_colors").select("id, name").eq("product_id", id);
+    const colorId = new Map(((colorRows ?? []) as { id: string; name: string }[]).map((c) => [c.name, c.id]));
+    const sizeOrder = new Map<string, number>();
+    const wanted = new Map<string, { product_id: string; color_id: string; value: string; stock: number; sort: number }>();
+    for (const o of input.options.slice(0, 20 * 40)) {
+      const value = clampStr(o.value, 30), cid = colorId.get(clampStr(o.color, 30));
+      if (!value || !cid) continue;
+      if (!sizeOrder.has(value)) sizeOrder.set(value, sizeOrder.size);
+      wanted.set(`${cid}|${value}`, { product_id: id!, color_id: cid, value, stock: Math.max(0, Math.floor(Number(o.stock) || 0)), sort: sizeOrder.get(value)! });
+    }
+    if (!wanted.size) return { ok: false, error: "Add stock for at least one colour and size." };
+    const { error: o1Error } = await supabase.from("product_options").upsert([...wanted.values()], { onConflict: "product_id,color_id,value" });
+    if (o1Error) return { ok: false, error: `Stock: ${friendly(o1Error.message)}` };
+    const { data: oldOpts } = await supabase.from("product_options").select("id, color_id, value").eq("product_id", id);
+    const stale = ((oldOpts ?? []) as { id: string; color_id: string; value: string }[]).filter((o) => !wanted.has(`${o.color_id}|${o.value}`)).map((o) => o.id);
+    if (stale.length) await supabase.from("product_options").delete().in("id", stale);
 
     void notifyRestock(id!);
     bust("/admin", "/seller", "/shop", "/product");
@@ -296,14 +310,18 @@ export async function removeProductImage(imageId: string): Promise<Result> {
 }
 
 /* ========================================================== seller inventory */
-export async function updateInventory(updates: { productId: string; value: string; stock: number }[]): Promise<Result<{ updated: number }>> {
+export async function updateInventory(updates: { productId: string; color: string; value: string; stock: number }[]): Promise<Result<{ updated: number }>> {
   return guarded(["admin", "seller"], async (actor) => {
     const supabase = await createClient();
     if (actor.role === "seller") { const me = await mySeller(supabase, actor.id); if (!me || me.status !== "active") return { ok: false, error: "Your store isn’t active." }; if (!me.perms.manage_inventory) return DENIED("Stock management"); }
     let n = 0;
+    const productIds = [...new Set(updates.map((u) => u.productId).filter(isUuid))];
+    const { data: colorRows } = productIds.length ? await supabase.from("product_colors").select("id, product_id, name").in("product_id", productIds) : { data: [] };
+    const colorId = new Map(((colorRows ?? []) as { id: string; product_id: string; name: string }[]).map((c) => [`${c.product_id}|${c.name}`, c.id]));
     for (const u of updates.slice(0, 500)) {
-      if (!isUuid(u.productId)) continue;
-      const { error } = await supabase.from("product_options").update({ stock: Math.max(0, Math.floor(u.stock)) }).eq("product_id", u.productId).eq("value", u.value);
+      const cid = colorId.get(`${u.productId}|${u.color}`);
+      if (!isUuid(u.productId) || !cid) continue;
+      const { error } = await supabase.from("product_options").update({ stock: Math.max(0, Math.floor(u.stock)) }).eq("product_id", u.productId).eq("color_id", cid).eq("value", u.value);
       if (error) throw new Error(error.message);
       n++;
     }

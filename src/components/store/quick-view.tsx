@@ -7,6 +7,7 @@ import { ProductImage } from "@/components/brand/product-image";
 import { Button } from "@/components/ui/button";
 import { Sheet } from "@/components/ui/sheet";
 import { useCart, toast } from "@/lib/stores";
+import { firstInStockColor, unitsOf, colorUnits } from "@/lib/stock";
 import { cn, discountPct, formatINR } from "@/lib/utils";
 import type { Product } from "@/types";
 
@@ -14,10 +15,11 @@ import type { Product } from "@/types";
 export function QuickView({ product: p }: { product: Product }) {
   const [open, setOpen] = useState(false);
   const [size, setSize] = useState("");
-  const [color, setColor] = useState(p.colors[0]?.name ?? "");
+  const [color, setColor] = useState(p.colors[firstInStockColor(p)]?.name ?? "");
   const add = useCart((s) => s.add);
   const off = discountPct(p.price, p.mrp);
-  const left = size ? p.stock[size] : undefined;
+  const left = size ? unitsOf(p, color, size) : undefined;
+  const pickColor = (name: string) => { setColor(name); if (size && unitsOf(p, name, size) === 0) setSize(""); };
 
   const addToBag = () => {
     if (!size) { toast.error(`Choose a ${p.optionLabel.toLowerCase()} first`); return; }
@@ -43,12 +45,14 @@ export function QuickView({ product: p }: { product: Product }) {
               <p className="flex items-baseline gap-2 tabular"><span className="text-xl font-semibold">{formatINR(p.price)}</span>{off > 0 && <><span className="text-sm text-subtle line-through">{formatINR(p.mrp)}</span><span className="text-sm font-semibold text-success">{off}% off</span></>}</p>
               <p className="mt-3 text-[13px] font-medium">Colour: <span className="text-muted">{color}</span></p>
               <div className="mt-1.5 flex flex-wrap gap-2">{p.colors.map((c) => (
-                <button key={c.name} type="button" aria-label={c.name} aria-pressed={color === c.name} onClick={() => setColor(c.name)}
-                  className={cn("size-8 rounded-full border-2", color === c.name ? "border-primary" : "border-line-strong")} style={{ background: c.hex }} />
+                <button key={c.name} type="button" aria-label={colorUnits(p, c.name) === 0 ? `${c.name} (sold out)` : c.name} aria-pressed={color === c.name} onClick={() => pickColor(c.name)}
+                  className={cn("relative size-8 overflow-hidden rounded-full border-2", color === c.name ? "border-primary" : "border-line-strong", colorUnits(p, c.name) === 0 && "opacity-50")} style={{ background: c.hex }}>
+                  {colorUnits(p, c.name) === 0 && <span className="absolute inset-x-0 top-1/2 h-px -rotate-45 bg-black/70" />}
+                </button>
               ))}</div>
               <p className="mt-4 text-[13px] font-medium">{p.optionLabel}</p>
               <div className="mt-1.5 flex flex-wrap gap-2">{p.sizes.map((s) => {
-                const out = p.stock[s] === 0;
+                const out = unitsOf(p, color, s) === 0;
                 return <button key={s} type="button" disabled={out} aria-pressed={size === s} onClick={() => setSize(s)}
                   className={cn("h-10 min-w-11 rounded-lg border px-3 text-sm font-medium", out ? "cursor-not-allowed border-line text-subtle line-through" : size === s ? "border-primary bg-primary text-primary-fg" : "border-line-strong hover:border-fg")}>{s}</button>;
               })}</div>

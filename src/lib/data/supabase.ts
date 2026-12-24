@@ -33,11 +33,26 @@ const byOrder = (a: any, b: any) => (a.sort ?? 0) - (b.sort ?? 0);
 
 /* ================================================================= mappers */
 const PRODUCT_SELECT =
-  "*, categories(slug), subcategories(name), product_colors(id, name, hex, sort, price, mrp), product_options(value, stock, sort), product_images(id, url, sort, is_cover, color_id)";
+  "*, categories(slug), subcategories(name), product_colors(id, name, hex, sort, price, mrp), product_options(value, stock, sort, color_id), product_images(id, url, sort, is_cover, color_id)";
+
+/** One size appears once per colour in product_options: fold it into the size list, the size totals and the per-colour table. */
+function variantStock(colorRows: any[], optionRows: any[]) {
+  const colorName = new Map<string, string>(colorRows.map((c: any) => [c.id, c.name]));
+  const sizes: string[] = [];
+  const stock: Record<string, number> = {};
+  const stockByColor: Record<string, Record<string, number>> = {};
+  for (const o of [...optionRows].sort(byOrder)) {
+    if (!sizes.includes(o.value)) sizes.push(o.value);
+    stock[o.value] = (stock[o.value] ?? 0) + o.stock;
+    const cn = colorName.get(o.color_id);
+    if (cn) (stockByColor[cn] ??= {})[o.value] = o.stock;
+  }
+  return { sizes, stock, stockByColor };
+}
 
 function mapProduct(r: any): Product {
   const colorRows = [...(r.product_colors ?? [])].sort(byOrder);
-  const opts = [...(r.product_options ?? [])].sort(byOrder);
+  const vs = variantStock(colorRows, r.product_options ?? []);
   const imgRows = [...(r.product_images ?? [])].sort((a: any, b: any) => Number(b.is_cover) - Number(a.is_cover) || a.sort - b.sort);
   const imgByColor = new Map<string | null, { id: string; url: string }[]>();
   for (const img of imgRows) {
@@ -57,7 +72,7 @@ function mapProduct(r: any): Product {
     id: r.id, slug: r.slug, name: r.name, sellerId: r.seller_id,
     categorySlug: r.categories?.slug ?? "", subcategory: r.subcategories?.name ?? "", photo: r.photo_kind as PhotoKind,
     price: r.price, mrp: r.mrp, colors,
-    optionLabel: r.option_label, sizes: opts.map((o: any) => o.value), stock: Object.fromEntries(opts.map((o: any) => [o.value, o.stock])),
+    optionLabel: r.option_label, sizes: vs.sizes, stock: vs.stock, stockByColor: vs.stockByColor,
     rating: Number(r.rating_avg), reviewCount: r.review_count, sold: r.sold_count, badges: r.badges ?? [],
     description: r.description, seoTitle: r.seo_title ?? undefined, seoDescription: r.seo_description ?? undefined, fabric: r.material, care: r.care ?? [], details: r.details ?? [], createdAt: r.created_at,
     status: r.status as ProductStatus, tags: r.tags ?? [], images: allImages, imageIds: imgRows.map((i: any) => i.id as string),
@@ -356,7 +371,7 @@ export async function getStoreProductsLite() {
           id, slug, name, price, mrp, photo_kind, seller_id, rating_avg, option_label,
           categories(slug), subcategories(name), sellers(name),
           product_colors(id, name, hex, sort, price, mrp),
-          product_options(value, stock, sort),
+          product_options(value, stock, sort, color_id),
           product_images(url, is_cover, sort, color_id)
         `)
         .eq("status", "active")
@@ -367,7 +382,7 @@ export async function getStoreProductsLite() {
 
     return rows.map((r) => {
       const colorRows = [...(r.product_colors ?? [])].sort(byOrder);
-      const opts = [...(r.product_options ?? [])].sort(byOrder);
+      const vs = variantStock(colorRows, r.product_options ?? []);
       const imgRows = [...(r.product_images ?? [])].sort((a: any, b: any) => Number(b.is_cover) - Number(a.is_cover) || a.sort - b.sort);
       const imgByColor = new Map<string | null, string[]>();
       for (const img of imgRows) { const k = img.color_id ?? null; if (!imgByColor.has(k)) imgByColor.set(k, []); imgByColor.get(k)!.push(img.url); }
@@ -384,8 +399,9 @@ export async function getStoreProductsLite() {
         photo: r.photo_kind as PhotoKind,
         colors,
         optionLabel: r.option_label ?? "Standard",
-        sizes: opts.map((o: any) => o.value),
-        stock: Object.fromEntries(opts.map((o: any) => [o.value, o.stock])),
+        sizes: vs.sizes,
+        stock: vs.stock,
+        stockByColor: vs.stockByColor,
         sellerName: r.sellers?.name ?? "",
         category: r.categories?.slug ?? "",
         sub: r.subcategories?.name ?? "",

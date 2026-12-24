@@ -138,10 +138,10 @@ export const adminMessageEmail = (o: { name: string; subject: string; message: s
   body: p(`Hi ${esc(o.name.split(" ")[0])},`) + `<div style="margin:0 0 14px">${esc(o.message).replace(/\n/g, "<br>")}</div>` + p("Warm regards,<br>Team ManaBrand"),
 }));
 
-export const backInStockEmail = (o: { name: string; size?: string; slug: string; siteUrl: string }): Mail => mail(`Back in stock: ${o.name}`, layout({
-  title: "Back in stock", preheader: `${o.name}${o.size ? ` (${o.size})` : ""} is available again.`, siteUrl: o.siteUrl,
+export const backInStockEmail = (o: { name: string; size?: string; color?: string; slug: string; siteUrl: string }): Mail => mail(`Back in stock: ${o.name}`, layout({
+  title: "Back in stock", preheader: `${o.name}${o.color || o.size ? ` (${[o.color, o.size].filter(Boolean).join(", ")})` : ""} is available again.`, siteUrl: o.siteUrl,
   reason: "You asked us to email you when this came back in stock.",
-  body: h("It’s back! 🎉") + p(`<b>${esc(o.name)}</b>${o.size ? ` in size <b>${esc(o.size)}</b>` : ""} is available again. Popular pieces go fast, so grab yours while it lasts.`) +
+  body: h("It’s back! 🎉") + p(`<b>${esc(o.name)}</b>${o.color ? ` in <b>${esc(o.color)}</b>` : ""}${o.size ? ` in size <b>${esc(o.size)}</b>` : ""} is available again. Popular pieces go fast, so grab yours while it lasts.`) +
     button(`${o.siteUrl}/product/${o.slug}`, "Shop now"),
 }));
 

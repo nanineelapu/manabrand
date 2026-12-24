@@ -10,16 +10,19 @@ import { Sheet } from "@/components/ui/sheet";
 import { toast, useCart, useWishlist } from "@/lib/stores";
 import { useMounted } from "@/lib/stores/hydrate";
 import { cn } from "@/lib/utils";
+import { colorUnits, firstInStockColor, unitsOf } from "@/lib/stock";
 import { useStoreData, type ProductLite } from "./store-data";
 
 function MoveToBag({ p, onClose }: { p: ProductLite; onClose: () => void }) {
   const [size, setSize] = useState<string | null>(p.sizes.length === 1 ? p.sizes[0] : null);
-  const [ci, setCi] = useState(0);
+  const [ci, setCi] = useState(() => firstInStockColor(p));
   const add = useCart((s) => s.add); const remove = useWishlist((s) => s.remove);
+  const pickColor = (i: number) => { setCi(i); if (size && unitsOf(p, p.colors[i].name, size) === 0) setSize(null); };
   return (
     <Sheet open onClose={onClose} side="dialog" title="Choose your options"
       footer={<Button full size="lg" className="rounded-full" onClick={() => {
         if (!size) { toast.error(`Please select a ${p.optionLabel.toLowerCase()}`); return; }
+        if (unitsOf(p, p.colors[ci].name, size) === 0) { toast.error(`${size} is sold out in ${p.colors[ci].name}`); return; }
         add({ productId: p.id, color: p.colors[ci].name, size }); remove(p.id); toast.success("Moved to bag", { label: "View bag", href: "/cart" }); onClose();
       }}>Move to bag</Button>}>
       <div className="flex gap-4">
@@ -27,10 +30,10 @@ function MoveToBag({ p, onClose }: { p: ProductLite; onClose: () => void }) {
         <div><p className="text-sm font-medium">{p.name}</p><Price price={p.price} mrp={p.mrp} className="mt-1" /></div>
       </div>
       <p className="mb-2 mt-5 text-sm font-semibold">Colour: <span className="font-normal text-muted">{p.colors[ci].name}</span></p>
-      <div className="flex gap-2.5">{p.colors.map((c, i) => <button key={c.name} aria-label={c.name} aria-pressed={i === ci} onClick={() => setCi(i)} className={cn("size-9 rounded-full border-2 p-0.5", i === ci ? "border-primary" : "border-transparent")}><span className="block size-full rounded-full border border-black/10" style={{ background: c.hex }} /></button>)}</div>
+      <div className="flex gap-2.5">{p.colors.map((c, i) => <button key={c.name} aria-label={colorUnits(p, c.name) === 0 ? `${c.name} (sold out)` : c.name} aria-pressed={i === ci} onClick={() => pickColor(i)} className={cn("size-9 rounded-full border-2 p-0.5", i === ci ? "border-primary" : "border-transparent", colorUnits(p, c.name) === 0 && "opacity-50")}><span className="relative block size-full overflow-hidden rounded-full border border-black/10" style={{ background: c.hex }}>{colorUnits(p, c.name) === 0 && <span className="absolute inset-x-0 top-1/2 h-px -rotate-45 bg-black/70" />}</span></button>)}</div>
       <p className="mb-2 mt-5 text-sm font-semibold">{p.optionLabel}</p>
       <div className="grid grid-cols-4 gap-2">
-        {p.sizes.map((s) => { const out = p.stock[s] === 0; return <button key={s} disabled={out} aria-pressed={size === s} onClick={() => setSize(s)} className={cn("h-11 rounded-full border text-sm font-medium", size === s ? "border-primary bg-primary text-primary-fg" : "border-line-strong bg-card", out && "text-subtle line-through opacity-50")}>{s}</button>; })}
+        {p.sizes.map((s) => { const out = unitsOf(p, p.colors[ci].name, s) === 0; return <button key={s} disabled={out} aria-pressed={size === s} onClick={() => setSize(s)} className={cn("h-11 rounded-full border text-sm font-medium", size === s ? "border-primary bg-primary text-primary-fg" : "border-line-strong bg-card", out && "text-subtle line-through opacity-50")}>{s}</button>; })}
       </div>
     </Sheet>
   );

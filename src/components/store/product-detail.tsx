@@ -16,6 +16,7 @@ import { Sheet } from "@/components/ui/sheet";
 import { Field, Input } from "@/components/ui/form";
 import { toast, useCart } from "@/lib/stores";
 import { setBuyNow } from "@/lib/buy-now";
+import { availableElsewhere, colorUnits, firstInStockColor, unitsOf } from "@/lib/stock";
 import { cn, discountPct, formatINR } from "@/lib/utils";
 import type { Product } from "@/types";
 import { SizeChart } from "./size-chart";
@@ -27,7 +28,7 @@ const Ctx = createContext<Sel | null>(null);
 const useSel = () => { const c = useContext(Ctx); if (!c) throw new Error("outside provider"); return c; };
 
 export function ProductSelection({ product, children }: { product: Product; children: React.ReactNode }) {
-  const [color, setColor] = useState(0);
+  const [color, setColor] = useState(() => firstInStockColor(product));
   const [size, setSize] = useState<string | null>(product.sizes.length === 1 ? product.sizes[0] : null);
   const [sizeError, setSizeError] = useState(false);
   return <Ctx.Provider value={{ color, setColor, size, setSize, sizeError, setSizeError }}>{children}</Ctx.Provider>;
@@ -115,10 +116,23 @@ export function BuyBox({ product, sellerName, sellerSlug }: { product: Product; 
   const [guide, setGuide] = useState(false);
   const [pin, setPin] = useState(""); const [pinMsg, setPinMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const sizeRef = useRef<HTMLDivElement>(null);
+  const [movedNote, setMovedNote] = useState<string | null>(null);
   const c = product.colors[color];
   const activePrice = c.price ?? product.price;
   const activeMrp = c.mrp ?? product.mrp;
   const off = discountPct(activePrice, activeMrp);
+  const colorOut = colorUnits(product, c.name) === 0;
+  const outSizes = product.sizes.filter((s) => unitsOf(product, c.name, s) === 0);
+  const elsewhere = availableElsewhere(product, c.name);
+  const colorsInStock = product.colors.map((col, i) => ({ col, i })).filter(({ col }) => colorUnits(product, col.name) > 0);
+
+  /** Switching colour: the size you picked may not exist in the new colour — say so instead of silently adding the wrong thing. */
+  const pickColor = (i: number) => {
+    const next = product.colors[i];
+    if (size && unitsOf(product, next.name, size) === 0) { setMovedNote(`${size} is sold out in ${next.name} — pick another ${product.optionLabel.toLowerCase()}`); setSize(null); }
+    else setMovedNote(null);
+    setColor(i);
+  };
 
   const commit = (goCheckout: boolean) => {
     if (!size) {
@@ -127,6 +141,7 @@ export function BuyBox({ product, sellerName, sellerSlug }: { product: Product; 
       toast.error(`Please select a ${product.optionLabel.toLowerCase()}`);
       return;
     }
+    if (unitsOf(product, c.name, size) === 0) { toast.error(`${size} is sold out in ${c.name}`); return; }
     if (goCheckout) {   // Buy now: this one product only — the bag is not touched
       setBuyNow({ productId: product.id, color: c.name, size, qty: 1 });
       startRouteProgress();
@@ -142,7 +157,7 @@ export function BuyBox({ product, sellerName, sellerSlug }: { product: Product; 
     setPinMsg(inServiceArea(pin) ? { ok: true, text: "Delivery within 48 hours · COD available" } : { ok: false, text: OUT_OF_AREA });
   };
 
-  const low = size ? product.stock[size] : undefined;
+  const low = size ? unitsOf(product, c.name, size) : undefined;
   const optLabel = product.optionLabel === "Standard" ? "option" : product.optionLabel.toLowerCase();
   const hasChoice = !(product.sizes.length === 1);
   const showGuide = groupOf(product.categorySlug) !== null && product.optionLabel === "Size" && product.sizes.length > 1 && product.photo !== "sneaker";
@@ -169,20 +184,22 @@ export function BuyBox({ product, sellerName, sellerSlug }: { product: Product; 
             <div className="flex flex-wrap gap-2 sm:gap-3" role="radiogroup" aria-label="Colour">
               {product.colors.map((col, i) => (
                 <div key={col.name} className="flex flex-col items-center gap-1">
-                  <button role="radio" aria-checked={i === color} aria-label={col.name} title={col.name} onClick={() => { setColor(i); }}
-                    className={cn("relative aspect-[3/4] w-14 overflow-hidden rounded-lg border-2 transition-all sm:w-16", i === color ? "border-primary shadow-sm" : "border-line opacity-75 hover:opacity-100 hover:border-line-strong")}>
+                  <button role="radio" aria-checked={i === color} aria-label={col.name} title={col.name} onClick={() => pickColor(i)}
+                    className={cn("relative aspect-[3/4] w-14 overflow-hidden rounded-lg border-2 transition-all sm:w-16", i === color ? "border-primary shadow-sm" : "border-line opacity-75 hover:opacity-100 hover:border-line-strong", colorUnits(product, col.name) === 0 && "opacity-50")}>
                     <ProductImage photo={product.photo} seed={product.id} color={col.hex} src={col.images[0]} className="[&_img]:!object-cover" rounded={false} />
+                    {colorUnits(product, col.name) === 0 && <span aria-hidden className="absolute inset-0 grid place-items-center bg-white/40"><span className="h-px w-[130%] -rotate-[55deg] bg-black/60" /></span>}
                   </button>
                   <span className={cn("text-[10px] leading-tight sm:text-[11px]", i === color ? "font-semibold text-fg" : "text-muted")}>{col.name}{col.price != null && col.price !== product.price ? ` · ₹${col.price}` : ""}</span>
+                  {colorUnits(product, col.name) === 0 && <span className="-mt-0.5 text-[9px] font-semibold uppercase tracking-wide text-danger">Sold out</span>}
                 </div>
               ))}
             </div>
           ) : (
             <div className="flex flex-wrap gap-2.5 sm:gap-3" role="radiogroup" aria-label="Colour">
               {product.colors.map((col, i) => (
-                <button key={col.name} role="radio" aria-checked={i === color} aria-label={col.name} title={col.name} onClick={() => setColor(i)}
-                  className={cn("grid size-9.5 place-items-center rounded-full border-2 transition-all sm:size-11", i === color ? "border-primary" : "border-transparent hover:border-line-strong")}>
-                  <span className="grid size-7 place-items-center rounded-full border border-black/10 sm:size-8" style={{ background: col.hex }}>{i === color && <Check className="size-3.5 text-white mix-blend-difference sm:size-4" strokeWidth={3} />}</span>
+                <button key={col.name} role="radio" aria-checked={i === color} aria-label={col.name} title={col.name} onClick={() => pickColor(i)}
+                  className={cn("grid size-9.5 place-items-center rounded-full border-2 transition-all sm:size-11", i === color ? "border-primary" : "border-transparent hover:border-line-strong", colorUnits(product, col.name) === 0 && "opacity-50")}>
+                  <span className="relative grid size-7 place-items-center overflow-hidden rounded-full border border-black/10 sm:size-8" style={{ background: col.hex }}>{i === color && <Check className="size-3.5 text-white mix-blend-difference sm:size-4" strokeWidth={3} />}{colorUnits(product, col.name) === 0 && <span aria-hidden className="absolute h-px w-[140%] -rotate-45 bg-black/70" />}</span>
                 </button>
               ))}
             </div>
@@ -199,30 +216,53 @@ export function BuyBox({ product, sellerName, sellerSlug }: { product: Product; 
           </div>
           <div className="flex flex-wrap gap-2" role="radiogroup" aria-label={product.optionLabel}>
             {product.sizes.map((s) => {
-              const out = product.stock[s] === 0, on = size === s;
+              const out = unitsOf(product, c.name, s) === 0, on = size === s;
               return (
-                <button key={s} role="radio" aria-checked={on} disabled={out} onClick={() => { setSize(s); setSizeError(false); }}
+                <button key={s} role="radio" aria-checked={on} disabled={out} onClick={() => { setSize(s); setSizeError(false); setMovedNote(null); }}
                   className={cn("relative h-10 min-w-12 rounded-full border px-3.5 text-xs font-medium transition-colors sm:h-12 sm:min-w-14 sm:px-5 sm:text-sm",
                     on ? "border-primary bg-primary text-primary-fg" : "border-line-strong bg-card hover:border-primary",
                     out && "cursor-not-allowed border-line text-subtle line-through hover:border-line")}>
                   {s}
-                  {out && <span className="sr-only"> (out of stock)</span>}
+                  {out && <span className="sr-only"> (out of stock in {c.name})</span>}
                 </button>
               );
             })}
           </div>
-          {product.sizes.every((s) => product.stock[s] === 0)
-            ? <NotifyMe productId={product.id} />
-            : product.sizes.some((s) => product.stock[s] === 0) && <NotifyMe productId={product.id} sizes={product.sizes.filter((s) => product.stock[s] === 0)} collapsed />}
+          {movedNote && <p role="status" className="mt-2 text-xs font-medium text-warning sm:text-[13px]">{movedNote}</p>}
+          {!colorOut && outSizes.length > 0 && <p className="mt-2 text-xs text-muted sm:text-[13px]">Sold out in {c.name}: <span className="font-medium text-fg">{outSizes.join(", ")}</span></p>}
+          {elsewhere.map((e) => (
+            <button key={e.name} type="button" onClick={() => pickColor(e.index)} className="mt-1 flex items-center gap-1.5 text-xs font-medium underline underline-offset-4 sm:text-[13px]">
+              <span className="size-3 rounded-full border border-black/10" style={{ background: product.colors[e.index].hex }} />{e.sizes.join(", ")} available in {e.name} →
+            </button>
+          ))}
+          {!colorOut && outSizes.length > 0 && <NotifyMe key={c.name} productId={product.id} sizes={outSizes} color={c.name} collapsed />}
           {low !== undefined && low > 0 && low <= 5 && <p className="mt-1.5 text-xs font-medium text-warning sm:text-[13px]">Only {low} left — selling fast</p>}
+        </div>
+      )}
+
+      {/* this whole colour is sold out */}
+      {colorOut && (
+        <div className="rounded-ctl border border-danger/30 bg-danger-bg/50 px-3.5 py-3">
+          <p className="text-sm font-semibold text-danger">{c.name} is sold out</p>
+          {colorsInStock.length > 0 && (
+            <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted sm:text-[13px]">
+              <span>Still available in:</span>
+              {colorsInStock.map(({ col, i }) => (
+                <button key={col.name} type="button" onClick={() => pickColor(i)} className="inline-flex items-center gap-1.5 font-medium text-fg underline underline-offset-4">
+                  <span className="size-3 rounded-full border border-black/10" style={{ background: col.hex }} />{col.name}
+                </button>
+              ))}
+            </div>
+          )}
+          <NotifyMe key={c.name} productId={product.id} color={c.name} />
         </div>
       )}
 
       {/* desktop actions (mobile uses the sticky bar) */}
       <div className="hidden gap-3 md:grid md:grid-cols-[1fr_auto]">
-        <Button size="lg" onClick={() => commit(false)} className="rounded-full">Add to bag</Button>
+        <Button size="lg" onClick={() => commit(false)} disabled={colorOut} className="rounded-full">{colorOut ? "Sold out" : "Add to bag"}</Button>
         <WishlistButton productId={product.id} variant="outline" className="rounded-full" label="Wishlist" />
-        <Button size="lg" variant="accent" onClick={() => commit(true)} className="col-span-2 rounded-full">Buy now</Button>
+        <Button size="lg" variant="accent" onClick={() => commit(true)} disabled={colorOut} className="col-span-2 rounded-full">Buy now</Button>
       </div>
 
       {/* delivery */}
@@ -246,12 +286,12 @@ export function BuyBox({ product, sellerName, sellerSlug }: { product: Product; 
       </Sheet>
 
       {/* Mobile sticky CTA — tab bar is hidden on product pages so these never stack */}
-      <StickyCta price={activePrice} mrp={activeMrp} onAdd={() => commit(false)} onBuy={() => commit(true)} />
+      <StickyCta price={activePrice} mrp={activeMrp} soldOut={colorOut} onAdd={() => commit(false)} onBuy={() => commit(true)} />
     </div>
   );
 }
 
-function StickyCta({ price, mrp, onAdd, onBuy }: { price: number; mrp: number; onAdd: () => void; onBuy: () => void }) {
+function StickyCta({ price, mrp, soldOut, onAdd, onBuy }: { price: number; mrp: number; soldOut: boolean; onAdd: () => void; onBuy: () => void }) {
   return (
     <div className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-card/97 px-4 py-3.5 pb-[max(0.875rem,env(safe-area-inset-bottom))] shadow-[0_-6px_20px_rgb(26_22_19/0.06)] backdrop-blur md:hidden">
       <div className="mx-auto flex max-w-md items-center gap-3">
@@ -259,8 +299,8 @@ function StickyCta({ price, mrp, onAdd, onBuy }: { price: number; mrp: number; o
           <p className="text-lg font-bold leading-none tabular">{formatINR(price)}</p>
           {mrp > price && <p className="mt-1 text-[13px] text-subtle line-through tabular">{formatINR(mrp)}</p>}
         </div>
-        <Button onClick={onAdd} variant="outline" className="h-12 flex-1 rounded-full text-[15px] font-bold">Add to bag</Button>
-        <Button onClick={onBuy} variant="accent" className="h-12 flex-1 rounded-full text-[15px] font-bold">Buy now</Button>
+        <Button onClick={onAdd} disabled={soldOut} variant="outline" className="h-12 flex-1 rounded-full text-[15px] font-bold">{soldOut ? "Sold out" : "Add to bag"}</Button>
+        <Button onClick={onBuy} disabled={soldOut} variant="accent" className="h-12 flex-1 rounded-full text-[15px] font-bold">Buy now</Button>
       </div>
     </div>
   );

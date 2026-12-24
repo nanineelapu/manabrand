@@ -520,13 +520,13 @@ export async function getWalletBalance(): Promise<number> {
 }
 
 /* ============================================================ back-in-stock alerts */
-export async function subscribeStockAlert(input: { productId: string; size: string; email: string }): Promise<Result> {
+export async function subscribeStockAlert(input: { productId: string; size: string; color?: string; email: string }): Promise<Result> {
   if (!live()) return demoResult();
   const email = normalizeEmail(input.email);
   if (!email || !isUuid(input.productId)) return { ok: false, error: "Enter a valid email address." };
   try {
     const { error } = await createAdminClient().from("stock_alerts").upsert(
-      { product_id: input.productId, option_value: clampStr(input.size, 30), email }, { onConflict: "product_id,option_value,email", ignoreDuplicates: true });
+      { product_id: input.productId, color: clampStr(input.color ?? "", 30), option_value: clampStr(input.size, 30), email }, { onConflict: "product_id,color,option_value,email", ignoreDuplicates: true });
     if (error) throw new Error(error.message);
     return { ok: true };
   } catch (e) { return fail(e); }

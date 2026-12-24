@@ -8,7 +8,7 @@ import { useCart } from "@/lib/stores";
 export interface ProductLite {
   image?: string;
   id: string; slug: string; name: string; price: number; mrp: number; photo: PhotoKind;
-  colors: ProductColor[]; optionLabel: string; sizes: string[]; stock: Record<string, number>; sellerName: string; category: string; sub: string; rating: number;
+  colors: ProductColor[]; optionLabel: string; sizes: string[]; stock: Record<string, number>; stockByColor?: Record<string, Record<string, number>>; sellerName: string; category: string; sub: string; rating: number;
 }
 export interface CouponLite { code: string; description: string; type: "percent" | "flat" | "shipping"; value: number; minOrder: number; maxDiscount?: number }
 

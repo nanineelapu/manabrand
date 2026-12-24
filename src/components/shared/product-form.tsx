@@ -16,6 +16,7 @@ import { addProductImages, removeProduct, removeProductImage, saveProduct } from
 import { fileExt, uploadPublicImage, validateImage } from "@/lib/supabase/client";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { toast } from "@/lib/stores";
+import { stockGrid } from "@/lib/stock";
 import { cn, discountPct } from "@/lib/utils";
 import type { Category, Product, ProductColor } from "@/types";
 
@@ -68,7 +69,12 @@ export function ProductForm({
   const swatches = getSwatches(v.cat, categories);
   const [colors, setColors] = useState<ProductColor[]>(product?.colors ?? [swatches[0]]);
   const [sizes, setSizes] = useState<string[]>(product?.sizes ?? []);
-  const [stock, setStock] = useState<Record<string, string>>(Object.fromEntries(Object.entries(product?.stock ?? {}).map(([k, n]) => [k, String(n)])));
+  // stock is kept per colour AND size: stock[colour][size]
+  const [stock, setStock] = useState<Record<string, Record<string, string>>>(() => product
+    ? Object.fromEntries(Object.entries(stockGrid(product)).map(([c, bySize]) => [c, Object.fromEntries(Object.entries(bySize).map(([sz, n]) => [sz, String(n)]))]))
+    : {});
+  const setCell = (color: string, size: string, val: string) => setStock((st) => ({ ...st, [color]: { ...st[color], [size]: val.replace(/\D/g, "") } }));
+  const rowTotal = (color: string) => sizes.reduce((a, sz) => a + (Number(stock[color]?.[sz]) || 0), 0);
   // photos: per-color saved ones + fresh files + url photos
   const [saved, setSaved] = useState<{ id: string; url: string; colorName?: string }[]>(() => {
     if (!product) return [];
@@ -109,7 +115,7 @@ export function ProductForm({
   const price = Number(v.price) || 0, mrp = Number(v.mrp) || 0;
   const subs = subcategories[v.cat] ?? [];
   const sil = categories.find((c) => c.slug === v.cat)?.photo ?? "dress";
-  const totalStock = useMemo(() => sizes.reduce((a, s) => a + (Number(stock[s]) || 0), 0), [sizes, stock]);
+  const totalStock = useMemo(() => colors.reduce((a, c) => a + sizes.reduce((x, sz) => x + (Number(stock[c.name]?.[sz]) || 0), 0), 0), [colors, sizes, stock]);
 
   const toggleSize = (s: string) => setSizes((l) => (l.includes(s) ? l.filter((x) => x !== s) : [...l, s]));
   const addColor = (c: ProductColor) => !colors.some((x) => x.name === c.name) && setColors([...colors, c]);
@@ -128,8 +134,9 @@ export function ProductForm({
     setFresh((l) => [...l, ...add]);
     if (fileRef.current) fileRef.current.value = "";
   };
-  const addVariant = (c: ProductColor, files: NewPhoto[], urls: string[]) => {
+  const addVariant = (c: ProductColor, files: NewPhoto[], urls: string[], stockRow: Record<string, string>) => {
     setColors((l) => [...l, c]);
+    setStock((st) => ({ ...st, [c.name]: stockRow }));
     setFresh((l) => [...l, ...files]);
     setUrlPhotos((l) => [...l, ...urls.map((url) => ({ key: crypto.randomUUID(), url, colorName: c.name }))]);
     setComposer(false);
@@ -175,7 +182,7 @@ export function ProductForm({
       const res = await saveProduct({
         id: product?.id, name: v.name, categorySlug: v.cat, subcategory: v.sub || undefined, description: v.description, seoTitle: v.seoTitle, seoDescription: v.seoDescription, material: v.fabric, price, mrp,
         optionLabel: product?.optionLabel && product.sizes.length && sizes.every((s) => product.sizes.includes(s)) ? product.optionLabel : labelFor(sizes),
-        colors, options: sizes.map((s) => ({ value: s, stock: Number(stock[s]) || 0 })), publish, sellerId: role === "admin" ? v.seller : sellerId, featured: role === "admin" ? v.featured : undefined,
+        colors, options: colors.flatMap((c) => sizes.map((sz) => ({ color: c.name, value: sz, stock: Number(stock[c.name]?.[sz]) || 0 }))), publish, sellerId: role === "admin" ? v.seller : sellerId, featured: role === "admin" ? v.featured : undefined,
       });
       if (!res.ok) { toast.error(res.error ?? "Couldn’t save the product"); setSaving(false); return; }
       // photos go straight from the browser to Storage (folder = owning store), then get attached to the product
@@ -393,7 +400,7 @@ export function ProductForm({
         {composer && (
           <div ref={composerRef} id="add-variant" className="scroll-mt-24">
             <Panel title="Add variant" action={<button type="button" onClick={() => setComposer(false)} className="text-xs font-medium text-muted hover:text-fg">Close</button>}>
-              <VariantComposer existing={colors.map((c) => c.name)} basePrice={price} baseMrp={mrp} swatches={swatches} onAdd={addVariant} onClose={() => setComposer(false)} />
+              <VariantComposer existing={colors.map((c) => c.name)} sizes={sizes} basePrice={price} baseMrp={mrp} swatches={swatches} onAdd={addVariant} onClose={() => setComposer(false)} />
             </Panel>
           </div>
         )}
@@ -453,16 +460,43 @@ export function ProductForm({
               </div>
             </div>
 
-            {sizes.length > 0 && (
+            {sizes.length > 0 && colors.length > 0 && (
               <div>
-                <p className="mb-2 flex items-center justify-between text-[13px] font-medium">Stock per size <span className="font-normal text-muted">{totalStock} units total</span></p>
-                <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-                  {sizes.map((s) => (
-                    <label key={s} className="flex items-center gap-2 rounded-ctl border border-line bg-bg px-3 py-2"><span className="w-14 shrink-0 text-sm font-semibold">{s}</span>
-                      <input inputMode="numeric" aria-label={`Stock for ${s}`} value={stock[s] ?? ""} placeholder="0" onChange={(e) => setStock({ ...stock, [s]: e.target.value.replace(/\D/g, "") })} className="h-9 w-full min-w-0 rounded-lg border border-line-strong bg-card px-2 text-right text-sm tabular focus:border-ring focus:outline-none" />
-                    </label>
-                  ))}
+                <p className="mb-1 flex items-center justify-between text-[13px] font-medium">Stock by colour and size <span className="font-normal text-muted">{totalStock} units total</span></p>
+                <p className="mb-2 text-xs text-muted">Enter how many you have of each size in each colour. 0 or blank = sold out — customers still see that size crossed out, so they know it exists in another colour.</p>
+                <div className="overflow-x-auto rounded-ctl border border-line">
+                  <table className="w-full min-w-[420px] text-sm">
+                    <thead>
+                      <tr className="bg-bg-subtle text-xs text-muted">
+                        <th scope="col" className="px-3 py-2 text-left font-medium">Colour</th>
+                        {sizes.map((sz) => <th key={sz} scope="col" className="px-1.5 py-2 text-center font-semibold text-fg">{sz}</th>)}
+                        <th scope="col" className="px-3 py-2 text-right font-medium">Total</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {colors.map((c) => (
+                        <tr key={c.name} className="border-t border-line">
+                          <th scope="row" className="px-3 py-2 text-left font-medium"><span className="inline-flex items-center gap-2 whitespace-nowrap"><span className="size-4 rounded-full border border-black/10" style={{ background: c.hex }} />{c.name}</span></th>
+                          {sizes.map((sz) => {
+                            const none = !(Number(stock[c.name]?.[sz]) > 0);
+                            return (
+                              <td key={sz} className="px-1 py-1.5 text-center">
+                                <input inputMode="numeric" aria-label={`Stock for ${c.name}, ${sz}`} value={stock[c.name]?.[sz] ?? ""} placeholder="0" onChange={(e) => setCell(c.name, sz, e.target.value)}
+                                  className={cn("h-9 w-14 rounded-lg border px-1 text-center text-sm tabular focus:border-ring focus:outline-none", none ? "border-danger/30 bg-danger-bg/40" : "border-line-strong bg-card")} />
+                              </td>
+                            );
+                          })}
+                          <td className={cn("px-3 py-2 text-right tabular", rowTotal(c.name) === 0 ? "font-medium text-danger" : "text-muted")}>{rowTotal(c.name) === 0 ? "Sold out" : rowTotal(c.name)}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
                 </div>
+                {colors.length > 1 && (
+                  <button type="button" onClick={() => setStock((st) => Object.fromEntries(colors.map((c) => [c.name, { ...(st[colors[0].name] ?? {}) }])))} className="mt-2 text-xs font-medium underline underline-offset-4">
+                    Copy {colors[0].name}’s numbers to every colour
+                  </button>
+                )}
               </div>
             )}
           </div>
@@ -502,10 +536,11 @@ export function ProductForm({
 }
 
 /* ------------------------------ Add variant ------------------------------ */
-function VariantComposer({ existing, basePrice, baseMrp, swatches, onAdd, onClose }: {
-  existing: string[]; basePrice: number; baseMrp: number; swatches: ProductColor[];
-  onAdd: (c: ProductColor, files: NewPhoto[], urls: string[]) => void; onClose: () => void;
+function VariantComposer({ existing, sizes, basePrice, baseMrp, swatches, onAdd, onClose }: {
+  existing: string[]; sizes: string[]; basePrice: number; baseMrp: number; swatches: ProductColor[];
+  onAdd: (c: ProductColor, files: NewPhoto[], urls: string[], stockRow: Record<string, string>) => void; onClose: () => void;
 }) {
+  const [row, setRow] = useState<Record<string, string>>({});
   const [d, setD] = useState({ name: "", hex: "#888888", price: "", mrp: "", urlInput: "" });
   const [files, setFiles] = useState<NewPhoto[]>([]);
   const [urls, setUrls] = useState<string[]>([]);
@@ -544,7 +579,7 @@ function VariantComposer({ existing, basePrice, baseMrp, swatches, onAdd, onClos
     const price = d.price ? Number(d.price) : undefined, mrp = d.mrp ? Number(d.mrp) : undefined;
     const ePrice = price ?? basePrice, eMrp = mrp ?? baseMrp;
     if (ePrice > 0 && eMrp > 0 && eMrp < ePrice) { setErr("MRP must be at least the selling price"); return; }
-    onAdd({ name, hex: d.hex, images: [], imageIds: [], ...(price ? { price } : {}), ...(mrp ? { mrp } : {}) }, files.map((f) => ({ ...f, colorName: name })), urls);
+    onAdd({ name, hex: d.hex, images: [], imageIds: [], ...(price ? { price } : {}), ...(mrp ? { mrp } : {}) }, files.map((f) => ({ ...f, colorName: name })), urls, Object.fromEntries(sizes.map((sz) => [sz, row[sz] ?? ""])));
   };
 
   const quick = swatches.filter((s) => !existing.includes(s.name));
@@ -574,6 +609,19 @@ function VariantComposer({ existing, basePrice, baseMrp, swatches, onAdd, onClos
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label="Selling price (₹)" htmlFor="av-price" optional hint={basePrice ? `Blank = product price (₹${basePrice})` : "Blank = product price"}><Input id="av-price" inputMode="numeric" value={d.price} onChange={(e) => upd("price", e.target.value.replace(/\D/g, ""))} placeholder={basePrice ? String(basePrice) : "Price"} /></Field>
         <Field label="MRP (₹)" htmlFor="av-mrp" optional hint={baseMrp ? `Blank = product MRP (₹${baseMrp})` : "Blank = product MRP"}><Input id="av-mrp" inputMode="numeric" value={d.mrp} onChange={(e) => upd("mrp", e.target.value.replace(/\D/g, ""))} placeholder={baseMrp ? String(baseMrp) : "MRP"} /></Field>
+      </div>
+
+      <div>
+        <p className="mb-1.5 text-[13px] font-medium">Stock for this variant</p>
+        {sizes.length > 0 ? (
+          <div className="grid grid-cols-3 gap-2 sm:grid-cols-4 lg:grid-cols-6">
+            {sizes.map((sz) => (
+              <label key={sz} className="flex items-center gap-2 rounded-ctl border border-line bg-bg px-2.5 py-1.5"><span className="w-8 shrink-0 text-xs font-semibold">{sz}</span>
+                <input inputMode="numeric" aria-label={`Stock for ${sz}`} value={row[sz] ?? ""} placeholder="0" onChange={(e) => setRow((r) => ({ ...r, [sz]: e.target.value.replace(/\D/g, "") }))} className="h-8 w-full min-w-0 rounded-lg border border-line-strong bg-card px-1.5 text-right text-sm tabular focus:border-ring focus:outline-none" />
+              </label>
+            ))}
+          </div>
+        ) : <p className="text-xs text-muted">Choose the sizes under “Variants &amp; stock” first, then you can enter stock here. Until then this variant starts sold out.</p>}
       </div>
 
       <div>

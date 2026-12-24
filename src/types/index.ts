@@ -33,7 +33,9 @@ export interface Product {
   /** Name of the variant option: "Size" | "Storage" | "Volume" | "Pack" | "Config" | "Standard" */
   optionLabel: string;
   sizes: string[];
-  stock: Record<string, number>; // by option value
+  stock: Record<string, number>; // by option value, all colours added up
+  /** units per colour then per option value — { Black: { M: 3 }, White: { S: 2, M: 5 } }. Missing = no per-colour breakdown (demo data). */
+  stockByColor?: Record<string, Record<string, number>>;
   rating: number;
   reviewCount: number;
   sold: number;

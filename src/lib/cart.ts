@@ -1,5 +1,6 @@
 import type { CartLine } from "@/lib/stores";
 import type { CouponLite, ProductLite } from "@/components/store/store-data";
+import { unitsOf } from "@/lib/stock";
 
 /** Free delivery by order value is switched off (the value is never reached). Keep in step with settings.shipping.freeAbove. */
 export const FREE_SHIPPING_AT = 9_999_999;
@@ -45,9 +46,9 @@ export function priceCart(lines: CartLine[], byId: Map<string, ProductLite>, cou
 
 /** What is wrong (or tight) with a bag line: sold out / too many blocks checkout; "only 2 left" is a nudge. */
 export function stockIssue(l: PricedLine): { blocking: boolean; text: string } | null {
-  const have = l.product.stock?.[l.size];
-  if (have === undefined) return null;
-  if (have === 0) return { blocking: true, text: "Sold out in this size — remove it to continue." };
+  if (l.product.stock?.[l.size] === undefined) return null;
+  const have = unitsOf(l.product, l.color, l.size);
+  if (have === 0) return { blocking: true, text: `Sold out in ${l.color ? `${l.color}, ` : ""}this size — remove it to continue.` };
   if (l.qty > have) return { blocking: true, text: `Only ${have} left — lower the quantity to continue.` };
   if (have <= 3) return { blocking: false, text: `Only ${have} left` };
   return null;
