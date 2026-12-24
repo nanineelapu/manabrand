@@ -23,10 +23,6 @@ export async function generateMetadata() {
   return pageMeta({ ...base, description: site.description?.trim() || base.description });
 }
 
-const PROMOS = [
-  { title: "The Wedding Edit", text: "Silk sarees, statement jewellery and festive wear for the season of shaadis.", href: "/collections/wedding-edit", photo: "saree" },
-  { title: "Street Style", text: "Shirts, denim and layers for everyday menswear — from local studios.", href: "/collections/street-style", photo: "jacket" },
-] as const;
 
 export default async function HomePage() {
   // Keep each home rail short (4 cards) so the page feels snappy and the user doesn't have to
@@ -47,7 +43,7 @@ export default async function HomePage() {
   return (
     <>
       <EcommerceHero slides={c.slides} categories={cats} dealBox={deal} />
-      <CuratedEditsGrid products={samples.items} />
+      <CuratedEditsGrid products={samples.items} tiles={c.editTiles} eyebrow={c.editsEyebrow} title={c.editsTitle} />
       <InstagramFollow href={site.instagram} />
       <PopularCategories title={c.categoriesCardTitle} eyebrow={c.categoriesTitle} groups={groups} />
       <section aria-labelledby="tr-h" data-round className="lazy-paint bg-white">
@@ -57,14 +53,14 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* two collection cards — edit the text, photo and link here */}
+      {/* two collection cards — managed from Sanity → Home Page → Collection cards */}
       <section aria-labelledby="col-h" data-round className="lazy-paint bg-neutral-50">
         <div className="container-page py-12 md:py-16">
-          <SectionHeader id="col-h" eyebrow="Curated" title="Fashion edits" href="/collections" hrefLabel="All collections" />
+          <SectionHeader id="col-h" eyebrow={c.promoEyebrow} title={c.promoTitle} href="/collections" hrefLabel="All collections" />
           <div className="rise mt-7 grid gap-4 md:grid-cols-2 md:gap-6">
-            {PROMOS.map((promo, i) => (
+            {c.promoCards.map((promo, i) => (
               <Link key={promo.title} href={promo.href} style={{ "--i": i } as React.CSSProperties} className="zoomable group relative isolate aspect-[16/10] overflow-hidden rounded-[28px] md:aspect-[16/9] md:rounded-[36px]">
-                <div className="size-full" data-img><ProductImage photo={promo.photo} seed={promo.title} w={900} h={560} sizes="50vw" rounded={false} /></div>
+                <div className="size-full" data-img><ProductImage photo={promo.photo as never} seed={promo.title} src={promo.image} w={900} h={560} sizes="50vw" rounded={false} /></div>
                 <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-transparent" />
                 <div className="absolute inset-x-5 bottom-5 flex items-end justify-between gap-4 text-white md:inset-x-7 md:bottom-7">
                   <div className="min-w-0">
@@ -92,10 +88,10 @@ export default async function HomePage() {
       </div>
 
       {/* sits right above the big "Find your next look" card (rendered by the layout) */}
-      <div className="lazy-paint"><WhySection /></div>
+      <div className="lazy-paint"><WhySection eyebrow={c.whyEyebrow} title={c.whyTitle} titleHighlight={c.whyTitleHighlight} cards={c.whyCards} /></div>
 
       {/* Sell on ManaBrand — tells makers and shops they can list products, sits above the footer */}
-      <div className="lazy-paint"><SellOnMana /></div>
+      <div className="lazy-paint"><SellOnMana eyebrow={c.sellEyebrow} title={c.sellTitle} titleHighlight={c.sellTitleHighlight} description={c.sellDescription} /></div>
     </>
   );
 }

@@ -33,6 +33,10 @@ export interface HeroSlide {
   mobileImage?: string;
 }
 
+export interface PromoCard { title: string; text: string; href: string; photo: string; image?: string }
+export interface EditTile { title: string; href: string }
+export interface WhyCard { label: string; titleLine1: string; titleLine2: string; text: string }
+
 export interface CmsHome {
   slides: HeroSlide[];
   /** the two buttons that stay fixed on top of the hero carousel */
@@ -40,6 +44,17 @@ export interface CmsHome {
   categoryImages: { slug: string; image: string }[];
   categoriesCardTitle: string; categoriesTitle: string;
   trendingTitle: string; newArrivalsTitle: string; sellersTitle: string; sellersSubtitle: string;
+  /** "Fashion edits" promo cards — the two big collection banners */
+  promoCards: PromoCard[];
+  promoEyebrow: string; promoTitle: string;
+  /** "Today's Edits" quick-link tiles */
+  editTiles: EditTile[];
+  editsEyebrow: string; editsTitle: string;
+  /** "Why ManaBrand" cards */
+  whyEyebrow: string; whyTitle: string; whyTitleHighlight: string;
+  whyCards: WhyCard[];
+  /** "Sell on ManaBrand" */
+  sellEyebrow: string; sellTitle: string; sellTitleHighlight: string; sellDescription: string;
 }
 
 export interface CmsPage {

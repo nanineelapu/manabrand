@@ -35,7 +35,11 @@ export const NAV_Q = `*[_id == "navigation"][0]{
 }`;
 export const HOME_Q = `*[_id == "homePage"][0]{
   "slides": heroSlides[]{headline, headlineEmphasis, subtitle, subtitleShort, subtitleHighlight, category, "image": image.asset->url, "mobileImage": mobileImage.asset->url},
-  primaryCta, secondaryCta, categoryImages[]{slug, "image": image.asset->url}, categoriesCardTitle, categoriesTitle, trendingTitle, newArrivalsTitle, sellersTitle, sellersSubtitle
+  primaryCta, secondaryCta, categoryImages[]{slug, "image": image.asset->url}, categoriesCardTitle, categoriesTitle, trendingTitle, newArrivalsTitle, sellersTitle, sellersSubtitle,
+  promoCards[]{title, text, href, photo, "image": image.asset->url}, promoEyebrow, promoTitle,
+  editTiles[]{title, href}, editsEyebrow, editsTitle,
+  whyEyebrow, whyTitle, whyTitleHighlight, whyCards[]{label, titleLine1, titleLine2, text},
+  sellEyebrow, sellTitle, sellTitleHighlight, sellDescription
 }`;
 export const PAGE_Q = `*[_type == "page" && slug.current == $slug][0]{
   title, "slug": slug.current, intro, updated, "sideImage": sideImage.asset->url,

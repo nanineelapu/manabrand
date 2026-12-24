@@ -1,25 +1,29 @@
 import { Clock, ShieldCheck, Truck } from "lucide-react";
 import { LogoImage } from "@/components/brand/logo";
+import type { WhyCard } from "@/lib/cms/types";
 
-/**
- * "Why ManaBrand" band — a light section between the black hero and the shop, in the reference's style:
- * wide-tracked eyebrow, giant black + red-italic title, three numbered rounded cards.
- * Copy matches the FAQ / shipping policy (delivery within 48 hours, COD).
- */
-const CARDS = [
+const FALLBACK_CARDS = [
   { n: "001", icon: ShieldCheck, label: "KYC-verified local makers", title: ["Verified", "Sellers"], text: "Every maker is identity-checked and quality-reviewed before they list a single product — real people, real stock." },
   { n: "002", icon: Clock, label: "Delivered within 48 hours", title: ["Lightning", "Delivery"], text: "Orders are packed and delivered within 48 hours, with live tracking from the moment you order." },
   { n: "003", icon: Truck, label: "Pay at your door", title: ["Cash on", "Delivery"], text: "Prefer to pay when your order arrives? Cash on delivery is available on every order." },
 ] as const;
 
-export function WhySection() {
+const ICONS = [ShieldCheck, Clock, Truck];
+
+export function WhySection({ eyebrow, title, titleHighlight, cards }: { eyebrow?: string; title?: string; titleHighlight?: string; cards?: WhyCard[] }) {
+  const CARDS = cards?.length
+    ? cards.slice(0, 3).map((c, i) => ({ n: String(i + 1).padStart(3, "0"), icon: ICONS[i % ICONS.length], label: c.label, title: [c.titleLine1, c.titleLine2] as const, text: c.text }))
+    : FALLBACK_CARDS;
+  const ey = eyebrow || "Why ManaBrand";
+  const t = title || "Beyond the Product";
+  const th = titleHighlight || "Product";
   return (
     <section aria-labelledby="why-h" data-round className="bg-white text-black">
       <div className="container-page py-12 md:py-14">
         
-          <p className="text-[11px] font-extrabold uppercase tracking-[0.55em] text-black sm:text-xs">Why ManaBrand</p>
+          <p className="text-[11px] font-extrabold uppercase tracking-[0.55em] text-black sm:text-xs">{ey}</p>
           <h2 id="why-h" className="mt-3 flex items-center justify-center gap-3 text-[24px] font-black uppercase leading-none tracking-[-0.03em] text-black sm:text-3xl lg:text-[40px]">
-            <span>Beyond the <span className="text-primary">Product</span></span>
+            <span>{th && t.includes(th) ? <>{t.split(th)[0]}<span className="text-primary">{th}</span>{t.split(th).slice(1).join(th)}</> : t}</span>
             <span aria-hidden className="shrink-0"><LogoImage size="xs" className="h-9 lg:h-11" /></span>
           </h2>
         

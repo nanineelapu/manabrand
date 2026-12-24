@@ -13,7 +13,11 @@ export const homePage = defineType({
   name: "homePage", title: "Home page", type: "document", icon: HomeIcon,
   groups: [
     { name: "hero", title: "Hero", default: true },
+    { name: "edits", title: "Quick tiles" },
     { name: "categories", title: "Category photos" },
+    { name: "promos", title: "Collection cards" },
+    { name: "why", title: "Why ManaBrand" },
+    { name: "sell", title: "Sell on ManaBrand" },
     { name: "sections", title: "Section titles" },
   ],
   fields: [
@@ -140,6 +144,108 @@ export const homePage = defineType({
           prepare: ({ title, media }) => ({ title: title ?? "Category", media }),
         },
       })],
+    }),
+
+    /* ─────────────── COLLECTION CARDS TAB ─────────────── */
+    defineField({
+      name: "promoEyebrow", title: "Collection cards — small label", type: "string", group: "promos",
+      description: 'The small text above the collection cards heading. Default: "Curated".',
+    }),
+    defineField({
+      name: "promoTitle", title: "Collection cards — heading", type: "string", group: "promos",
+      description: 'The big heading above the two collection cards. Default: "Fashion edits".',
+    }),
+    defineField({
+      name: "promoCards", title: "Collection cards (the two big banners)", type: "array", group: "promos",
+      description:
+        "These are the two big photo cards in the middle of the homepage — each links to a collection page. " +
+        "Change the title, description text, link (URL) and photo for each card. " +
+        "Best photo size: landscape 1800×1100 pixels.",
+      of: [defineArrayMember({
+        type: "object", name: "promoCard", title: "Collection card",
+        fields: [
+          defineField({ name: "title", title: "Card title", type: "string", validation: (r) => r.required(), description: 'The bold title on the card, e.g. "The Wedding Edit".' }),
+          defineField({ name: "text", title: "Card description", type: "text", rows: 2, description: 'Short description below the title, e.g. "Silk sarees, statement jewellery and festive wear...".' }),
+          defineField({ name: "href", title: "Link (URL)", type: "string", validation: (r) => r.required(), description: "Where the card goes when clicked. Example: /collections/wedding-edit" }),
+          defineField({ name: "photo", title: "Stock photo keyword", type: "string", description: 'Fallback stock photo keyword (e.g. "saree", "jacket"). Only used if you don\'t upload your own photo below.' }),
+          defineField({ name: "image", title: "Card photo", type: "image", options: { hotspot: true }, description: "Upload your own photo for this card (recommended: 1800×1100 pixels). Overrides the stock photo." }),
+        ],
+        preview: { select: { title: "title", subtitle: "href", media: "image" } },
+      })],
+    }),
+
+    /* ──────────── TODAY'S EDITS TILES TAB ──────────── */
+    defineField({
+      name: "editsEyebrow", title: "Quick tiles — small label", type: "string", group: "edits",
+      description: 'The small text above the quick-link tiles. Default: "Curated".',
+    }),
+    defineField({
+      name: "editsTitle", title: "Quick tiles — heading", type: "string", group: "edits",
+      description: 'The heading above the coloured quick-link tiles. Default: "Today\'s Edits".',
+    }),
+    defineField({
+      name: "editTiles", title: "Quick-link tiles", type: "array", group: "edits",
+      description:
+        "These are the 6 small coloured square tiles below the hero (New Drops, Under ₹999, Trending, etc.). " +
+        "Each tile has a title and a link. Add up to 6 tiles. " +
+        "The colours are fixed in code — you change only the title and where it links to.",
+      of: [defineArrayMember({
+        type: "object", name: "editTile", title: "Quick tile",
+        fields: [
+          defineField({ name: "title", title: "Tile label", type: "string", validation: (r) => r.required().max(20), description: 'The text on the tile, e.g. "New Drops", "Under ₹999". Keep it very short (max 20 characters).' }),
+          defineField({ name: "href", title: "Link (URL)", type: "string", validation: (r) => r.required(), description: "Where the tile goes when clicked. Examples: /new, /shop?max=999&sort=price-asc, /shop?sort=rating" }),
+        ],
+        preview: { select: { title: "title", subtitle: "href" } },
+      })],
+    }),
+
+    /* ───────────── WHY MANABRAND TAB ───────────── */
+    defineField({
+      name: "whyEyebrow", title: "Why section — small label", type: "string", group: "why",
+      description: 'The small text above the Why section heading. Default: "Why ManaBrand".',
+    }),
+    defineField({
+      name: "whyTitle", title: "Why section — heading", type: "string", group: "why",
+      description: 'The big heading. Default: "Beyond the Product". The highlighted word is set separately below.',
+    }),
+    defineField({
+      name: "whyTitleHighlight", title: "Why section — highlighted word in heading", type: "string", group: "why",
+      description: 'Type one word from the heading above to make it red. Default: "Product".',
+    }),
+    defineField({
+      name: "whyCards", title: "Why ManaBrand — feature cards", type: "array", group: "why",
+      description:
+        "The 3 cards that explain why shoppers should trust ManaBrand. " +
+        "Each card has a small label, a two-line title, and a description. " +
+        "The icons (shield, clock, truck) are fixed in code — you change only the text.",
+      of: [defineArrayMember({
+        type: "object", name: "whyCard", title: "Feature card",
+        fields: [
+          defineField({ name: "label", title: "Small label", type: "string", validation: (r) => r.required(), description: 'The small coloured text, e.g. "KYC-verified local makers".' }),
+          defineField({ name: "titleLine1", title: "Title — line 1", type: "string", validation: (r) => r.required(), description: 'First line of the card title, e.g. "Verified".' }),
+          defineField({ name: "titleLine2", title: "Title — line 2 (grey)", type: "string", validation: (r) => r.required(), description: 'Second line of the card title (shown in grey), e.g. "Sellers".' }),
+          defineField({ name: "text", title: "Description", type: "text", rows: 3, description: "The paragraph below the title explaining the feature." }),
+        ],
+        preview: { select: { title: "titleLine1", subtitle: "label" } },
+      })],
+    }),
+
+    /* ──────────── SELL ON MANABRAND TAB ──────────── */
+    defineField({
+      name: "sellEyebrow", title: "Sell section — small label", type: "string", group: "sell",
+      description: 'The small text above the heading. Default: "For sellers · Ichapuram".',
+    }),
+    defineField({
+      name: "sellTitle", title: "Sell section — heading", type: "string", group: "sell",
+      description: 'The big heading. Default: "Sell on ManaBrand". The highlighted word is set below.',
+    }),
+    defineField({
+      name: "sellTitleHighlight", title: "Sell section — highlighted word", type: "string", group: "sell",
+      description: 'Type a word from the heading above to make it red. Default: "ManaBrand".',
+    }),
+    defineField({
+      name: "sellDescription", title: "Sell section — description paragraph", type: "text", rows: 4, group: "sell",
+      description: "The paragraph below the heading that explains why sellers should join. Change this to match your pitch.",
     }),
 
     /* ──────────────── SECTION TITLES TAB ──────────────── */

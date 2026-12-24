@@ -29,21 +29,23 @@ const CATEGORIES: { label: string; flagship?: boolean }[] = [
   { label: "Kids & Baby" },
 ];
 
-export function SellOnMana() {
+export function SellOnMana({ eyebrow, title, titleHighlight, description }: { eyebrow?: string; title?: string; titleHighlight?: string; description?: string }) {
+  const ey = eyebrow || "For sellers · Ichapuram";
+  const t = title || "Sell on ManaBrand";
+  const th = titleHighlight || "ManaBrand";
+  const desc = description || "Run a boutique, footwear shop, gift store, home decor studio or any small business in town? Open your storefront on Ichapuram\u2019s own marketplace and reach every shopper nearby \u2014 we handle delivery, payments and support. Clothing leads today, but we\u2019re open to every category a local business sells.";
   return (
     <section aria-labelledby="sell-h" data-round className="bg-white text-black">
       <div className="container-page py-14 md:py-20">
         <div className="grid items-start gap-6 md:grid-cols-[1.1fr_1fr] md:items-center md:gap-14">
           {/* left: the pitch */}
           <div>
-            <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.3em] text-primary">For sellers · Ichapuram</p>
+            <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.3em] text-primary">{ey}</p>
             <h2 id="sell-h" className="mt-3 font-display text-[36px] font-extrabold leading-[1.05] tracking-tight md:text-5xl">
-              Sell on <span className="text-primary">ManaBrand</span>
+              {th && t.includes(th) ? <>{t.split(th)[0]}<span className="text-primary">{th}</span>{t.split(th).slice(1).join(th)}</> : t}
             </h2>
             <p className="mt-4 max-w-xl text-[15px] leading-relaxed text-black/65 md:text-base">
-              Run a <b className="text-black">boutique, footwear shop, gift store, home decor studio</b> or any small business in town?
-              Open your storefront on Ichapuram&rsquo;s own marketplace and reach every shopper nearby — we handle delivery, payments and support.
-              Clothing leads today, but we&rsquo;re open to every category a local business sells.
+              {desc}
             </p>
 
             <div className="mt-7 flex flex-wrap items-center gap-3">

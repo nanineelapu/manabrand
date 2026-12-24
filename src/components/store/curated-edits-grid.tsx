@@ -2,12 +2,8 @@ import Link from "next/link";
 import { ArrowUpRight, Clock, Flame, PackageCheck, Sparkles, Tag, TrendingUp } from "lucide-react";
 import type { Product } from "@/types";
 import { cn } from "@/lib/utils";
+import type { EditTile } from "@/lib/cms/types";
 
-/** Simple, clean curated edits strip modelled on Myntra/Ajio — 6 themed tiles in a tight
- *  3-column grid (2 rows on phones). No photos; each tile is a flat gradient with an icon
- *  and the title. Links go to real /shop filter URLs so every tile delivers its promise.
- *
- *  Server component, zero hydration cost. */
 interface Edit {
   key: string;
   title: string;
@@ -16,7 +12,7 @@ interface Edit {
   tone: string;
 }
 
-const EDITS: Edit[] = [
+const FALLBACK_EDITS: Edit[] = [
   { key: "new-in",        title: "New Drops",     href: "/new",                               icon: Sparkles,     tone: "from-[#1a1a2e] to-[#0f0f1f] text-white" },
   { key: "under-999",     title: "Under ₹999",    href: "/shop?max=999&sort=price-asc",       icon: Tag,          tone: "from-[#fbcfe8] to-[#f9a8d4] text-[#831843]" },
   { key: "trending",      title: "Trending",      href: "/shop?sort=rating",                  icon: Flame,        tone: "from-[#e0247a] to-[#c01865] text-white" },
@@ -25,17 +21,21 @@ const EDITS: Edit[] = [
   { key: "weekend",       title: "Weekend Vibes", href: "/shop?sort=new",                     icon: Clock,        tone: "from-[#581c87] to-[#3b0764] text-white" },
 ];
 
-/** Products prop is kept for the home page's existing call site, even though the simple tiles
- *  don't use it. Letting callers keep passing it means no page.tsx change is needed. */
+const ICONS = [Sparkles, Tag, Flame, PackageCheck, TrendingUp, Clock];
+const TONES = FALLBACK_EDITS.map((e) => e.tone);
+
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
-export function CuratedEditsGrid({ products: _products }: { products?: Product[] }) {
+export function CuratedEditsGrid({ products: _products, tiles, eyebrow, title: sectionTitle }: { products?: Product[]; tiles?: EditTile[]; eyebrow?: string; title?: string }) {
+  const EDITS: Edit[] = tiles?.length
+    ? tiles.slice(0, 6).map((t, i) => ({ key: `tile-${i}`, title: t.title, href: t.href, icon: ICONS[i % ICONS.length], tone: TONES[i % TONES.length] }))
+    : FALLBACK_EDITS;
   return (
     <section aria-labelledby="edits-h" data-round className="bg-white">
       <div className="container-page py-3 md:py-5">
         <div className="mb-2.5 flex items-end justify-between gap-3">
           <div>
-            <p className="text-[9.5px] font-extrabold uppercase tracking-[0.28em] text-primary">Curated</p>
-            <h2 id="edits-h" className="mt-0.5 text-[16px] font-black tracking-tight sm:text-[18px]">Today&rsquo;s Edits</h2>
+            <p className="text-[9.5px] font-extrabold uppercase tracking-[0.28em] text-primary">{eyebrow || "Curated"}</p>
+            <h2 id="edits-h" className="mt-0.5 text-[16px] font-black tracking-tight sm:text-[18px]">{sectionTitle || "Today\u2019s Edits"}</h2>
           </div>
           <Link href="/shop" className="inline-flex items-center gap-0.5 text-[11.5px] font-bold text-primary hover:underline">
             Shop all <ArrowUpRight className="size-3" />
