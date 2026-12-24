@@ -6,7 +6,7 @@ export const FREE_SHIPPING_AT = 9_999_999;
 export const SHIPPING_FEE = 49;
 export const COD_FEE = 40;
 
-export interface PricedLine extends CartLine { product: ProductLite; colorHex: string; lineTotal: number; lineMrp: number }
+export interface PricedLine extends CartLine { product: ProductLite; colorHex: string; colorImage?: string; lineTotal: number; lineMrp: number }
 
 /** `isMember`: the shopper has an active Mana Deal Box pass — waives the standard delivery fee,
  *  same as the server's place_order does at checkout (see supabase/migrations/..._dealbox_free_delivery.sql).
@@ -15,8 +15,10 @@ export function priceCart(lines: CartLine[], byId: Map<string, ProductLite>, cou
   const priced: PricedLine[] = lines.flatMap((l) => {
     const product = byId.get(l.productId);
     if (!product) return [];
-    const colorHex = product.colors?.find((c) => c.name === l.color)?.hex ?? product.colors?.[0]?.hex ?? "#d9d3c7";
-    return [{ ...l, product, colorHex, lineTotal: product.price * l.qty, lineMrp: product.mrp * l.qty }];
+    const matched = product.colors?.find((c) => c.name === l.color);
+    const colorHex = matched?.hex ?? product.colors?.[0]?.hex ?? "#d9d3c7";
+    const colorImage = matched?.images?.[0];
+    return [{ ...l, product, colorHex, colorImage, lineTotal: product.price * l.qty, lineMrp: product.mrp * l.qty }];
   });
   const subtotal = priced.reduce((a, b) => a + b.lineTotal, 0);
   const mrpTotal = priced.reduce((a, b) => a + b.lineMrp, 0);
