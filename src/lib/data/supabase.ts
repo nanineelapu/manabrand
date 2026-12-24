@@ -248,7 +248,7 @@ const listBy = async (col: string, asc: boolean, n: number, extra?: (q: any) => 
   if (extra) q = extra(q);
   return (ok(await q.order(col, { ascending: asc }).limit(n), []) as any[]).map(mapProduct);
 };
-export const getNewArrivals = (n = 8) => cachedQuery(`new_arrivals_${n}`, 30_000, () => listBy("created_at", false, n, (q) => q.contains("badges", ["new"])));
+export const getNewArrivals = (n = 8) => cachedQuery(`new_arrivals_${n}`, 30_000, () => listBy("created_at", false, n));
 export const getTrending = (n = 8) => cachedQuery(`trending_${n}`, 30_000, () => listBy("sold_count", false, n));
 export const getOnSale = (n = 8) => cachedQuery(`on_sale_${n}`, 30_000, () => listBy("discount_pct", false, n));
 export async function getRelated(p: Product, n = 8) {
