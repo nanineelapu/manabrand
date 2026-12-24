@@ -173,7 +173,7 @@ export function BuyBox({ product, sellerName, sellerSlug }: { product: Product; 
                     className={cn("relative aspect-[3/4] w-14 overflow-hidden rounded-lg border-2 transition-all sm:w-16", i === color ? "border-primary shadow-sm" : "border-line opacity-75 hover:opacity-100 hover:border-line-strong")}>
                     <ProductImage photo={product.photo} seed={product.id} color={col.hex} src={col.images[0]} className="[&_img]:!object-cover" rounded={false} />
                   </button>
-                  <span className={cn("text-[10px] leading-tight sm:text-[11px]", i === color ? "font-semibold text-fg" : "text-muted")}>{col.name}</span>
+                  <span className={cn("text-[10px] leading-tight sm:text-[11px]", i === color ? "font-semibold text-fg" : "text-muted")}>{col.name}{col.price != null && col.price !== product.price ? ` · ₹${col.price}` : ""}</span>
                 </div>
               ))}
             </div>

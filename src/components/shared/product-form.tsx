@@ -5,7 +5,7 @@
 import { catTitle } from "@/lib/fashion";
 import { useRouter } from "next/navigation";
 import { useMemo, useRef, useState } from "react";
-import { ImagePlus, Plus, Star, Trash2, X } from "lucide-react";
+import { ImagePlus, Palette, Plus, Star, Trash2, X } from "lucide-react";
 import { ProductImage } from "@/components/brand/product-image";
 import { Panel } from "@/components/shared/blocks";
 import { Button } from "@/components/ui/button";
@@ -84,6 +84,7 @@ export function ProductForm({
   const [photoColor, setPhotoColor] = useState<string | undefined>(undefined);
   const fileRef = useRef<HTMLInputElement>(null);
   const photoCount = saved.length + fresh.length + urlPhotos.length;
+  const [customColor, setCustomColor] = useState({ name: "", hex: "#888888", open: false });
   const [errs, setErrs] = useState<Record<string, string>>({});
   const [saving, setSaving] = useState(false);
   const set = (k: keyof typeof v, val: string | boolean) => { setV((p) => ({ ...p, [k]: val })); setErrs((e) => ({ ...e, [k]: "" })); };
@@ -269,7 +270,23 @@ export function ProductForm({
               <div className="flex flex-wrap gap-2">
                 {colors.map((c) => <span key={c.name} className="inline-flex h-9 items-center gap-2 rounded-full border border-line-strong bg-card pl-2 pr-1 text-[13px]"><span className="size-5 rounded-full border border-black/10" style={{ background: c.hex }} />{c.name}<button type="button" aria-label={`Remove ${c.name}`} onClick={() => setColors(colors.filter((x) => x.name !== c.name))} className="grid size-7 place-items-center rounded-full hover:bg-bg-subtle"><X className="size-3.5" /></button></span>)}
               </div>
-              <div className="mt-3 flex flex-wrap gap-2" aria-label="Quick-add colours">{swatches.filter((s) => !colors.some((c) => c.name === s.name)).map((s) => <button type="button" key={s.name} onClick={() => addColor(s)} title={`Add ${s.name}`} className="inline-flex h-8 items-center gap-1.5 rounded-full border border-dashed border-line-strong pl-1.5 pr-3 text-xs text-muted hover:bg-bg-subtle"><span className="size-4 rounded-full border border-black/10" style={{ background: s.hex }} /><Plus className="size-3" />{s.name}</button>)}</div>
+              <div className="mt-3 flex flex-wrap gap-2" aria-label="Quick-add colours">
+                {swatches.filter((s) => !colors.some((c) => c.name === s.name)).map((s) => <button type="button" key={s.name} onClick={() => addColor(s)} title={`Add ${s.name}`} className="inline-flex h-8 items-center gap-1.5 rounded-full border border-dashed border-line-strong pl-1.5 pr-3 text-xs text-muted hover:bg-bg-subtle"><span className="size-4 rounded-full border border-black/10" style={{ background: s.hex }} /><Plus className="size-3" />{s.name}</button>)}
+                <button type="button" onClick={() => setCustomColor((c) => ({ ...c, open: !c.open }))} className="inline-flex h-8 items-center gap-1.5 rounded-full border border-dashed border-primary pl-2 pr-3 text-xs font-medium text-primary hover:bg-primary/5"><Palette className="size-3.5" /> Custom colour</button>
+              </div>
+              {customColor.open && (
+                <div className="mt-3 flex flex-wrap items-end gap-3 rounded-ctl border border-line bg-bg-subtle p-3">
+                  <Field label="Colour name" htmlFor="cc-name" className="flex-1"><Input id="cc-name" value={customColor.name} onChange={(e) => setCustomColor({ ...customColor, name: e.target.value })} placeholder="e.g. Sky Blue" /></Field>
+                  <div className="flex flex-col gap-1">
+                    <label htmlFor="cc-hex" className="text-xs font-medium">Hex</label>
+                    <div className="flex items-center gap-2">
+                      <input id="cc-hex" type="color" value={customColor.hex} onChange={(e) => setCustomColor({ ...customColor, hex: e.target.value })} className="size-9 cursor-pointer rounded-lg border border-line-strong" />
+                      <span className="text-xs text-muted tabular">{customColor.hex}</span>
+                    </div>
+                  </div>
+                  <Button type="button" size="sm" onClick={() => { const name = customColor.name.trim(); if (!name) { toast.error("Give the colour a name"); return; } if (colors.some((c) => c.name === name)) { toast.error("That colour already exists"); return; } addColor(pc(name, customColor.hex)); setCustomColor({ name: "", hex: "#888888", open: false }); }}>Add</Button>
+                </div>
+              )}
               {colors.length > 0 && (
                 <div className="mt-4 space-y-2">
                   <p className="text-[13px] font-medium">Per-variant pricing <span className="font-normal text-muted">— leave blank to use the product price</span></p>
