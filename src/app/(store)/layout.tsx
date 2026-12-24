@@ -12,6 +12,7 @@ import { CartGuard } from "@/components/store/cart-guard";
 import { DeferredOverlays } from "@/components/store/deferred-overlays";
 import { Toaster } from "@/components/ui/toaster";
 import { getPublicCoupons, getCategories, getSubcategoryMap, getTrendingSearches, getStoreProductsLite } from "@/lib/data";
+import { groupOf } from "@/lib/fashion";
 
 /** Public pages are cached and refreshed in the background every minute; admin edits refresh them at once (see clearDataCache). */
 export const revalidate = 60;
@@ -25,7 +26,12 @@ export default async function StoreLayout({ children }: LayoutProps<"/">) {
     getStoreProductsLite(),
     Promise.all([getSiteContent(), getNavContent()]),
   ]);
-  const headerItems = resolveHeader(navContent, categories, subs);
+  // the menu only lists Men / Women categories and sub-categories that have at least one live product
+  const live = new Map<string, Set<string>>();
+  for (const p of lite) { if (!live.has(p.category)) live.set(p.category, new Set()); live.get(p.category)!.add(p.sub); }
+  const navCategories = categories.filter((c) => !groupOf(c.slug) || live.has(c.slug));
+  const navSubs = Object.fromEntries(Object.entries(subs).map(([slug, list]) => [slug, list.filter((label) => live.get(slug)?.has(label))]));
+  const headerItems = resolveHeader(navContent, navCategories, navSubs);
   const couponLite: CouponLite[] = coupons
     .filter((c) => c.status === "active")
     .map(({ code, description, type, value, minOrder, maxDiscount }) => ({
