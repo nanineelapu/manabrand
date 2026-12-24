@@ -29,6 +29,7 @@ const labelFor = (sizes: string[]) => {
 };
 const MAX_PHOTOS = 6;
 type NewPhoto = { key: string; file: File; preview: string };
+type UrlPhoto = { key: string; url: string };
 const SWATCHES: ProductColor[] = [{ name: "Vermilion", hex: "#cc4a33" }, { name: "Indigo", hex: "#34478f" }, { name: "Marigold", hex: "#e09a1f" }, { name: "Forest", hex: "#2f6b4f" }, { name: "Ink Black", hex: "#2a2420" }, { name: "Ivory", hex: "#eee3d0" }, { name: "Dusty Rose", hex: "#c98a8a" }, { name: "Teal", hex: "#2a7f84" }];
 
 export function ProductForm({
@@ -47,8 +48,10 @@ export function ProductForm({
   const [saved, setSaved] = useState<{ id: string; url: string }[]>(() => (product?.images ?? []).map((url, i) => ({ id: product?.imageIds?.[i] ?? "", url })).filter((x) => x.id));
   const [removed, setRemoved] = useState<string[]>([]);
   const [fresh, setFresh] = useState<NewPhoto[]>([]);
+  const [urlPhotos, setUrlPhotos] = useState<UrlPhoto[]>([]);
+  const [urlInput, setUrlInput] = useState("");
   const fileRef = useRef<HTMLInputElement>(null);
-  const photoCount = saved.length + fresh.length;
+  const photoCount = saved.length + fresh.length + urlPhotos.length;
   const [errs, setErrs] = useState<Record<string, string>>({});
   const [saving, setSaving] = useState(false);
   const set = (k: keyof typeof v, val: string | boolean) => { setV((p) => ({ ...p, [k]: val })); setErrs((e) => ({ ...e, [k]: "" })); };
@@ -74,6 +77,15 @@ export function ProductForm({
   };
   const dropSaved = (id: string) => { setSaved((l) => l.filter((x) => x.id !== id)); setRemoved((l) => [...l, id]); };
   const dropFresh = (key: string) => setFresh((l) => { const f = l.find((x) => x.key === key); if (f) URL.revokeObjectURL(f.preview); return l.filter((x) => x.key !== key); });
+  const addUrl = () => {
+    const u = urlInput.trim();
+    if (!u) return;
+    try { new URL(u); } catch { toast.error("Enter a valid URL"); return; }
+    if (photoCount >= MAX_PHOTOS) { toast.info(`Only ${MAX_PHOTOS} photos per product`); return; }
+    setUrlPhotos((l) => [...l, { key: crypto.randomUUID(), url: u }]);
+    setUrlInput("");
+  };
+  const dropUrl = (key: string) => setUrlPhotos((l) => l.filter((x) => x.key !== key));
 
   const submit = async (publish: boolean) => {
     const er: Record<string, string> = {};
@@ -98,10 +110,13 @@ export function ProductForm({
       if (!res.ok) { toast.error(res.error ?? "Couldn’t save the product"); setSaving(false); return; }
       // photos go straight from the browser to Storage (folder = owning store), then get attached to the product
       const owner = role === "admin" ? v.seller : sellerId;
+      const allNewUrls: string[] = [];
       if (fresh.length && owner) {
-        const urls: string[] = [];
-        for (const f of fresh) urls.push(await uploadPublicImage("product-images", `${owner}/${res.id}/${crypto.randomUUID()}.${fileExt(f.file)}`, f.file));
-        const att = await addProductImages(res.id, urls);
+        for (const f of fresh) allNewUrls.push(await uploadPublicImage("product-images", `${owner}/${res.id}/${crypto.randomUUID()}.${fileExt(f.file)}`, f.file));
+      }
+      for (const u of urlPhotos) allNewUrls.push(u.url);
+      if (allNewUrls.length) {
+        const att = await addProductImages(res.id, allNewUrls);
         if (!att.ok) toast.error(att.error ?? "Product saved, but photos couldn’t be attached");
       }
       for (const id of removed) await removeProductImage(id);
@@ -159,6 +174,14 @@ export function ProductForm({
                 <button type="button" aria-label="Remove new photo" onClick={() => dropFresh(p.key)} className="absolute right-1.5 top-1.5 grid size-7 place-items-center bg-white/90 opacity-100 shadow md:opacity-0 md:group-hover:opacity-100"><X className="size-3.5" /></button>
               </div>
             ))}
+            {urlPhotos.map((p, i) => (
+              <div key={p.key} className="group relative aspect-[3/4] overflow-hidden border border-line">
+                <img src={p.url} alt="" className="size-full object-cover" onError={(e) => { (e.target as HTMLImageElement).src = ""; }} />
+                {saved.length + fresh.length + i === 0 && <span className="absolute left-1.5 top-1.5 inline-flex items-center gap-1 bg-ink px-2 py-0.5 text-[10px] font-semibold text-white"><Star className="size-3 fill-current" /> Cover</span>}
+                <span className="absolute bottom-1.5 left-1.5 bg-primary px-1.5 py-0.5 text-[10px] font-semibold text-primary-fg">URL</span>
+                <button type="button" aria-label="Remove URL photo" onClick={() => dropUrl(p.key)} className="absolute right-1.5 top-1.5 grid size-7 place-items-center bg-white/90 opacity-100 shadow md:opacity-0 md:group-hover:opacity-100"><X className="size-3.5" /></button>
+              </div>
+            ))}
             {photoCount < MAX_PHOTOS && (
               <button type="button" onClick={() => fileRef.current?.click()} className="grid aspect-[3/4] place-items-center border-2 border-dashed border-line-strong text-muted transition-colors hover:bg-bg-subtle">
                 <span className="flex flex-col items-center gap-1.5 text-xs font-medium"><ImagePlus className="size-6" />Add photo</span>
@@ -166,7 +189,11 @@ export function ProductForm({
             )}
           </div>
           <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp" multiple className="sr-only" aria-label="Choose product photos" onChange={(e) => pick(e.target.files)} />
-          <p className="mt-3 text-xs text-muted">JPG, PNG or WebP up to 5 MB. Use bright, natural-light photos on a plain background — the first photo is the cover. {isSupabaseConfigured() ? "" : "(Uploads are saved once Supabase is connected.)"}</p>
+          <div className="mt-3 flex gap-2">
+            <Input value={urlInput} onChange={(e) => setUrlInput(e.target.value)} placeholder="Paste image URL (https://…)" className="flex-1" onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); addUrl(); } }} />
+            <Button type="button" variant="outline" size="sm" onClick={addUrl} disabled={photoCount >= MAX_PHOTOS}>Add URL</Button>
+          </div>
+          <p className="mt-2 text-xs text-muted">Upload files or paste image URLs — both work. The first photo is the cover. {isSupabaseConfigured() ? "" : "(Uploads are saved once Supabase is connected.)"}</p>
         </Panel>
 
         <Panel title="Pricing">
@@ -234,7 +261,7 @@ export function ProductForm({
         <div className="sticky top-24 space-y-3">
           <p className="text-xs font-semibold uppercase tracking-[0.12em] text-muted">Storefront preview</p>
           <div className="rounded-card border border-line bg-card p-3 shadow-card">
-            <div className="aspect-[3/4] overflow-hidden rounded-ctl">{fresh[0] && saved.length === 0 ? <img src={fresh[0].preview} alt="" className="size-full object-cover" /> : <ProductImage photo={sil} src={saved[0]?.url} color={colors[0]?.hex ?? "#cc4a33"} />}</div>
+            <div className="aspect-[3/4] overflow-hidden rounded-ctl">{fresh[0] && saved.length === 0 ? <img src={fresh[0].preview} alt="" className="size-full object-cover" /> : urlPhotos[0] && saved.length === 0 && fresh.length === 0 ? <img src={urlPhotos[0].url} alt="" className="size-full object-cover" /> : <ProductImage photo={sil} src={saved[0]?.url} color={colors[0]?.hex ?? "#cc4a33"} />}</div>
             <div className="px-1 pb-1 pt-3"><p className="truncate text-[15px] font-medium">{v.name || "Product name"}</p><Price price={price || 0} mrp={mrp || undefined} className="mt-1" />
               <div className="mt-2 flex gap-1">{colors.map((c) => <span key={c.name} className="size-3.5 rounded-full border border-black/10" style={{ background: c.hex }} />)}</div></div>
           </div>
