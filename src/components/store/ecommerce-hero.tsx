@@ -34,6 +34,46 @@ const photoProps = (s: HeroSlide) => ({ src: urlAt(s, 1024), srcSet: WIDTHS.map(
 
 const AUTOPLAY_MS = 6000;
 
+/** Where the one-line caption sits on each photo slide on desktop — it moves around so the carousel doesn't feel static.
+ *  Phones always use the bottom-left, just above the dots. Each property appears once per spot so nothing conflicts. */
+const SPOTS = [
+  "lg:bottom-[24%] lg:top-auto lg:left-[7%] lg:right-auto lg:items-start lg:text-left",
+  "lg:top-[30%] lg:bottom-auto lg:right-[7%] lg:left-auto lg:items-end lg:text-right",
+  "lg:top-[30%] lg:bottom-auto lg:left-[7%] lg:right-auto lg:items-start lg:text-left",
+  "lg:bottom-[24%] lg:top-auto lg:right-[7%] lg:left-auto lg:items-end lg:text-right",
+];
+
+/** The special word(s) in vivid pink, the rest white. */
+function Emph({ text, word }: { text: string; word?: string }) {
+  const at = word ? text.indexOf(word) : -1;
+  if (at < 0) return <>{text}</>;
+  return <>{text.slice(0, at)}<span className="text-[#ff2a85]">{word}</span>{text.slice(at + word!.length)}</>;
+}
+
+/** One line of text on a photo slide. Desktop: the headline on a single line. Phones: the short sub-headline (or the headline). */
+function SlideCaption({ s, k, active }: { s: HeroSlide; k: number; active: boolean }) {
+  const oneLine = s.headline.replace(/\s*\r?\n\s*/g, " ").trim();
+  // phones are narrow: take whichever of the short sub-headline / the headline is shorter so it stays on one line
+  const short = s.subtitleShort?.trim() ?? "";
+  const useShort = short !== "" && (oneLine === "" || short.length <= oneLine.length);
+  const phoneText = useShort ? short : oneLine;
+  const phoneWord = useShort ? s.subtitleHighlight : s.headlineEmphasis;
+  if (!oneLine && !phoneText) return null;
+  return (
+    <div className={cn(
+      "pointer-events-none absolute bottom-14 left-4 right-4 flex flex-col gap-2 transition-all duration-700 ease-out motion-reduce:transition-none",
+      SPOTS[(k - 1) % SPOTS.length],
+      active ? "translate-y-0 opacity-100 delay-500" : "translate-y-3 opacity-0",
+    )}>
+      <span aria-hidden className="h-[3px] w-10 rounded-full bg-[#ff2a85]" />
+      <p className="font-black leading-tight tracking-[-0.03em] text-white [text-shadow:0_2px_14px_rgb(0_0_0/0.55)]">
+        <span className="text-[clamp(17px,5.2vw,24px)] lg:hidden"><Emph text={phoneText} word={phoneWord} /></span>
+        <span className="hidden whitespace-nowrap text-[clamp(28px,3vw,48px)] lg:inline"><Emph text={oneLine || phoneText} word={s.headlineEmphasis} /></span>
+      </p>
+    </div>
+  );
+}
+
 export function EcommerceHero({
   slides, categories, dealBox,
 }: {
@@ -92,6 +132,8 @@ export function EcommerceHero({
                       </picture>
                     </div>
                     <div aria-hidden className="absolute inset-0 -z-10 bg-black/35" />
+                    <div aria-hidden className="absolute inset-x-0 bottom-0 -z-10 h-2/5 bg-gradient-to-t from-black/60 to-transparent lg:hidden" />
+                    <SlideCaption s={s} k={k} active={active} />
                   </>
                 )}
               </div>
