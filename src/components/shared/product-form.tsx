@@ -30,7 +30,21 @@ const labelFor = (sizes: string[]) => {
 const MAX_PHOTOS = 6;
 type NewPhoto = { key: string; file: File; preview: string; colorName?: string };
 type UrlPhoto = { key: string; url: string; colorName?: string };
-const SWATCHES: ProductColor[] = [{ name: "Vermilion", hex: "#cc4a33", images: [], imageIds: [] }, { name: "Indigo", hex: "#34478f", images: [], imageIds: [] }, { name: "Marigold", hex: "#e09a1f", images: [], imageIds: [] }, { name: "Forest", hex: "#2f6b4f", images: [], imageIds: [] }, { name: "Ink Black", hex: "#2a2420", images: [], imageIds: [] }, { name: "Ivory", hex: "#eee3d0", images: [], imageIds: [] }, { name: "Dusty Rose", hex: "#c98a8a", images: [], imageIds: [] }, { name: "Teal", hex: "#2a7f84", images: [], imageIds: [] }];
+const pc = (name: string, hex: string): ProductColor => ({ name, hex, images: [], imageIds: [] });
+const COLOR_PRESETS: Record<string, ProductColor[]> = {
+  jeans: [pc("Black", "#1f1f22"), pc("Dark Blue", "#1e2d4a"), pc("Mid Blue", "#4a6fa5"), pc("Light Blue", "#7fa6d1"), pc("Grey", "#6b6e73"), pc("Ice Blue", "#a3c1d9"), pc("Charcoal", "#45464a"), pc("White", "#f3f0ea"), pc("Khaki", "#a89070"), pc("Olive", "#5c5c32")],
+  shirt: [pc("White", "#f3f0ea"), pc("Light Blue", "#7fa6d1"), pc("Navy", "#1e2d4a"), pc("Black", "#1f1f22"), pc("Pink", "#d9a0a0"), pc("Sage Green", "#8ba88c"), pc("Lavender", "#9b8ec4"), pc("Cream", "#eee3d0"), pc("Sky Blue", "#a8c8e8"), pc("Olive", "#5c5c32"), pc("Charcoal", "#45464a"), pc("Maroon", "#7d2335")],
+  tee: [pc("Black", "#1f1f22"), pc("White", "#f3f0ea"), pc("Navy", "#1e2d4a"), pc("Grey Melange", "#b0b0b0"), pc("Olive", "#5c5c32"), pc("Charcoal", "#45464a"), pc("Dusty Pink", "#c98a8a"), pc("Mustard", "#c9952b"), pc("Teal", "#2a7f84"), pc("Maroon", "#7d2335"), pc("Cream", "#eee3d0"), pc("Sky Blue", "#7fa6d1")],
+  kurta: [pc("Vermilion", "#cc4a33"), pc("Indigo", "#34478f"), pc("Marigold", "#e09a1f"), pc("Teal", "#2a7f84"), pc("Ivory", "#eee3d0"), pc("Maroon", "#7d2335"), pc("Forest", "#2f6b4f"), pc("Dusty Rose", "#c98a8a"), pc("Gold", "#d4a94f"), pc("Royal Blue", "#2a5db0"), pc("Plum", "#6e3a5c"), pc("Peach", "#e8b89d")],
+  saree: [pc("Red", "#c0392b"), pc("Maroon", "#7d2335"), pc("Navy", "#1e2d4a"), pc("Gold", "#d4a94f"), pc("Emerald", "#0f6b52"), pc("Ivory", "#eee3d0"), pc("Magenta", "#b03a7a"), pc("Royal Blue", "#2a5db0"), pc("Plum", "#6e3a5c"), pc("Peach", "#e8b89d"), pc("Teal", "#2a7f84"), pc("Pink", "#d9a0a0")],
+  dress: [pc("Black", "#1f1f22"), pc("White", "#f3f0ea"), pc("Red", "#c0392b"), pc("Navy", "#1e2d4a"), pc("Dusty Rose", "#c98a8a"), pc("Emerald", "#0f6b52"), pc("Floral", "#d9a0a0"), pc("Lavender", "#9b8ec4"), pc("Cream", "#eee3d0"), pc("Wine", "#722f37"), pc("Sage", "#8ba88c"), pc("Blush Pink", "#e8b8b8")],
+  sneaker: [pc("White", "#f3f0ea"), pc("Black", "#1f1f22"), pc("Grey", "#7b8089"), pc("Navy", "#1e2d4a"), pc("Olive", "#5c5c32"), pc("Tan", "#a8764a"), pc("Red", "#c0392b"), pc("Blue", "#2a5db0")],
+};
+const DEFAULT_SWATCHES = [pc("Black", "#1f1f22"), pc("White", "#f3f0ea"), pc("Navy", "#1e2d4a"), pc("Grey", "#6b6e73"), pc("Olive", "#5c5c32"), pc("Cream", "#eee3d0"), pc("Maroon", "#7d2335"), pc("Teal", "#2a7f84")];
+const getSwatches = (catSlug: string, categories: Category[]) => {
+  const photo = categories.find((c) => c.slug === catSlug)?.photo;
+  return (photo && COLOR_PRESETS[photo]) ?? DEFAULT_SWATCHES;
+};
 
 export function ProductForm({
   product, categories, subcategories, base, role, sellers, sellerId, canPublish = false,
@@ -41,7 +55,8 @@ export function ProductForm({
     price: product?.price?.toString() ?? "", mrp: product?.mrp?.toString() ?? "", gst: "5", live: product ? product.status === "active" : false,
     seller: product?.sellerId ?? sellers?.[0]?.id ?? "", featured: product?.badges.includes("bestseller") ?? false,
   });
-  const [colors, setColors] = useState<ProductColor[]>(product?.colors ?? [SWATCHES[0]]);
+  const swatches = getSwatches(v.cat, categories);
+  const [colors, setColors] = useState<ProductColor[]>(product?.colors ?? [swatches[0]]);
   const [sizes, setSizes] = useState<string[]>(product?.sizes ?? []);
   const [stock, setStock] = useState<Record<string, string>>(Object.fromEntries(Object.entries(product?.stock ?? {}).map(([k, n]) => [k, String(n)])));
   // photos: per-color saved ones + fresh files + url photos
@@ -254,7 +269,7 @@ export function ProductForm({
               <div className="flex flex-wrap gap-2">
                 {colors.map((c) => <span key={c.name} className="inline-flex h-9 items-center gap-2 rounded-full border border-line-strong bg-card pl-2 pr-1 text-[13px]"><span className="size-5 rounded-full border border-black/10" style={{ background: c.hex }} />{c.name}<button type="button" aria-label={`Remove ${c.name}`} onClick={() => setColors(colors.filter((x) => x.name !== c.name))} className="grid size-7 place-items-center rounded-full hover:bg-bg-subtle"><X className="size-3.5" /></button></span>)}
               </div>
-              <div className="mt-3 flex flex-wrap gap-2" aria-label="Quick-add colours">{SWATCHES.filter((s) => !colors.some((c) => c.name === s.name)).map((s) => <button type="button" key={s.name} onClick={() => addColor(s)} title={`Add ${s.name}`} className="inline-flex h-8 items-center gap-1.5 rounded-full border border-dashed border-line-strong pl-1.5 pr-3 text-xs text-muted hover:bg-bg-subtle"><span className="size-4 rounded-full border border-black/10" style={{ background: s.hex }} /><Plus className="size-3" />{s.name}</button>)}</div>
+              <div className="mt-3 flex flex-wrap gap-2" aria-label="Quick-add colours">{swatches.filter((s) => !colors.some((c) => c.name === s.name)).map((s) => <button type="button" key={s.name} onClick={() => addColor(s)} title={`Add ${s.name}`} className="inline-flex h-8 items-center gap-1.5 rounded-full border border-dashed border-line-strong pl-1.5 pr-3 text-xs text-muted hover:bg-bg-subtle"><span className="size-4 rounded-full border border-black/10" style={{ background: s.hex }} /><Plus className="size-3" />{s.name}</button>)}</div>
             </div>
 
             <div>
