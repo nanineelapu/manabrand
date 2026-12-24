@@ -28,6 +28,14 @@ const labelFor = (sizes: string[]) => {
   const g = Object.entries(SIZE_PRESETS).find(([, list]) => sizes.length > 0 && sizes.every((s) => list.includes(s)));
   return (g && OPTION_LABEL[g[0]]) || "Size";
 };
+/** First `max` characters of `text`, ending on a whole word. */
+const clip = (text: string, max: number) => {
+  const t = text.trim().replace(/\s+/g, " ");
+  if (t.length <= max) return t;
+  const cut = t.slice(0, max);
+  const sp = cut.lastIndexOf(" ");
+  return (sp > max * 0.6 ? cut.slice(0, sp) : cut).replace(/[\s,;:–-]+$/, "");
+};
 const MAX_PHOTOS_PER_COLOR = 4;
 const MAX_PHOTOS = 24;
 type NewPhoto = { key: string; file: File; preview: string; colorName?: string };
@@ -221,8 +229,8 @@ export function ProductForm({
               <p className="text-[13px] font-semibold">Search appearance (SEO)</p>
               <p className="mt-0.5 text-xs text-muted">How this product looks on Google. Leave empty to use the product name and description.</p>
               <div className="mt-3 space-y-3">
-                <Field label="Page title" htmlFor="seo-t" hint={`${v.seoTitle.length}/70 characters`}><Input id="seo-t" maxLength={70} value={v.seoTitle} onChange={(e) => set("seoTitle", e.target.value)} placeholder={v.name || "Product name"} /></Field>
-                <Field label="Page description" htmlFor="seo-d" hint={`${v.seoDescription.length}/170 characters`}><Textarea id="seo-d" rows={2} maxLength={170} value={v.seoDescription} onChange={(e) => set("seoDescription", e.target.value)} placeholder={v.description.slice(0, 120)} /></Field>
+                <Field label="Page title" htmlFor="seo-t" hint={`${v.seoTitle.length}/70 characters${!v.seoTitle && v.name ? " · press Tab to use the suggestion" : ""}`}><Input id="seo-t" maxLength={70} value={v.seoTitle} onChange={(e) => set("seoTitle", e.target.value)} placeholder={v.name || "Product name"} tabFill={clip(v.name, 70)} /></Field>
+                <Field label="Page description" htmlFor="seo-d" hint={`${v.seoDescription.length}/170 characters${!v.seoDescription && v.description.trim() ? " · press Tab to use the suggestion" : ""}`}><Textarea id="seo-d" rows={3} maxLength={170} value={v.seoDescription} onChange={(e) => set("seoDescription", e.target.value)} placeholder={clip(v.description, 160)} tabFill={clip(v.description, 160)} /></Field>
                 <div className="rounded-lg bg-bg-subtle p-3 text-sm"><p className="truncate font-medium text-[#1a0dab]">{v.seoTitle || v.name || "Product name"} · ManaBrand</p><p className="truncate text-xs text-success">manabrand.vercel.app › product</p><p className="line-clamp-2 text-[13px] text-muted">{v.seoDescription || v.description || "Description appears here."}</p></div>
               </div>
             </div>
