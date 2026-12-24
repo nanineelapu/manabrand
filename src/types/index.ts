@@ -17,7 +17,7 @@ export interface Category {
   productCount: number;
 }
 
-export interface ProductColor { name: string; hex: string; images: string[]; imageIds: string[] }
+export interface ProductColor { name: string; hex: string; images: string[]; imageIds: string[]; price?: number; mrp?: number }
 
 export interface Product {
   id: string;

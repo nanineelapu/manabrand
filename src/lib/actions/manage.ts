@@ -150,7 +150,7 @@ export async function decideReturn(returnId: string, status: "approved" | "rejec
 /* ================================================================ products */
 export interface ProductInput {
   id?: string; name: string; categorySlug: string; subcategory?: string; description: string; material?: string;
-  price: number; mrp: number; optionLabel: string; colors: { name: string; hex: string }[]; options: { value: string; stock: number }[];
+  price: number; mrp: number; optionLabel: string; colors: { name: string; hex: string; price?: number; mrp?: number }[]; options: { value: string; stock: number }[];
   publish: boolean; sellerId?: string; featured?: boolean; seoTitle?: string; seoDescription?: string;
 }
 
@@ -206,19 +206,30 @@ export async function saveProduct(input: ProductInput): Promise<Result<{ id: str
       id = (data as { id: string }).id;
     }
 
-    // colours & options: delete-then-insert (avoids upsert constraint issues)
-    const colors = input.colors.slice(0, 20).map((c, i) => ({ product_id: id, name: clampStr(c.name, 30), hex: /^#[0-9a-f]{6}$/i.test(c.hex) ? c.hex : "#d9d3c7", sort: i }));
+    // colours: upsert by name so product_images.color_id links survive edits
+    const wantedColors = input.colors.slice(0, 20).map((c, i) => ({ name: clampStr(c.name, 30), hex: /^#[0-9a-f]{6}$/i.test(c.hex) ? c.hex : "#d9d3c7", sort: i, price: c.price != null && c.price > 0 ? Math.floor(c.price) : null, mrp: c.mrp != null && c.mrp > 0 ? Math.floor(c.mrp) : null }));
+    const { data: existingColors } = await supabase.from("product_colors").select("id, name").eq("product_id", id);
+    const existing = (existingColors ?? []) as { id: string; name: string }[];
+    const existingByName = new Map(existing.map((c) => [c.name, c.id]));
+    const wantedNames = new Set(wantedColors.map((c) => c.name));
+    const toDelete = existing.filter((c) => !wantedNames.has(c.name)).map((c) => c.id);
+    if (toDelete.length) await supabase.from("product_colors").delete().in("id", toDelete);
+    for (const c of wantedColors) {
+      const eid = existingByName.get(c.name);
+      if (eid) {
+        const { error } = await supabase.from("product_colors").update({ hex: c.hex, sort: c.sort, price: c.price, mrp: c.mrp }).eq("id", eid);
+        if (error) return { ok: false, error: `Colours: ${friendly(error.message)}` };
+      } else {
+        const { error } = await supabase.from("product_colors").insert({ product_id: id, ...c });
+        if (error) return { ok: false, error: `Colours: ${friendly(error.message)}` };
+      }
+    }
+
+    // options: delete-then-insert (no FK dependencies)
     const options = input.options.slice(0, 40).map((o, i) => ({ product_id: id, value: clampStr(o.value, 30), stock: Math.max(0, Math.floor(o.stock)), sort: i }));
-    await Promise.all([
-      supabase.from("product_colors").delete().eq("product_id", id),
-      supabase.from("product_options").delete().eq("product_id", id),
-    ]);
-    const [c1, o1] = await Promise.all([
-      supabase.from("product_colors").insert(colors),
-      supabase.from("product_options").insert(options),
-    ]);
-    if (c1.error) return { ok: false, error: `Colours: ${friendly(c1.error.message)}` };
-    if (o1.error) return { ok: false, error: `Options: ${friendly(o1.error.message)}` };
+    await supabase.from("product_options").delete().eq("product_id", id);
+    const { error: o1Error } = await supabase.from("product_options").insert(options);
+    if (o1Error) return { ok: false, error: `Options: ${friendly(o1Error.message)}` };
 
     void notifyRestock(id!);
     bust("/admin", "/seller", "/shop", "/product");

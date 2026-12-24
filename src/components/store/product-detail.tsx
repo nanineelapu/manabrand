@@ -115,8 +115,10 @@ export function BuyBox({ product, sellerName, sellerSlug }: { product: Product; 
   const [guide, setGuide] = useState(false);
   const [pin, setPin] = useState(""); const [pinMsg, setPinMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const sizeRef = useRef<HTMLDivElement>(null);
-  const off = discountPct(product.price, product.mrp);
   const c = product.colors[color];
+  const activePrice = c.price ?? product.price;
+  const activeMrp = c.mrp ?? product.mrp;
+  const off = discountPct(activePrice, activeMrp);
 
   const commit = (goCheckout: boolean) => {
     if (!size) {
@@ -154,9 +156,9 @@ export function BuyBox({ product, sellerName, sellerSlug }: { product: Product; 
           {product.reviewCount > 0 && <a href="#reviews" className="shrink-0"><Rating value={product.rating} count={product.reviewCount} size="sm" className="sm:text-sm" /></a>}
           {product.badges.includes("bestseller") && <span className="rounded-full bg-gold-100 px-2 py-0.5 text-[11px] font-semibold text-ink sm:text-xs">Bestseller</span>}
         </div>
-        <div className="mt-2.5 sm:mt-4"><Price price={product.price} mrp={product.mrp} size="lg" className="sm:text-2xl" /></div>
-        <p className="mt-0.5 text-xs text-muted">Inclusive of all taxes{off ? ` · You save ${formatINR(product.mrp - product.price)}` : ""}</p>
-        <PricePerks productId={product.id} price={product.price} />
+        <div className="mt-2.5 sm:mt-4"><Price price={activePrice} mrp={activeMrp} size="lg" className="sm:text-2xl" /></div>
+        <p className="mt-0.5 text-xs text-muted">Inclusive of all taxes{off ? ` · You save ${formatINR(activeMrp - activePrice)}` : ""}</p>
+        <PricePerks productId={product.id} price={activePrice} />
       </div>
 
       {/* colour — image swatches when photos exist, plain circles otherwise */}
@@ -244,18 +246,18 @@ export function BuyBox({ product, sellerName, sellerSlug }: { product: Product; 
       </Sheet>
 
       {/* Mobile sticky CTA — tab bar is hidden on product pages so these never stack */}
-      <StickyCta product={product} onAdd={() => commit(false)} onBuy={() => commit(true)} />
+      <StickyCta price={activePrice} mrp={activeMrp} onAdd={() => commit(false)} onBuy={() => commit(true)} />
     </div>
   );
 }
 
-function StickyCta({ product, onAdd, onBuy }: { product: Product; onAdd: () => void; onBuy: () => void }) {
+function StickyCta({ price, mrp, onAdd, onBuy }: { price: number; mrp: number; onAdd: () => void; onBuy: () => void }) {
   return (
     <div className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-card/97 px-4 py-3.5 pb-[max(0.875rem,env(safe-area-inset-bottom))] shadow-[0_-6px_20px_rgb(26_22_19/0.06)] backdrop-blur md:hidden">
       <div className="mx-auto flex max-w-md items-center gap-3">
         <div className="min-w-0 shrink-0">
-          <p className="text-lg font-bold leading-none tabular">{formatINR(product.price)}</p>
-          {product.mrp > product.price && <p className="mt-1 text-[13px] text-subtle line-through tabular">{formatINR(product.mrp)}</p>}
+          <p className="text-lg font-bold leading-none tabular">{formatINR(price)}</p>
+          {mrp > price && <p className="mt-1 text-[13px] text-subtle line-through tabular">{formatINR(mrp)}</p>}
         </div>
         <Button onClick={onAdd} variant="outline" className="h-12 flex-1 rounded-full text-[15px] font-bold">Add to bag</Button>
         <Button onClick={onBuy} variant="accent" className="h-12 flex-1 rounded-full text-[15px] font-bold">Buy now</Button>

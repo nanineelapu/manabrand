@@ -270,6 +270,23 @@ export function ProductForm({
                 {colors.map((c) => <span key={c.name} className="inline-flex h-9 items-center gap-2 rounded-full border border-line-strong bg-card pl-2 pr-1 text-[13px]"><span className="size-5 rounded-full border border-black/10" style={{ background: c.hex }} />{c.name}<button type="button" aria-label={`Remove ${c.name}`} onClick={() => setColors(colors.filter((x) => x.name !== c.name))} className="grid size-7 place-items-center rounded-full hover:bg-bg-subtle"><X className="size-3.5" /></button></span>)}
               </div>
               <div className="mt-3 flex flex-wrap gap-2" aria-label="Quick-add colours">{swatches.filter((s) => !colors.some((c) => c.name === s.name)).map((s) => <button type="button" key={s.name} onClick={() => addColor(s)} title={`Add ${s.name}`} className="inline-flex h-8 items-center gap-1.5 rounded-full border border-dashed border-line-strong pl-1.5 pr-3 text-xs text-muted hover:bg-bg-subtle"><span className="size-4 rounded-full border border-black/10" style={{ background: s.hex }} /><Plus className="size-3" />{s.name}</button>)}</div>
+              {colors.length > 0 && (
+                <div className="mt-4 space-y-2">
+                  <p className="text-[13px] font-medium">Per-variant pricing <span className="font-normal text-muted">— leave blank to use the product price</span></p>
+                  <div className="grid gap-2">
+                    {colors.map((c, i) => (
+                      <div key={c.name} className="flex items-center gap-3 rounded-ctl border border-line bg-bg px-3 py-2">
+                        <span className="size-5 shrink-0 rounded-full border border-black/10" style={{ background: c.hex }} />
+                        <span className="w-24 shrink-0 truncate text-sm font-medium">{c.name}</span>
+                        <input inputMode="numeric" aria-label={`Price for ${c.name}`} placeholder={v.price || "Price"} value={c.price ?? ""} onChange={(e) => { const val = e.target.value.replace(/\D/g, ""); setColors(colors.map((x, j) => j === i ? { ...x, price: val ? Number(val) : undefined } : x)); }}
+                          className="h-8 w-20 rounded-lg border border-line-strong bg-card px-2 text-right text-sm tabular focus:border-ring focus:outline-none" />
+                        <input inputMode="numeric" aria-label={`MRP for ${c.name}`} placeholder={v.mrp || "MRP"} value={c.mrp ?? ""} onChange={(e) => { const val = e.target.value.replace(/\D/g, ""); setColors(colors.map((x, j) => j === i ? { ...x, mrp: val ? Number(val) : undefined } : x)); }}
+                          className="h-8 w-20 rounded-lg border border-line-strong bg-card px-2 text-right text-sm tabular focus:border-ring focus:outline-none" />
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
             </div>
 
             <div>
