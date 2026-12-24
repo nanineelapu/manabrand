@@ -33,21 +33,34 @@ const byOrder = (a: any, b: any) => (a.sort ?? 0) - (b.sort ?? 0);
 
 /* ================================================================= mappers */
 const PRODUCT_SELECT =
-  "*, categories(slug), subcategories(name), product_colors(name, hex, sort), product_options(value, stock, sort), product_images(id, url, sort, is_cover)";
+  "*, categories(slug), subcategories(name), product_colors(id, name, hex, sort), product_options(value, stock, sort), product_images(id, url, sort, is_cover, color_id)";
 
 function mapProduct(r: any): Product {
-  const colors = [...(r.product_colors ?? [])].sort(byOrder).map((c: any) => ({ name: c.name, hex: c.hex }));
+  const colorRows = [...(r.product_colors ?? [])].sort(byOrder);
   const opts = [...(r.product_options ?? [])].sort(byOrder);
   const imgRows = [...(r.product_images ?? [])].sort((a: any, b: any) => Number(b.is_cover) - Number(a.is_cover) || a.sort - b.sort);
-  const images = imgRows.map((i: any) => i.url as string);
+  const imgByColor = new Map<string | null, { id: string; url: string }[]>();
+  for (const img of imgRows) {
+    const key = img.color_id ?? null;
+    if (!imgByColor.has(key)) imgByColor.set(key, []);
+    imgByColor.get(key)!.push({ id: img.id, url: img.url });
+  }
+  const unassigned = imgByColor.get(null) ?? [];
+  const colors = colorRows.map((c: any) => {
+    const mine = imgByColor.get(c.id) ?? [];
+    const imgs = mine.length ? mine : unassigned;
+    return { name: c.name, hex: c.hex, images: imgs.map((i) => i.url), imageIds: imgs.map((i) => i.id) };
+  });
+  if (!colors.length) colors.push({ name: "Standard", hex: "#d9d3c7", images: unassigned.map((i) => i.url), imageIds: unassigned.map((i) => i.id) });
+  const allImages = imgRows.map((i: any) => i.url as string);
   return {
     id: r.id, slug: r.slug, name: r.name, sellerId: r.seller_id,
     categorySlug: r.categories?.slug ?? "", subcategory: r.subcategories?.name ?? "", photo: r.photo_kind as PhotoKind,
-    price: r.price, mrp: r.mrp, colors: colors.length ? colors : [{ name: "Standard", hex: "#d9d3c7" }],
+    price: r.price, mrp: r.mrp, colors,
     optionLabel: r.option_label, sizes: opts.map((o: any) => o.value), stock: Object.fromEntries(opts.map((o: any) => [o.value, o.stock])),
     rating: Number(r.rating_avg), reviewCount: r.review_count, sold: r.sold_count, badges: r.badges ?? [],
     description: r.description, seoTitle: r.seo_title ?? undefined, seoDescription: r.seo_description ?? undefined, fabric: r.material, care: r.care ?? [], details: r.details ?? [], createdAt: r.created_at,
-    status: r.status as ProductStatus, tags: r.tags ?? [], images, imageIds: imgRows.map((i: any) => i.id as string),
+    status: r.status as ProductStatus, tags: r.tags ?? [], images: allImages, imageIds: imgRows.map((i: any) => i.id as string),
   };
 }
 
@@ -342,9 +355,9 @@ export async function getStoreProductsLite() {
         .select(`
           id, slug, name, price, mrp, photo_kind, seller_id, rating_avg, option_label,
           categories(slug), subcategories(name), sellers(name),
-          product_colors(name, hex, sort),
+          product_colors(id, name, hex, sort),
           product_options(value, stock, sort),
-          product_images(url, is_cover, sort)
+          product_images(url, is_cover, sort, color_id)
         `)
         .eq("status", "active")
         .order("sold_count", { ascending: false })
@@ -353,9 +366,14 @@ export async function getStoreProductsLite() {
     ) as any[];
 
     return rows.map((r) => {
-      const colors = [...(r.product_colors ?? [])].sort(byOrder).map((c: any) => ({ name: c.name, hex: c.hex }));
+      const colorRows = [...(r.product_colors ?? [])].sort(byOrder);
       const opts = [...(r.product_options ?? [])].sort(byOrder);
       const imgRows = [...(r.product_images ?? [])].sort((a: any, b: any) => Number(b.is_cover) - Number(a.is_cover) || a.sort - b.sort);
+      const imgByColor = new Map<string | null, string[]>();
+      for (const img of imgRows) { const k = img.color_id ?? null; if (!imgByColor.has(k)) imgByColor.set(k, []); imgByColor.get(k)!.push(img.url); }
+      const unassigned = imgByColor.get(null) ?? [];
+      const colors = colorRows.map((c: any) => { const mine = imgByColor.get(c.id) ?? []; const imgs = mine.length ? mine : unassigned; return { name: c.name, hex: c.hex, images: imgs, imageIds: [] as string[] }; });
+      if (!colors.length) colors.push({ name: "Standard", hex: "#d9d3c7", images: unassigned, imageIds: [] });
       return {
         image: imgRows[0]?.url,
         id: r.id,

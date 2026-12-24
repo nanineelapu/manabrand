@@ -35,7 +35,7 @@ const C = {
   silver: { name: "Silver", hex: "#c9ccd1" }, ocean: { name: "Ocean Blue", hex: "#2a5db0" }, gold: { name: "Gold", hex: "#d4a94f" },
   rosegold: { name: "Rose Gold", hex: "#d9a58f" }, emerald: { name: "Emerald", hex: "#0f6b52" }, grey: { name: "Slate Grey", hex: "#7b8089" },
   oak: { name: "Natural Oak", hex: "#b98f5e" }, std: { name: "Standard", hex: "#d9d3c7" },
-} satisfies Record<string, ProductColor>;
+} satisfies Record<string, Omit<ProductColor, "images" | "imageIds">>;
 
 const O = {
   apparel: ["XS", "S", "M", "L", "XL", "XXL"], jeans: ["28", "30", "32", "34", "36"], shoes: ["UK 6", "UK 7", "UK 8", "UK 9", "UK 10"],
@@ -43,9 +43,10 @@ const O = {
   vol: ["30ml", "50ml"], perf: ["50ml", "100ml"], pack: ["250g", "500g", "1kg"], bed: ["Single", "Double", "King"], candle: ["200g", "400g"],
 };
 
+type ColorSeed = Omit<ProductColor, "images" | "imageIds">;
 type Seed = [
   name: string, cat: string, sub: string, photo: PhotoKind, seller: string, price: number, mrp: number,
-  colors: ProductColor[], options: string[], optionLabel: string, flags: string,
+  colors: ColorSeed[], options: string[], optionLabel: string, flags: string,
 ];
 // flags: n=new b=bestseller s=sale l=limited
 const seeds: Seed[] = [
@@ -122,7 +123,7 @@ export const products: Product[] = seeds.map((s, i) => {
   const day = 28 - Math.floor(rnd() * 28) - (flags.includes("n") ? 0 : 40);
   const c = copy.fashion;
   return {
-    id: `p${i + 1}`, slug: slug(name), name, sellerId: seller, categorySlug: cat, subcategory: sub, photo, price, mrp, colors, optionLabel,
+    id: `p${i + 1}`, slug: slug(name), name, sellerId: seller, categorySlug: cat, subcategory: sub, photo, price, mrp, colors: colors.map((c) => ({ ...c, images: [], imageIds: [] })), optionLabel,
     sizes: options, stock, rating: reviewCount === 0 ? 0 : Math.round((3.9 + rnd() * 1.0) * 10) / 10, reviewCount, sold: Math.floor(reviewCount * (2 + rnd() * 4)),
     badges, description: c.desc[i % c.desc.length], fabric: c.spec(s), care: c.care, details: c.details,
     createdAt: new Date(Date.UTC(2026, 9, 31 + day)).toISOString(),

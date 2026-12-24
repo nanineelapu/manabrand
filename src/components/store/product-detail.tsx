@@ -39,8 +39,12 @@ export function ProductGallery({ product }: { product: Product }) {
   const [active, setActive] = useState(0);
   const scroller = useRef<HTMLDivElement>(null);
   const scrollFrame = useRef<number | null>(null);
-  const views = product.images.length ? product.images.map((_, i) => i) : [0, 1, 2, 3];
-  const hex = product.colors[color].hex;
+  const prevColor = useRef(color);
+  const c = product.colors[color];
+  const colorImages = c.images.length ? c.images : product.images;
+  const views = colorImages.length ? colorImages.map((_, i) => i) : [0, 1, 2, 3];
+  const hex = c.hex;
+  if (prevColor.current !== color) { prevColor.current = color; if (active >= views.length) setActive(0); else setActive(0); }
 
   const jump = (i: number) => { setActive(i); const el = scroller.current; if (el) el.scrollTo({ left: i * el.clientWidth, behavior: "smooth" }); };
   // Swipe fires many scroll events per frame; batch the active-dot update to once per paint instead of re-rendering on every tick.
@@ -60,7 +64,7 @@ export function ProductGallery({ product }: { product: Product }) {
         {views.map((v) => (
           <button key={v} role="tab" aria-selected={active === v} aria-label={`View ${v + 1}`} onClick={() => setActive(v)}
             className={cn("aspect-[3/4] overflow-hidden rounded-xl border-2 transition-all", active === v ? "border-primary" : "border-transparent opacity-70 hover:opacity-100")}>
-            <ProductImage photo={product.photo} seed={product.id} color={hex} view={v} src={product.images[v]} />
+            <ProductImage photo={product.photo} seed={product.id} color={hex} view={v} src={colorImages[v]} />
           </button>
         ))}
       </div>
@@ -70,12 +74,12 @@ export function ProductGallery({ product }: { product: Product }) {
         <div ref={scroller} className="no-scrollbar flex snap-x snap-mandatory overflow-x-auto lg:hidden" onScroll={onGalleryScroll}>
           {views.map((v) => (
             <div key={v} className="aspect-[3/4] max-h-[46vh] w-full shrink-0 snap-center overflow-hidden bg-neutral-50 md:aspect-[3/4] md:max-h-none md:rounded-3xl">
-              <ProductImage photo={product.photo} seed={product.id} color={hex} view={v} src={product.images[v]} rounded={false} title={`${product.name} — view ${v + 1}`} className="[&_img]:!object-contain" />
+              <ProductImage photo={product.photo} seed={product.id} color={hex} view={v} src={colorImages[v]} rounded={false} title={`${product.name} — view ${v + 1}`} className="[&_img]:!object-contain" />
             </div>
           ))}
         </div>
         <div className="hidden aspect-[3/4] overflow-hidden rounded-3xl bg-neutral-50 lg:block">
-          <ProductImage photo={product.photo} seed={product.id} color={hex} view={active} src={product.images[active]} title={product.name} className="[&_img]:!object-contain" />
+          <ProductImage photo={product.photo} seed={product.id} color={hex} view={active} src={colorImages[active]} title={product.name} className="[&_img]:!object-contain" />
         </div>
         <div className="absolute right-3 top-3 flex gap-2 lg:right-4 lg:top-4">
           <WishlistButton productId={product.id} className="size-10 sm:size-11" />
@@ -90,7 +94,7 @@ export function ProductGallery({ product }: { product: Product }) {
             <button key={v} role="tab" aria-selected={active === v} aria-label={`View ${v + 1}`} onClick={() => jump(v)}
               className={cn("size-12 shrink-0 overflow-hidden rounded-xl border-2 bg-neutral-50 transition-all sm:size-14",
                 active === v ? "border-primary scale-105 shadow-sm" : "border-line opacity-65 hover:opacity-100")}>
-              <ProductImage photo={product.photo} seed={product.id} color={hex} view={v} src={product.images[v]} className="[&_img]:!object-contain" />
+              <ProductImage photo={product.photo} seed={product.id} color={hex} view={v} src={colorImages[v]} className="[&_img]:!object-contain" />
             </button>
           ))}
         </div>
@@ -151,18 +155,30 @@ export function BuyBox({ product, sellerName, sellerSlug }: { product: Product; 
         <PricePerks productId={product.id} price={product.price} />
       </div>
 
-      {/* colour — only when there is a real choice */}
+      {/* colour — image swatches when photos exist, plain circles otherwise */}
       {product.colors.length > 1 && (
         <div>
-          <p className="mb-2 text-xs font-medium sm:text-sm"><span className="font-semibold text-fg">Colour:</span> <span className="text-muted">{c.name}</span></p>
-          <div className="flex flex-wrap gap-2.5 sm:gap-3" role="radiogroup" aria-label="Colour">
-            {product.colors.map((col, i) => (
-              <button key={col.name} role="radio" aria-checked={i === color} aria-label={col.name} title={col.name} onClick={() => setColor(i)}
-                className={cn("grid size-9.5 place-items-center rounded-full border-2 transition-all sm:size-11", i === color ? "border-primary" : "border-transparent hover:border-line-strong")}>
-                <span className="grid size-7 place-items-center rounded-full border border-black/10 sm:size-8" style={{ background: col.hex }}>{i === color && <Check className="size-3.5 text-white mix-blend-difference sm:size-4" strokeWidth={3} />}</span>
-              </button>
-            ))}
-          </div>
+          <p className="mb-2 text-xs font-medium sm:text-sm"><span className="font-semibold text-fg">More colours:</span> <span className="text-muted">{c.name}</span></p>
+          {product.colors.some((col) => col.images.length > 0) ? (
+            <div className="flex flex-wrap gap-2 sm:gap-2.5" role="radiogroup" aria-label="Colour">
+              {product.colors.map((col, i) => (
+                <button key={col.name} role="radio" aria-checked={i === color} aria-label={col.name} title={col.name} onClick={() => { setColor(i); }}
+                  className={cn("relative aspect-[3/4] w-14 overflow-hidden rounded-lg border-2 transition-all sm:w-16", i === color ? "border-primary shadow-sm" : "border-transparent opacity-75 hover:opacity-100 hover:border-line-strong")}>
+                  <ProductImage photo={product.photo} seed={product.id} color={col.hex} src={col.images[0]} className="[&_img]:!object-cover" rounded={false} />
+                  {i === color && <span className="absolute inset-x-0 bottom-0 h-0.5 bg-primary" />}
+                </button>
+              ))}
+            </div>
+          ) : (
+            <div className="flex flex-wrap gap-2.5 sm:gap-3" role="radiogroup" aria-label="Colour">
+              {product.colors.map((col, i) => (
+                <button key={col.name} role="radio" aria-checked={i === color} aria-label={col.name} title={col.name} onClick={() => setColor(i)}
+                  className={cn("grid size-9.5 place-items-center rounded-full border-2 transition-all sm:size-11", i === color ? "border-primary" : "border-transparent hover:border-line-strong")}>
+                  <span className="grid size-7 place-items-center rounded-full border border-black/10 sm:size-8" style={{ background: col.hex }}>{i === color && <Check className="size-3.5 text-white mix-blend-difference sm:size-4" strokeWidth={3} />}</span>
+                </button>
+              ))}
+            </div>
+          )}
         </div>
       )}
 

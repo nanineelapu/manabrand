@@ -258,12 +258,17 @@ export async function setProductStatus(id: string, status: "active" | "draft"): 
   });
 }
 
-export async function addProductImages(productId: string, urls: string[]): Promise<Result> {
+export async function addProductImages(productId: string, urls: string[], colorName?: string): Promise<Result> {
   return guarded(["admin", "seller"], async () => {
     const supabase = await createClient();
+    let colorId: string | null = null;
+    if (colorName) {
+      const { data } = await supabase.from("product_colors").select("id").eq("product_id", productId).eq("name", colorName).maybeSingle();
+      colorId = data?.id ?? null;
+    }
     const { count } = await supabase.from("product_images").select("*", { count: "exact", head: true }).eq("product_id", productId);
     const start = count ?? 0;
-    const rows = urls.slice(0, 6).map((url, i) => ({ product_id: productId, url, sort: start + i, is_cover: start + i === 0 }));
+    const rows = urls.slice(0, 6).map((url, i) => ({ product_id: productId, url, sort: start + i, is_cover: start + i === 0, color_id: colorId }));
     const { error } = await supabase.from("product_images").insert(rows);
     if (error) throw new Error(error.message);
     bust("/admin", "/seller", "/shop", "/product");

@@ -28,9 +28,9 @@ const labelFor = (sizes: string[]) => {
   return (g && OPTION_LABEL[g[0]]) || "Size";
 };
 const MAX_PHOTOS = 6;
-type NewPhoto = { key: string; file: File; preview: string };
-type UrlPhoto = { key: string; url: string };
-const SWATCHES: ProductColor[] = [{ name: "Vermilion", hex: "#cc4a33" }, { name: "Indigo", hex: "#34478f" }, { name: "Marigold", hex: "#e09a1f" }, { name: "Forest", hex: "#2f6b4f" }, { name: "Ink Black", hex: "#2a2420" }, { name: "Ivory", hex: "#eee3d0" }, { name: "Dusty Rose", hex: "#c98a8a" }, { name: "Teal", hex: "#2a7f84" }];
+type NewPhoto = { key: string; file: File; preview: string; colorName?: string };
+type UrlPhoto = { key: string; url: string; colorName?: string };
+const SWATCHES: ProductColor[] = [{ name: "Vermilion", hex: "#cc4a33", images: [], imageIds: [] }, { name: "Indigo", hex: "#34478f", images: [], imageIds: [] }, { name: "Marigold", hex: "#e09a1f", images: [], imageIds: [] }, { name: "Forest", hex: "#2f6b4f", images: [], imageIds: [] }, { name: "Ink Black", hex: "#2a2420", images: [], imageIds: [] }, { name: "Ivory", hex: "#eee3d0", images: [], imageIds: [] }, { name: "Dusty Rose", hex: "#c98a8a", images: [], imageIds: [] }, { name: "Teal", hex: "#2a7f84", images: [], imageIds: [] }];
 
 export function ProductForm({
   product, categories, subcategories, base, role, sellers, sellerId, canPublish = false,
@@ -44,12 +44,29 @@ export function ProductForm({
   const [colors, setColors] = useState<ProductColor[]>(product?.colors ?? [SWATCHES[0]]);
   const [sizes, setSizes] = useState<string[]>(product?.sizes ?? []);
   const [stock, setStock] = useState<Record<string, string>>(Object.fromEntries(Object.entries(product?.stock ?? {}).map(([k, n]) => [k, String(n)])));
-  // photos: already-saved ones (with their row id), ones queued for removal, and freshly picked files
-  const [saved, setSaved] = useState<{ id: string; url: string }[]>(() => (product?.images ?? []).map((url, i) => ({ id: product?.imageIds?.[i] ?? "", url })).filter((x) => x.id));
+  // photos: per-color saved ones + fresh files + url photos
+  const [saved, setSaved] = useState<{ id: string; url: string; colorName?: string }[]>(() => {
+    if (!product) return [];
+    const rows: { id: string; url: string; colorName?: string }[] = [];
+    for (const col of product.colors) {
+      for (let i = 0; i < col.images.length; i++) {
+        const id = col.imageIds[i];
+        if (id) rows.push({ id, url: col.images[i], colorName: col.name === "Standard" ? undefined : col.name });
+      }
+    }
+    if (!rows.length) {
+      for (let i = 0; i < product.images.length; i++) {
+        const id = product.imageIds?.[i];
+        if (id) rows.push({ id, url: product.images[i] });
+      }
+    }
+    return rows;
+  });
   const [removed, setRemoved] = useState<string[]>([]);
   const [fresh, setFresh] = useState<NewPhoto[]>([]);
   const [urlPhotos, setUrlPhotos] = useState<UrlPhoto[]>([]);
   const [urlInput, setUrlInput] = useState("");
+  const [photoColor, setPhotoColor] = useState<string | undefined>(undefined);
   const fileRef = useRef<HTMLInputElement>(null);
   const photoCount = saved.length + fresh.length + urlPhotos.length;
   const [errs, setErrs] = useState<Record<string, string>>({});
@@ -69,7 +86,7 @@ export function ProductForm({
     const room = MAX_PHOTOS - photoCount; const add: NewPhoto[] = [];
     for (const file of Array.from(files).slice(0, room)) {
       const bad = validateImage(file); if (bad) { toast.error(bad); continue; }
-      add.push({ key: crypto.randomUUID(), file, preview: URL.createObjectURL(file) });
+      add.push({ key: crypto.randomUUID(), file, preview: URL.createObjectURL(file), colorName: photoColor });
     }
     if (files.length > room) toast.info(`Only ${MAX_PHOTOS} photos per product`);
     setFresh((l) => [...l, ...add]);
@@ -82,7 +99,7 @@ export function ProductForm({
     if (!u) return;
     try { new URL(u); } catch { toast.error("Enter a valid URL"); return; }
     if (photoCount >= MAX_PHOTOS) { toast.info(`Only ${MAX_PHOTOS} photos per product`); return; }
-    setUrlPhotos((l) => [...l, { key: crypto.randomUUID(), url: u }]);
+    setUrlPhotos((l) => [...l, { key: crypto.randomUUID(), url: u, colorName: photoColor }]);
     setUrlInput("");
   };
   const dropUrl = (key: string) => setUrlPhotos((l) => l.filter((x) => x.key !== key));
@@ -110,17 +127,25 @@ export function ProductForm({
       if (!res.ok) { toast.error(res.error ?? "Couldn’t save the product"); setSaving(false); return; }
       // photos go straight from the browser to Storage (folder = owning store), then get attached to the product
       const owner = role === "admin" ? v.seller : sellerId;
-      const allNewUrls: string[] = [];
+      const byColor = new Map<string | undefined, string[]>();
       if (fresh.length && owner) {
         for (const f of fresh) {
-          try { allNewUrls.push(await uploadPublicImage("product-images", `${owner}/${res.id}/${crypto.randomUUID()}.${fileExt(f.file)}`, f.file)); }
-          catch { toast.error("Photo upload failed — try using a URL instead"); }
+          try {
+            const url = await uploadPublicImage("product-images", `${owner}/${res.id}/${crypto.randomUUID()}.${fileExt(f.file)}`, f.file);
+            if (!byColor.has(f.colorName)) byColor.set(f.colorName, []);
+            byColor.get(f.colorName)!.push(url);
+          } catch { toast.error("Photo upload failed — try using a URL instead"); }
         }
       }
-      for (const u of urlPhotos) allNewUrls.push(u.url);
-      if (allNewUrls.length) {
-        const att = await addProductImages(res.id, allNewUrls);
-        if (!att.ok) toast.error(att.error ?? "Product saved, but photos couldn’t be attached");
+      for (const u of urlPhotos) {
+        if (!byColor.has(u.colorName)) byColor.set(u.colorName, []);
+        byColor.get(u.colorName)!.push(u.url);
+      }
+      for (const [colorName, urls] of byColor) {
+        if (urls.length) {
+          const att = await addProductImages(res.id, urls, colorName);
+          if (!att.ok) toast.error(att.error ?? "Product saved, but photos couldn’t be attached");
+        }
       }
       for (const id of removed) await removeProductImage(id);
       done();
@@ -161,11 +186,25 @@ export function ProductForm({
         </Panel>
 
         <Panel title="Photos" action={<span className="text-xs text-muted">{photoCount}/{MAX_PHOTOS}</span>}>
+          {colors.length > 1 && (
+            <div className="mb-3">
+              <p className="mb-1.5 text-[13px] font-medium">Upload photos for colour:</p>
+              <div className="flex flex-wrap gap-2">
+                <button type="button" onClick={() => setPhotoColor(undefined)} className={cn("h-8 rounded-full border px-3 text-xs font-medium transition-colors", !photoColor ? "border-primary bg-primary text-primary-fg" : "border-line-strong bg-card hover:bg-bg-subtle")}>All colours</button>
+                {colors.map((c) => (
+                  <button type="button" key={c.name} onClick={() => setPhotoColor(c.name)} className={cn("inline-flex h-8 items-center gap-1.5 rounded-full border px-3 text-xs font-medium transition-colors", photoColor === c.name ? "border-primary bg-primary text-primary-fg" : "border-line-strong bg-card hover:bg-bg-subtle")}>
+                    <span className="size-3.5 rounded-full border border-black/10" style={{ background: c.hex }} />{c.name}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
           <div className="grid grid-cols-3 gap-3 sm:grid-cols-4 lg:grid-cols-6">
             {saved.map((p, i) => (
               <div key={p.id} className="group relative aspect-[3/4] overflow-hidden border border-line">
                 <ProductImage photo={sil} src={p.url} rounded={false} sizes="160px" />
                 {i === 0 && <span className="absolute left-1.5 top-1.5 inline-flex items-center gap-1 bg-ink px-2 py-0.5 text-[10px] font-semibold text-white"><Star className="size-3 fill-current" /> Cover</span>}
+                {p.colorName && <span className="absolute bottom-1.5 left-1.5 bg-black/70 px-1.5 py-0.5 text-[10px] font-semibold text-white">{p.colorName}</span>}
                 <button type="button" aria-label={`Remove photo ${i + 1}`} onClick={() => dropSaved(p.id)} className="absolute right-1.5 top-1.5 grid size-7 place-items-center bg-white/90 opacity-100 shadow md:opacity-0 md:group-hover:opacity-100"><X className="size-3.5" /></button>
               </div>
             ))}
@@ -173,7 +212,7 @@ export function ProductForm({
               <div key={p.key} className="group relative aspect-[3/4] overflow-hidden border border-line">
                 <img src={p.preview} alt="" className="size-full object-cover" />
                 {saved.length + i === 0 && <span className="absolute left-1.5 top-1.5 inline-flex items-center gap-1 bg-ink px-2 py-0.5 text-[10px] font-semibold text-white"><Star className="size-3 fill-current" /> Cover</span>}
-                <span className="absolute bottom-1.5 left-1.5 bg-gold-500 px-1.5 py-0.5 text-[10px] font-semibold text-ink">New</span>
+                <span className="absolute bottom-1.5 left-1.5 bg-gold-500 px-1.5 py-0.5 text-[10px] font-semibold text-ink">{p.colorName ?? "New"}</span>
                 <button type="button" aria-label="Remove new photo" onClick={() => dropFresh(p.key)} className="absolute right-1.5 top-1.5 grid size-7 place-items-center bg-white/90 opacity-100 shadow md:opacity-0 md:group-hover:opacity-100"><X className="size-3.5" /></button>
               </div>
             ))}
@@ -181,7 +220,7 @@ export function ProductForm({
               <div key={p.key} className="group relative aspect-[3/4] overflow-hidden border border-line">
                 <img src={p.url} alt="" className="size-full object-cover" onError={(e) => { (e.target as HTMLImageElement).src = ""; }} />
                 {saved.length + fresh.length + i === 0 && <span className="absolute left-1.5 top-1.5 inline-flex items-center gap-1 bg-ink px-2 py-0.5 text-[10px] font-semibold text-white"><Star className="size-3 fill-current" /> Cover</span>}
-                <span className="absolute bottom-1.5 left-1.5 bg-primary px-1.5 py-0.5 text-[10px] font-semibold text-primary-fg">URL</span>
+                <span className="absolute bottom-1.5 left-1.5 bg-primary px-1.5 py-0.5 text-[10px] font-semibold text-primary-fg">{p.colorName ?? "URL"}</span>
                 <button type="button" aria-label="Remove URL photo" onClick={() => dropUrl(p.key)} className="absolute right-1.5 top-1.5 grid size-7 place-items-center bg-white/90 opacity-100 shadow md:opacity-0 md:group-hover:opacity-100"><X className="size-3.5" /></button>
               </div>
             ))}
@@ -196,7 +235,7 @@ export function ProductForm({
             <Input value={urlInput} onChange={(e) => setUrlInput(e.target.value)} placeholder="Paste image URL (https://…)" className="flex-1" onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); addUrl(); } }} />
             <Button type="button" variant="outline" size="sm" onClick={addUrl} disabled={photoCount >= MAX_PHOTOS}>Add URL</Button>
           </div>
-          <p className="mt-2 text-xs text-muted">Upload files or paste image URLs — both work. The first photo is the cover. {isSupabaseConfigured() ? "" : "(Uploads are saved once Supabase is connected.)"}</p>
+          <p className="mt-2 text-xs text-muted">{colors.length > 1 ? "Select a colour above, then upload photos for it. " : ""}Upload files or paste image URLs — both work. The first photo is the cover. {isSupabaseConfigured() ? "" : "(Uploads are saved once Supabase is connected.)"}</p>
         </Panel>
 
         <Panel title="Pricing">
