@@ -4,7 +4,8 @@
 /* eslint-disable @next/next/no-img-element */
 import { catTitle } from "@/lib/fashion";
 import { useRouter } from "next/navigation";
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { ADD_VARIANT_EVENT } from "@/components/shared/add-variant-button";
 import { ImagePlus, Palette, Plus, Star, Trash2, X } from "lucide-react";
 import { ProductImage } from "@/components/brand/product-image";
 import { Panel } from "@/components/shared/blocks";
@@ -86,6 +87,13 @@ export function ProductForm({
   const fileRef = useRef<HTMLInputElement>(null);
   const photoCount = saved.length + fresh.length + urlPhotos.length;
   const [customColor, setCustomColor] = useState({ name: "", hex: "#888888", open: false });
+  const [composer, setComposer] = useState(false);
+  const composerRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const open = () => { setComposer(true); setTimeout(() => composerRef.current?.scrollIntoView({ behavior: "smooth", block: "center" }), 60); };
+    window.addEventListener(ADD_VARIANT_EVENT, open);
+    return () => window.removeEventListener(ADD_VARIANT_EVENT, open);
+  }, []);
   const [errs, setErrs] = useState<Record<string, string>>({});
   const [saving, setSaving] = useState(false);
   const set = (k: keyof typeof v, val: string | boolean) => { setV((p) => ({ ...p, [k]: val })); setErrs((e) => ({ ...e, [k]: "" })); };
@@ -111,6 +119,21 @@ export function ProductForm({
     if (files.length > room) toast.info(`Only ${limit} photos${photoColor ? ` per variant` : ` per product`}`);
     setFresh((l) => [...l, ...add]);
     if (fileRef.current) fileRef.current.value = "";
+  };
+  const addVariant = (c: ProductColor, files: NewPhoto[], urls: string[]) => {
+    setColors((l) => [...l, c]);
+    setFresh((l) => [...l, ...files]);
+    setUrlPhotos((l) => [...l, ...urls.map((url) => ({ key: crypto.randomUUID(), url, colorName: c.name }))]);
+    setComposer(false);
+    toast.success(`${c.name} variant added — press Save to publish it`);
+  };
+  const assignFresh = (key: string, name: string) => {
+    if (colorPhotoCount(name) >= MAX_PHOTOS_PER_COLOR) { toast.info(`${name} already has ${MAX_PHOTOS_PER_COLOR} photos`); return; }
+    setFresh((l) => l.map((x) => (x.key === key ? { ...x, colorName: name } : x)));
+  };
+  const assignUrl = (key: string, name: string) => {
+    if (colorPhotoCount(name) >= MAX_PHOTOS_PER_COLOR) { toast.info(`${name} already has ${MAX_PHOTOS_PER_COLOR} photos`); return; }
+    setUrlPhotos((l) => l.map((x) => (x.key === key ? { ...x, colorName: name } : x)));
   };
   const dropSaved = (id: string) => { setSaved((l) => l.filter((x) => x.id !== id)); setRemoved((l) => [...l, id]); };
   const dropFresh = (key: string) => setFresh((l) => { const f = l.find((x) => x.key === key); if (f) URL.revokeObjectURL(f.preview); return l.filter((x) => x.key !== key); });
@@ -260,6 +283,54 @@ export function ProductForm({
                   </div>
                 );
               })}
+              {(() => {
+                const names = new Set(colors.map((c) => c.name));
+                const free = (n?: string) => !n || !names.has(n);
+                const uSaved = saved.filter((p) => free(p.colorName));
+                const uFresh = fresh.filter((p) => free(p.colorName));
+                const uUrl = urlPhotos.filter((p) => free(p.colorName));
+                if (!uSaved.length && !uFresh.length && !uUrl.length) return null;
+                const assign = (onPick: (name: string) => void) => (
+                  <select aria-label="Move to variant" defaultValue="" onChange={(e) => { if (e.target.value) onPick(e.target.value); }} className="mt-1 h-7 w-full rounded-md border border-line-strong bg-card px-1 text-[11px]">
+                    <option value="">Move to…</option>
+                    {colors.map((c) => <option key={c.name} value={c.name}>{c.name}</option>)}
+                  </select>
+                );
+                return (
+                  <div className="rounded-ctl border border-dashed border-line-strong bg-bg p-3">
+                    <p className="text-sm font-semibold">Shared photos</p>
+                    <p className="mb-2 text-xs text-muted">Not tied to a variant — shown for any variant that has no photos of its own. New ones can be moved into a variant.</p>
+                    <div className="grid grid-cols-4 gap-2 sm:gap-3">
+                      {uSaved.map((p) => (
+                        <div key={p.id} className="group relative aspect-[3/4] overflow-hidden rounded-lg border border-line">
+                          <ProductImage photo={sil} src={p.url} rounded={false} sizes="160px" />
+                          <button type="button" aria-label="Remove photo" onClick={() => dropSaved(p.id)} className="absolute right-1 top-1 grid size-6 place-items-center rounded-full bg-white/90 opacity-100 shadow md:opacity-0 md:group-hover:opacity-100"><X className="size-3" /></button>
+                        </div>
+                      ))}
+                      {uFresh.map((p) => (
+                        <div key={p.key}>
+                          <div className="group relative aspect-[3/4] overflow-hidden rounded-lg border border-line">
+                            <img src={p.preview} alt="" className="size-full object-cover" />
+                            <span className="absolute bottom-1 left-1 bg-gold-500 px-1.5 py-0.5 text-[9px] font-semibold text-ink">New</span>
+                            <button type="button" aria-label="Remove new photo" onClick={() => dropFresh(p.key)} className="absolute right-1 top-1 grid size-6 place-items-center rounded-full bg-white/90 opacity-100 shadow md:opacity-0 md:group-hover:opacity-100"><X className="size-3" /></button>
+                          </div>
+                          {assign((n) => assignFresh(p.key, n))}
+                        </div>
+                      ))}
+                      {uUrl.map((p) => (
+                        <div key={p.key}>
+                          <div className="group relative aspect-[3/4] overflow-hidden rounded-lg border border-line">
+                            <img src={p.url} alt="" className="size-full object-cover" />
+                            <span className="absolute bottom-1 left-1 bg-primary px-1.5 py-0.5 text-[9px] font-semibold text-primary-fg">URL</span>
+                            <button type="button" aria-label="Remove URL photo" onClick={() => dropUrl(p.key)} className="absolute right-1 top-1 grid size-6 place-items-center rounded-full bg-white/90 opacity-100 shadow md:opacity-0 md:group-hover:opacity-100"><X className="size-3" /></button>
+                          </div>
+                          {assign((n) => assignUrl(p.key, n))}
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                );
+              })()}
               <p className="text-xs text-muted">Each variant can have up to {MAX_PHOTOS_PER_COLOR} photos. The first variant's first photo is the cover.</p>
             </div>
           ) : (
@@ -311,10 +382,21 @@ export function ProductForm({
           {price > 0 && mrp >= price && <p className="mt-3 rounded-ctl bg-success-bg px-3.5 py-2.5 text-[13px] text-success">Customers see <b>{discountPct(price, mrp)}% off</b>.{role === "seller" ? ` You’ll earn about ₹${Math.round(price * 0.88)} per sale after the 12% marketplace fee.` : ""}</p>}
         </Panel>
 
+        {composer && (
+          <div ref={composerRef} id="add-variant" className="scroll-mt-24">
+            <Panel title="Add variant" action={<button type="button" onClick={() => setComposer(false)} className="text-xs font-medium text-muted hover:text-fg">Close</button>}>
+              <VariantComposer existing={colors.map((c) => c.name)} basePrice={price} baseMrp={mrp} swatches={swatches} onAdd={addVariant} onClose={() => setComposer(false)} />
+            </Panel>
+          </div>
+        )}
+
         <Panel title="Variants & stock">
           <div className="space-y-6">
             <div>
-              <p className="mb-2 text-[13px] font-medium">Colours {errs.colors && <span className="font-normal text-danger">— {errs.colors}</span>}</p>
+              <div className="mb-2 flex items-center justify-between gap-2">
+                <p className="text-[13px] font-medium">Colours {errs.colors && <span className="font-normal text-danger">— {errs.colors}</span>}</p>
+                {!composer && <Button type="button" variant="outline" size="sm" className="h-8 rounded-full text-xs" onClick={() => { setComposer(true); setTimeout(() => composerRef.current?.scrollIntoView({ behavior: "smooth", block: "center" }), 60); }}><Plus className="size-3.5" /> Add variant</Button>}
+              </div>
               <div className="flex flex-wrap gap-2">
                 {colors.map((c) => <span key={c.name} className="inline-flex h-9 items-center gap-2 rounded-full border border-line-strong bg-card pl-2 pr-1 text-[13px]"><span className="size-5 rounded-full border border-black/10" style={{ background: c.hex }} />{c.name}<button type="button" aria-label={`Remove ${c.name}`} onClick={() => setColors(colors.filter((x) => x.name !== c.name))} className="grid size-7 place-items-center rounded-full hover:bg-bg-subtle"><X className="size-3.5" /></button></span>)}
               </div>
@@ -408,5 +490,118 @@ export function ProductForm({
         </div>
       </aside>
     </form>
+  );
+}
+
+/* ------------------------------ Add variant ------------------------------ */
+function VariantComposer({ existing, basePrice, baseMrp, swatches, onAdd, onClose }: {
+  existing: string[]; basePrice: number; baseMrp: number; swatches: ProductColor[];
+  onAdd: (c: ProductColor, files: NewPhoto[], urls: string[]) => void; onClose: () => void;
+}) {
+  const [d, setD] = useState({ name: "", hex: "#888888", price: "", mrp: "", urlInput: "" });
+  const [files, setFiles] = useState<NewPhoto[]>([]);
+  const [urls, setUrls] = useState<string[]>([]);
+  const [err, setErr] = useState("");
+  const fileRef = useRef<HTMLInputElement>(null);
+  const count = files.length + urls.length;
+  const upd = (k: keyof typeof d, val: string) => { setD((p) => ({ ...p, [k]: val })); setErr(""); };
+
+  const pickFiles = (list: FileList | null) => {
+    if (!list) return;
+    const room = MAX_PHOTOS_PER_COLOR - count; const add: NewPhoto[] = [];
+    for (const file of Array.from(list).slice(0, room)) {
+      const bad = validateImage(file); if (bad) { toast.error(bad); continue; }
+      add.push({ key: crypto.randomUUID(), file, preview: URL.createObjectURL(file) });
+    }
+    if (list.length > room) toast.info(`Only ${MAX_PHOTOS_PER_COLOR} photos per variant`);
+    setFiles((l) => [...l, ...add]);
+    if (fileRef.current) fileRef.current.value = "";
+  };
+  const addUrl = () => {
+    const u = d.urlInput.trim();
+    if (!u) return;
+    try { new URL(u); } catch { toast.error("Enter a valid URL"); return; }
+    if (count >= MAX_PHOTOS_PER_COLOR) { toast.info(`Only ${MAX_PHOTOS_PER_COLOR} photos per variant`); return; }
+    setUrls((l) => [...l, u]);
+    upd("urlInput", "");
+  };
+  const dropFile = (key: string) => setFiles((l) => { const f = l.find((x) => x.key === key); if (f) URL.revokeObjectURL(f.preview); return l.filter((x) => x.key !== key); });
+  const cancel = () => { files.forEach((f) => URL.revokeObjectURL(f.preview)); onClose(); };
+
+  const submit = () => {
+    const name = d.name.trim();
+    if (!name) { setErr("Give the variant a colour name"); return; }
+    if (existing.some((n) => n.toLowerCase() === name.toLowerCase())) { setErr(`“${name}” already exists — pick a different name`); return; }
+    if (existing.length >= 20) { setErr("A product can have up to 20 variants"); return; }
+    const price = d.price ? Number(d.price) : undefined, mrp = d.mrp ? Number(d.mrp) : undefined;
+    const ePrice = price ?? basePrice, eMrp = mrp ?? baseMrp;
+    if (ePrice > 0 && eMrp > 0 && eMrp < ePrice) { setErr("MRP must be at least the selling price"); return; }
+    onAdd({ name, hex: d.hex, images: [], imageIds: [], ...(price ? { price } : {}), ...(mrp ? { mrp } : {}) }, files.map((f) => ({ ...f, colorName: name })), urls);
+  };
+
+  const quick = swatches.filter((s) => !existing.includes(s.name));
+  return (
+    <div className="space-y-4" onKeyDown={(e) => { if (e.key === "Enter") e.preventDefault(); }}>
+      {quick.length > 0 && (
+        <div>
+          <p className="mb-1.5 text-xs font-medium text-muted">Quick pick</p>
+          <div className="flex flex-wrap gap-2">
+            {quick.map((s) => (
+              <button type="button" key={s.name} onClick={() => setD((p) => ({ ...p, name: s.name, hex: s.hex }))} className={cn("inline-flex h-8 items-center gap-1.5 rounded-full border pl-1.5 pr-3 text-xs hover:bg-bg-subtle", d.name === s.name ? "border-primary bg-bg-subtle font-medium" : "border-line-strong text-muted")}>
+                <span className="size-4 rounded-full border border-black/10" style={{ background: s.hex }} />{s.name}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
+      <div className="grid gap-4 sm:grid-cols-[1fr_auto]">
+        <Field label="Colour name" htmlFor="av-name"><Input id="av-name" value={d.name} onChange={(e) => upd("name", e.target.value)} placeholder="e.g. Royal Blue" maxLength={30} /></Field>
+        <div className="flex flex-col gap-1.5">
+          <label htmlFor="av-hex" className="text-[13px] font-medium">Shade</label>
+          <div className="flex h-11 items-center gap-2"><input id="av-hex" type="color" value={d.hex} onChange={(e) => upd("hex", e.target.value)} className="size-10 cursor-pointer rounded-lg border border-line-strong" /><span className="text-xs text-muted tabular">{d.hex}</span></div>
+        </div>
+      </div>
+
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Field label="Selling price (₹)" htmlFor="av-price" optional hint={basePrice ? `Blank = product price (₹${basePrice})` : "Blank = product price"}><Input id="av-price" inputMode="numeric" value={d.price} onChange={(e) => upd("price", e.target.value.replace(/\D/g, ""))} placeholder={basePrice ? String(basePrice) : "Price"} /></Field>
+        <Field label="MRP (₹)" htmlFor="av-mrp" optional hint={baseMrp ? `Blank = product MRP (₹${baseMrp})` : "Blank = product MRP"}><Input id="av-mrp" inputMode="numeric" value={d.mrp} onChange={(e) => upd("mrp", e.target.value.replace(/\D/g, ""))} placeholder={baseMrp ? String(baseMrp) : "MRP"} /></Field>
+      </div>
+
+      <div>
+        <p className="mb-1.5 flex items-center justify-between text-[13px] font-medium">Photos for this variant <span className="font-normal text-muted">{count}/{MAX_PHOTOS_PER_COLOR}</span></p>
+        <div className="grid grid-cols-4 gap-2 sm:gap-3">
+          {files.map((p) => (
+            <div key={p.key} className="group relative aspect-[3/4] overflow-hidden rounded-lg border border-line">
+              <img src={p.preview} alt="" className="size-full object-cover" />
+              <button type="button" aria-label="Remove photo" onClick={() => dropFile(p.key)} className="absolute right-1 top-1 grid size-6 place-items-center rounded-full bg-white/90 shadow"><X className="size-3" /></button>
+            </div>
+          ))}
+          {urls.map((u, i) => (
+            <div key={u + i} className="group relative aspect-[3/4] overflow-hidden rounded-lg border border-line">
+              <img src={u} alt="" className="size-full object-cover" />
+              <button type="button" aria-label="Remove photo" onClick={() => setUrls((l) => l.filter((_, j) => j !== i))} className="absolute right-1 top-1 grid size-6 place-items-center rounded-full bg-white/90 shadow"><X className="size-3" /></button>
+            </div>
+          ))}
+          {count < MAX_PHOTOS_PER_COLOR && (
+            <button type="button" onClick={() => fileRef.current?.click()} className="grid aspect-[3/4] place-items-center rounded-lg border-2 border-dashed border-line-strong text-muted transition-colors hover:bg-bg-subtle">
+              <span className="flex flex-col items-center gap-1 text-[11px] font-medium"><ImagePlus className="size-5" />Add</span>
+            </button>
+          )}
+        </div>
+        <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp" multiple className="sr-only" aria-label="Choose variant photos" onChange={(e) => pickFiles(e.target.files)} />
+        <div className="mt-2 flex gap-2">
+          <Input value={d.urlInput} onChange={(e) => upd("urlInput", e.target.value)} placeholder="Paste image URL (https://…)" className="h-9 flex-1 text-sm" onKeyDown={(e) => { if (e.key === "Enter") addUrl(); }} />
+          <Button type="button" variant="outline" size="sm" onClick={addUrl} disabled={count >= MAX_PHOTOS_PER_COLOR}>Add URL</Button>
+        </div>
+      </div>
+
+      {err && <p role="alert" className="text-[13px] font-medium text-danger">{err}</p>}
+      <div className="flex justify-end gap-2">
+        <Button type="button" variant="outline" onClick={cancel}>Cancel</Button>
+        <Button type="button" onClick={submit}><Plus className="size-4" /> Add variant</Button>
+      </div>
+      <p className="text-xs text-muted">The variant is added to this form — press <b>Save changes</b> at the bottom to store it.</p>
+    </div>
   );
 }
