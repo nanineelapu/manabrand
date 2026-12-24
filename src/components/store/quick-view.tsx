@@ -38,7 +38,7 @@ export function QuickView({ product: p }: { product: Product }) {
         <Sheet open={open} onClose={() => setOpen(false)} side="dialog" title={p.name}
           footer={<div className="grid grid-cols-2 gap-2.5"><Button variant="outline" href={`/product/${p.slug}`} onClick={() => setOpen(false)}>Full details</Button><Button onClick={addToBag}>Add to bag</Button></div>}>
           <div className="grid gap-5 sm:grid-cols-[170px_1fr]">
-            <div className="aspect-[3/4] overflow-hidden rounded-xl"><ProductImage photo={p.photo} seed={p.id} color={p.colors.find((c) => c.name === color)?.hex} src={p.images?.[0]} /></div>
+            <div className="aspect-[3/4] overflow-hidden rounded-xl"><ProductImage photo={p.photo} seed={p.id} color={p.colors.find((c) => c.name === color)?.hex} src={p.colors.find((c) => c.name === color)?.images?.[0] ?? p.images?.[0]} /></div>
             <div className="min-w-0">
               <p className="flex items-baseline gap-2 tabular"><span className="text-xl font-semibold">{formatINR(p.price)}</span>{off > 0 && <><span className="text-sm text-subtle line-through">{formatINR(p.mrp)}</span><span className="text-sm font-semibold text-success">{off}% off</span></>}</p>
               <p className="mt-3 text-[13px] font-medium">Colour: <span className="text-muted">{color}</span></p>

@@ -382,7 +382,7 @@ export async function getStoreProductsLite() {
         price: r.price,
         mrp: r.mrp,
         photo: r.photo_kind as PhotoKind,
-        colors: colors.length ? colors : [{ name: "Standard", hex: "#d9d3c7" }],
+        colors,
         optionLabel: r.option_label ?? "Standard",
         sizes: opts.map((o: any) => o.value),
         stock: Object.fromEntries(opts.map((o: any) => [o.value, o.stock])),
