@@ -20,14 +20,27 @@ export function validateImage(file: File): string | null {
   return null;
 }
 
+async function withRetry<T>(fn: () => Promise<T>, attempts = 3, delayMs = 800): Promise<T> {
+  for (let i = 0; i < attempts; i++) {
+    try { return await fn(); }
+    catch (e) {
+      if (i === attempts - 1) throw e;
+      await new Promise((r) => setTimeout(r, delayMs * (i + 1)));
+    }
+  }
+  throw new Error("Upload failed after retries.");
+}
+
 /** Uploads to a public bucket and returns the public URL. `path` MUST start with the seller's id folder. */
 export async function uploadPublicImage(bucket: "product-images" | "seller-assets" | "banners", path: string, file: File): Promise<string> {
   if (!isSupabaseConfigured()) throw new Error("Storage is not connected.");
   const bad = validateImage(file); if (bad) throw new Error(bad);
   const supabase = browserClient();
-  const { error } = await supabase.storage.from(bucket).upload(path, file, { contentType: file.type, upsert: false });
-  if (error) throw new Error(error.message);
-  return supabase.storage.from(bucket).getPublicUrl(path).data.publicUrl;
+  return withRetry(async () => {
+    const { error } = await supabase.storage.from(bucket).upload(path, file, { contentType: file.type, upsert: true });
+    if (error) throw new Error(error.message);
+    return supabase.storage.from(bucket).getPublicUrl(path).data.publicUrl;
+  });
 }
 
 /** Private KYC upload (PDF or image, up to 10 MB). Returns the storage path to record. */
