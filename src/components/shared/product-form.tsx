@@ -27,7 +27,8 @@ const labelFor = (sizes: string[]) => {
   const g = Object.entries(SIZE_PRESETS).find(([, list]) => sizes.length > 0 && sizes.every((s) => list.includes(s)));
   return (g && OPTION_LABEL[g[0]]) || "Size";
 };
-const MAX_PHOTOS = 6;
+const MAX_PHOTOS_PER_COLOR = 4;
+const MAX_PHOTOS = 24;
 type NewPhoto = { key: string; file: File; preview: string; colorName?: string };
 type UrlPhoto = { key: string; url: string; colorName?: string };
 const pc = (name: string, hex: string): ProductColor => ({ name, hex, images: [], imageIds: [] });
@@ -97,14 +98,17 @@ export function ProductForm({
   const toggleSize = (s: string) => setSizes((l) => (l.includes(s) ? l.filter((x) => x !== s) : [...l, s]));
   const addColor = (c: ProductColor) => !colors.some((x) => x.name === c.name) && setColors([...colors, c]);
 
+  const colorPhotoCount = (cn: string | undefined) => saved.filter((p) => p.colorName === cn).length + fresh.filter((p) => p.colorName === cn).length + urlPhotos.filter((p) => p.colorName === cn).length;
   const pick = (files: FileList | null) => {
     if (!files) return;
-    const room = MAX_PHOTOS - photoCount; const add: NewPhoto[] = [];
+    const limit = colors.length > 1 && photoColor ? MAX_PHOTOS_PER_COLOR : MAX_PHOTOS;
+    const current = colors.length > 1 && photoColor ? colorPhotoCount(photoColor) : photoCount;
+    const room = limit - current; const add: NewPhoto[] = [];
     for (const file of Array.from(files).slice(0, room)) {
       const bad = validateImage(file); if (bad) { toast.error(bad); continue; }
       add.push({ key: crypto.randomUUID(), file, preview: URL.createObjectURL(file), colorName: photoColor });
     }
-    if (files.length > room) toast.info(`Only ${MAX_PHOTOS} photos per product`);
+    if (files.length > room) toast.info(`Only ${limit} photos${photoColor ? ` per variant` : ` per product`}`);
     setFresh((l) => [...l, ...add]);
     if (fileRef.current) fileRef.current.value = "";
   };
@@ -114,7 +118,9 @@ export function ProductForm({
     const u = urlInput.trim();
     if (!u) return;
     try { new URL(u); } catch { toast.error("Enter a valid URL"); return; }
-    if (photoCount >= MAX_PHOTOS) { toast.info(`Only ${MAX_PHOTOS} photos per product`); return; }
+    if (colors.length > 1 && photoColor) {
+      if (colorPhotoCount(photoColor) >= MAX_PHOTOS_PER_COLOR) { toast.info(`Only ${MAX_PHOTOS_PER_COLOR} photos per variant`); return; }
+    } else if (photoCount >= MAX_PHOTOS) { toast.info(`Only ${MAX_PHOTOS} photos per product`); return; }
     setUrlPhotos((l) => [...l, { key: crypto.randomUUID(), url: u, colorName: photoColor }]);
     setUrlInput("");
   };
@@ -201,57 +207,99 @@ export function ProductForm({
           </div>
         </Panel>
 
-        <Panel title="Photos" action={<span className="text-xs text-muted">{photoCount}/{MAX_PHOTOS}</span>}>
-          {colors.length > 1 && (
-            <div className="mb-3">
-              <p className="mb-1.5 text-[13px] font-medium">Upload photos for colour:</p>
-              <div className="flex flex-wrap gap-2">
-                <button type="button" onClick={() => setPhotoColor(undefined)} className={cn("h-8 rounded-full border px-3 text-xs font-medium transition-colors", !photoColor ? "border-primary bg-primary text-primary-fg" : "border-line-strong bg-card hover:bg-bg-subtle")}>All colours</button>
-                {colors.map((c) => (
-                  <button type="button" key={c.name} onClick={() => setPhotoColor(c.name)} className={cn("inline-flex h-8 items-center gap-1.5 rounded-full border px-3 text-xs font-medium transition-colors", photoColor === c.name ? "border-primary bg-primary text-primary-fg" : "border-line-strong bg-card hover:bg-bg-subtle")}>
-                    <span className="size-3.5 rounded-full border border-black/10" style={{ background: c.hex }} />{c.name}
-                  </button>
-                ))}
-              </div>
+        <Panel title="Variant photos" action={<span className="text-xs text-muted">{photoCount} photos</span>}>
+          {colors.length > 1 ? (
+            <div className="space-y-5">
+              {colors.map((col) => {
+                const cSaved = saved.filter((p) => p.colorName === col.name);
+                const cFresh = fresh.filter((p) => p.colorName === col.name);
+                const cUrl = urlPhotos.filter((p) => p.colorName === col.name);
+                const cCount = cSaved.length + cFresh.length + cUrl.length;
+                const isFirst = colors[0].name === col.name;
+                return (
+                  <div key={col.name} className="rounded-ctl border border-line bg-bg p-3">
+                    <div className="mb-2 flex items-center gap-2">
+                      <span className="size-5 rounded-full border border-black/10" style={{ background: col.hex }} />
+                      <span className="text-sm font-semibold">{col.name}</span>
+                      <span className="ml-auto text-xs text-muted">{cCount}/{MAX_PHOTOS_PER_COLOR}</span>
+                    </div>
+                    <div className="grid grid-cols-4 gap-2 sm:gap-3">
+                      {cSaved.map((p, i) => (
+                        <div key={p.id} className="group relative aspect-[3/4] overflow-hidden rounded-lg border border-line">
+                          <ProductImage photo={sil} src={p.url} rounded={false} sizes="160px" />
+                          {isFirst && i === 0 && <span className="absolute left-1 top-1 inline-flex items-center gap-0.5 bg-ink px-1.5 py-0.5 text-[9px] font-semibold text-white"><Star className="size-2.5 fill-current" /> Cover</span>}
+                          <button type="button" aria-label={`Remove photo`} onClick={() => dropSaved(p.id)} className="absolute right-1 top-1 grid size-6 place-items-center rounded-full bg-white/90 opacity-100 shadow md:opacity-0 md:group-hover:opacity-100"><X className="size-3" /></button>
+                        </div>
+                      ))}
+                      {cFresh.map((p) => (
+                        <div key={p.key} className="group relative aspect-[3/4] overflow-hidden rounded-lg border border-line">
+                          <img src={p.preview} alt="" className="size-full object-cover" />
+                          <span className="absolute bottom-1 left-1 bg-gold-500 px-1.5 py-0.5 text-[9px] font-semibold text-ink">New</span>
+                          <button type="button" aria-label="Remove new photo" onClick={() => dropFresh(p.key)} className="absolute right-1 top-1 grid size-6 place-items-center rounded-full bg-white/90 opacity-100 shadow md:opacity-0 md:group-hover:opacity-100"><X className="size-3" /></button>
+                        </div>
+                      ))}
+                      {cUrl.map((p) => (
+                        <div key={p.key} className="group relative aspect-[3/4] overflow-hidden rounded-lg border border-line">
+                          <img src={p.url} alt="" className="size-full object-cover" onError={(e) => { (e.target as HTMLImageElement).src = ""; }} />
+                          <span className="absolute bottom-1 left-1 bg-primary px-1.5 py-0.5 text-[9px] font-semibold text-primary-fg">URL</span>
+                          <button type="button" aria-label="Remove URL photo" onClick={() => dropUrl(p.key)} className="absolute right-1 top-1 grid size-6 place-items-center rounded-full bg-white/90 opacity-100 shadow md:opacity-0 md:group-hover:opacity-100"><X className="size-3" /></button>
+                        </div>
+                      ))}
+                      {cCount < MAX_PHOTOS_PER_COLOR && (
+                        <button type="button" onClick={() => { setPhotoColor(col.name); fileRef.current?.click(); }} className="grid aspect-[3/4] place-items-center rounded-lg border-2 border-dashed border-line-strong text-muted transition-colors hover:bg-bg-subtle">
+                          <span className="flex flex-col items-center gap-1 text-[11px] font-medium"><ImagePlus className="size-5" />Add</span>
+                        </button>
+                      )}
+                    </div>
+                    {cCount < MAX_PHOTOS_PER_COLOR && (
+                      <div className="mt-2 flex gap-2">
+                        <Input value={photoColor === col.name ? urlInput : ""} onFocus={() => setPhotoColor(col.name)} onChange={(e) => { setPhotoColor(col.name); setUrlInput(e.target.value); }} placeholder="Paste image URL" className="flex-1 h-8 text-xs" onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); setPhotoColor(col.name); addUrl(); } }} />
+                        <Button type="button" variant="outline" size="sm" className="h-8 text-xs" onClick={() => { setPhotoColor(col.name); addUrl(); }} disabled={cCount >= MAX_PHOTOS_PER_COLOR}>Add URL</Button>
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+              <p className="text-xs text-muted">Each variant can have up to {MAX_PHOTOS_PER_COLOR} photos. The first variant's first photo is the cover.</p>
             </div>
+          ) : (
+            <>
+              <div className="grid grid-cols-3 gap-3 sm:grid-cols-4 lg:grid-cols-6">
+                {saved.map((p, i) => (
+                  <div key={p.id} className="group relative aspect-[3/4] overflow-hidden border border-line">
+                    <ProductImage photo={sil} src={p.url} rounded={false} sizes="160px" />
+                    {i === 0 && <span className="absolute left-1.5 top-1.5 inline-flex items-center gap-1 bg-ink px-2 py-0.5 text-[10px] font-semibold text-white"><Star className="size-3 fill-current" /> Cover</span>}
+                    <button type="button" aria-label={`Remove photo ${i + 1}`} onClick={() => dropSaved(p.id)} className="absolute right-1.5 top-1.5 grid size-7 place-items-center bg-white/90 opacity-100 shadow md:opacity-0 md:group-hover:opacity-100"><X className="size-3.5" /></button>
+                  </div>
+                ))}
+                {fresh.map((p, i) => (
+                  <div key={p.key} className="group relative aspect-[3/4] overflow-hidden border border-line">
+                    <img src={p.preview} alt="" className="size-full object-cover" />
+                    {saved.length + i === 0 && <span className="absolute left-1.5 top-1.5 inline-flex items-center gap-1 bg-ink px-2 py-0.5 text-[10px] font-semibold text-white"><Star className="size-3 fill-current" /> Cover</span>}
+                    <button type="button" aria-label="Remove new photo" onClick={() => dropFresh(p.key)} className="absolute right-1.5 top-1.5 grid size-7 place-items-center bg-white/90 opacity-100 shadow md:opacity-0 md:group-hover:opacity-100"><X className="size-3.5" /></button>
+                  </div>
+                ))}
+                {urlPhotos.map((p, i) => (
+                  <div key={p.key} className="group relative aspect-[3/4] overflow-hidden border border-line">
+                    <img src={p.url} alt="" className="size-full object-cover" onError={(e) => { (e.target as HTMLImageElement).src = ""; }} />
+                    {saved.length + fresh.length + i === 0 && <span className="absolute left-1.5 top-1.5 inline-flex items-center gap-1 bg-ink px-2 py-0.5 text-[10px] font-semibold text-white"><Star className="size-3 fill-current" /> Cover</span>}
+                    <button type="button" aria-label="Remove URL photo" onClick={() => dropUrl(p.key)} className="absolute right-1.5 top-1.5 grid size-7 place-items-center bg-white/90 opacity-100 shadow md:opacity-0 md:group-hover:opacity-100"><X className="size-3.5" /></button>
+                  </div>
+                ))}
+                {photoCount < MAX_PHOTOS && (
+                  <button type="button" onClick={() => fileRef.current?.click()} className="grid aspect-[3/4] place-items-center border-2 border-dashed border-line-strong text-muted transition-colors hover:bg-bg-subtle">
+                    <span className="flex flex-col items-center gap-1.5 text-xs font-medium"><ImagePlus className="size-6" />Add photo</span>
+                  </button>
+                )}
+              </div>
+              <div className="mt-3 flex gap-2">
+                <Input value={urlInput} onChange={(e) => setUrlInput(e.target.value)} placeholder="Paste image URL (https://…)" className="flex-1" onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); addUrl(); } }} />
+                <Button type="button" variant="outline" size="sm" onClick={addUrl} disabled={photoCount >= MAX_PHOTOS}>Add URL</Button>
+              </div>
+              <p className="mt-2 text-xs text-muted">Upload files or paste image URLs — both work. The first photo is the cover.</p>
+            </>
           )}
-          <div className="grid grid-cols-3 gap-3 sm:grid-cols-4 lg:grid-cols-6">
-            {saved.map((p, i) => (
-              <div key={p.id} className="group relative aspect-[3/4] overflow-hidden border border-line">
-                <ProductImage photo={sil} src={p.url} rounded={false} sizes="160px" />
-                {i === 0 && <span className="absolute left-1.5 top-1.5 inline-flex items-center gap-1 bg-ink px-2 py-0.5 text-[10px] font-semibold text-white"><Star className="size-3 fill-current" /> Cover</span>}
-                {p.colorName && <span className="absolute bottom-1.5 left-1.5 bg-black/70 px-1.5 py-0.5 text-[10px] font-semibold text-white">{p.colorName}</span>}
-                <button type="button" aria-label={`Remove photo ${i + 1}`} onClick={() => dropSaved(p.id)} className="absolute right-1.5 top-1.5 grid size-7 place-items-center bg-white/90 opacity-100 shadow md:opacity-0 md:group-hover:opacity-100"><X className="size-3.5" /></button>
-              </div>
-            ))}
-            {fresh.map((p, i) => (
-              <div key={p.key} className="group relative aspect-[3/4] overflow-hidden border border-line">
-                <img src={p.preview} alt="" className="size-full object-cover" />
-                {saved.length + i === 0 && <span className="absolute left-1.5 top-1.5 inline-flex items-center gap-1 bg-ink px-2 py-0.5 text-[10px] font-semibold text-white"><Star className="size-3 fill-current" /> Cover</span>}
-                <span className="absolute bottom-1.5 left-1.5 bg-gold-500 px-1.5 py-0.5 text-[10px] font-semibold text-ink">{p.colorName ?? "New"}</span>
-                <button type="button" aria-label="Remove new photo" onClick={() => dropFresh(p.key)} className="absolute right-1.5 top-1.5 grid size-7 place-items-center bg-white/90 opacity-100 shadow md:opacity-0 md:group-hover:opacity-100"><X className="size-3.5" /></button>
-              </div>
-            ))}
-            {urlPhotos.map((p, i) => (
-              <div key={p.key} className="group relative aspect-[3/4] overflow-hidden border border-line">
-                <img src={p.url} alt="" className="size-full object-cover" onError={(e) => { (e.target as HTMLImageElement).src = ""; }} />
-                {saved.length + fresh.length + i === 0 && <span className="absolute left-1.5 top-1.5 inline-flex items-center gap-1 bg-ink px-2 py-0.5 text-[10px] font-semibold text-white"><Star className="size-3 fill-current" /> Cover</span>}
-                <span className="absolute bottom-1.5 left-1.5 bg-primary px-1.5 py-0.5 text-[10px] font-semibold text-primary-fg">{p.colorName ?? "URL"}</span>
-                <button type="button" aria-label="Remove URL photo" onClick={() => dropUrl(p.key)} className="absolute right-1.5 top-1.5 grid size-7 place-items-center bg-white/90 opacity-100 shadow md:opacity-0 md:group-hover:opacity-100"><X className="size-3.5" /></button>
-              </div>
-            ))}
-            {photoCount < MAX_PHOTOS && (
-              <button type="button" onClick={() => fileRef.current?.click()} className="grid aspect-[3/4] place-items-center border-2 border-dashed border-line-strong text-muted transition-colors hover:bg-bg-subtle">
-                <span className="flex flex-col items-center gap-1.5 text-xs font-medium"><ImagePlus className="size-6" />Add photo</span>
-              </button>
-            )}
-          </div>
           <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp" multiple className="sr-only" aria-label="Choose product photos" onChange={(e) => pick(e.target.files)} />
-          <div className="mt-3 flex gap-2">
-            <Input value={urlInput} onChange={(e) => setUrlInput(e.target.value)} placeholder="Paste image URL (https://…)" className="flex-1" onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); addUrl(); } }} />
-            <Button type="button" variant="outline" size="sm" onClick={addUrl} disabled={photoCount >= MAX_PHOTOS}>Add URL</Button>
-          </div>
-          <p className="mt-2 text-xs text-muted">{colors.length > 1 ? "Select a colour above, then upload photos for it. " : ""}Upload files or paste image URLs — both work. The first photo is the cover. {isSupabaseConfigured() ? "" : "(Uploads are saved once Supabase is connected.)"}</p>
         </Panel>
 
         <Panel title="Pricing">
