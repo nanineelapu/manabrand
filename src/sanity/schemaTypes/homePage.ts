@@ -13,6 +13,7 @@ export const homePage = defineType({
   name: "homePage", title: "Home page", type: "document", icon: HomeIcon,
   groups: [
     { name: "hero", title: "Hero", default: true },
+    { name: "categories", title: "Category photos" },
     { name: "sections", title: "Section titles" },
   ],
   fields: [
@@ -93,6 +94,53 @@ export const homePage = defineType({
     }),
     cta("primaryCta", "Main button (red)", 'The red button on the hero banner. Default: "Shop now" → /shop'),
     cta("secondaryCta", "Second button (outlined)", 'The outlined button next to the red one. Default: "Categories" → /#categories'),
+
+    /* ─────────────── CATEGORY PHOTOS TAB ─────────────── */
+    defineField({
+      name: "categoryImages", title: "Category circle photos", type: "array", group: "categories",
+      description:
+        "Replace the stock photos shown in the round category circles on the homepage. " +
+        "Pick a category from the dropdown, then upload your own photo. " +
+        "Any category not listed here keeps its default stock photo. " +
+        "Best size: square or 4:5 portrait (e.g. 600×750 pixels).",
+      of: [defineArrayMember({
+        type: "object", name: "categoryImage", title: "Category photo",
+        fields: [
+          defineField({
+            name: "slug", title: "Category", type: "string",
+            validation: (r) => r.required(),
+            description: "Pick the category you want to change the photo for.",
+            options: {
+              list: [
+                { title: "T-Shirts", value: "men-t-shirts" },
+                { title: "Shirts", value: "men-shirts" },
+                { title: "Jeans (Men)", value: "men-jeans" },
+                { title: "Pants & Trousers", value: "men-pants-trousers" },
+                { title: "Kurtas (Men)", value: "men-ethnic-wear" },
+                { title: "Shorts", value: "men-shorts-boxers" },
+                { title: "Dresses", value: "women-dresses" },
+                { title: "Tops & T-Shirts", value: "women-tops-tees" },
+                { title: "Kurtis & Kurtas", value: "women-kurtis-kurtas" },
+                { title: "Sarees", value: "women-sarees" },
+                { title: "Jeans (Women)", value: "women-jeans" },
+                { title: "Ethnic Wear", value: "women-ethnic-wear" },
+                { title: "Pants & Leggings", value: "women-pants-leggings" },
+                { title: "Footwear", value: "footwear" },
+              ],
+            },
+          }),
+          defineField({
+            name: "image", title: "Photo", type: "image", options: { hotspot: true },
+            validation: (r) => r.required(),
+            description: "Upload a photo for this category circle. Square or portrait works best (600×750px recommended).",
+          }),
+        ],
+        preview: {
+          select: { title: "slug", media: "image" },
+          prepare: ({ title, media }) => ({ title: title ?? "Category", media }),
+        },
+      })],
+    }),
 
     /* ──────────────── SECTION TITLES TAB ──────────────── */
     defineField({

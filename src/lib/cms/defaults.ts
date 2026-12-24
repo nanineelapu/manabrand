@@ -55,6 +55,7 @@ export const DEFAULT_HOME: CmsHome = {
   ],
   primaryCta: { label: "Shop now", href: "/shop" },
   secondaryCta: { label: "Categories", href: "/#categories" },
+  categoryImages: [],
   categoriesCardTitle: "Popular categories",
   categoriesTitle: "Shop by category",
   trendingTitle: "Trending now",

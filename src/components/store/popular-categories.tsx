@@ -4,7 +4,7 @@ import { SectionHeader } from "@/components/ui/display";
 import { ProductImage } from "@/components/brand/product-image";
 import type { PhotoKind } from "@/lib/images";
 
-export interface CategoryTile { name: string; slug: string; photo: PhotoKind; count?: number; soon?: boolean }
+export interface CategoryTile { name: string; slug: string; photo: PhotoKind; src?: string; count?: number; soon?: boolean }
 export interface CategoryGroup { title: string; href?: string; tiles: CategoryTile[] }
 
 /** Tile rail — swipeable on phones, a grid from tablet up. */
@@ -16,7 +16,7 @@ export function CategoryRail({ tiles }: { tiles: CategoryTile[] }) {
             <Link href={`/category/${k.slug}`} className="zoomable group block">
               <span className="relative block aspect-[4/5] overflow-hidden rounded-[24px] bg-neutral-100">
                 <span className="absolute inset-0" data-img>
-                  <ProductImage photo={k.photo} seed={k.slug} sizes="(min-width: 1024px) 15vw, 38vw" rounded={false} />
+                  <ProductImage photo={k.photo} src={k.src} seed={k.slug} sizes="(min-width: 1024px) 15vw, 38vw" rounded={false} />
                 </span>
                 <span className="absolute right-2.5 top-2.5 grid size-8 place-items-center rounded-full bg-white text-black transition-colors group-hover:bg-primary group-hover:text-white"><ArrowUpRight className="size-4" /></span>
               </span>
@@ -50,7 +50,7 @@ export function PopularCategories({ title, eyebrow, groups }: { title: string; e
                 {soon ? (
                   
                     <Link href={`/category/${soon.slug}`} className="group relative isolate flex min-h-40 items-end overflow-hidden rounded-[28px] p-6 text-white md:min-h-48 md:p-8">
-                      <span aria-hidden className="absolute inset-0 -z-10"><ProductImage photo={soon.photo} seed={soon.slug} sizes="100vw" rounded={false} /></span>
+                      <span aria-hidden className="absolute inset-0 -z-10"><ProductImage photo={soon.photo} src={soon.src} seed={soon.slug} sizes="100vw" rounded={false} /></span>
                       <span aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-r from-black/85 via-black/55 to-black/10" />
                       <span className="max-w-md">
                         <span className="inline-block rounded-full bg-white px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-black">Coming soon</span>

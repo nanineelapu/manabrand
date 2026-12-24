@@ -37,6 +37,7 @@ export interface CmsHome {
   slides: HeroSlide[];
   /** the two buttons that stay fixed on top of the hero carousel */
   primaryCta: CmsLink; secondaryCta: CmsLink;
+  categoryImages: { slug: string; image: string }[];
   categoriesCardTitle: string; categoriesTitle: string;
   trendingTitle: string; newArrivalsTitle: string; sellersTitle: string; sellersSubtitle: string;
 }

@@ -37,7 +37,8 @@ export default async function HomePage() {
   const picks = (deal.productIds.length ? (await queryProducts({ ids: deal.productIds, pageSize: 12 })).items : []).slice(0, 4);
   // Rating-sorted catalogue sample — feeds CuratedEditsGrid's edit tiles with real product photos.
   const samples = await queryProducts({ sort: "rating", pageSize: 120 });
-  const tile = (k: (typeof cats)[number]) => ({ name: k.name, slug: k.slug, photo: k.photo, count: k.productCount, soon: !groupOf(k.slug) && k.productCount === 0 });
+  const catImg = Object.fromEntries((c.categoryImages ?? []).filter((x) => x.slug && x.image).map((x) => [x.slug, x.image]));
+  const tile = (k: (typeof cats)[number]) => ({ name: k.name, slug: k.slug, photo: k.photo, src: catImg[k.slug], count: k.productCount, soon: !groupOf(k.slug) && k.productCount === 0 });
   const groups = [
     ...GROUPS.map((g) => ({ title: g.title, href: `/${g.id}`, tiles: cats.filter((k) => groupOf(k.slug) === g.id).map(tile) })),
     ...cats.filter((k) => !groupOf(k.slug)).map((k) => ({ title: k.name, tiles: [tile(k)] })),
