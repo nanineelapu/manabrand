@@ -231,7 +231,7 @@ export function ProductForm({
       <div className="space-y-5">
         <Panel title="Basic information">
           <div className="space-y-4">
-            <Field label="Product name" htmlFor="pn" error={errs.name}><Input id="pn" value={v.name} onChange={(e) => set("name", e.target.value)} placeholder="e.g. Cotton Block-print Kurta" invalid={!!errs.name} /></Field>
+            <Field label="Product name" htmlFor="pn" error={errs.name}><Input id="pn" value={v.name} onChange={(e) => set("name", e.target.value)} placeholder="e.g. Cotton Block-print Kurta" tabFill invalid={!!errs.name} /></Field>
             <div className="grid gap-4 sm:grid-cols-2">
               <Field label="Category" htmlFor="pc" error={errs.cat}><Select id="pc" value={v.cat} onChange={(e) => { set("cat", e.target.value); set("sub", ""); }} invalid={!!errs.cat}><option value="">Select category</option>{categories.map((c) => <option key={c.slug} value={c.slug}>{catTitle(c.slug, c.name)}</option>)}</Select></Field>
               <Field label="Sub-category" htmlFor="ps" optional><Select id="ps" value={v.sub} onChange={(e) => set("sub", e.target.value)} disabled={!subs.length}><option value="">Select</option>{subs.map((s) => <option key={s}>{s}</option>)}</Select></Field>
@@ -246,7 +246,7 @@ export function ProductForm({
                 <div className="rounded-lg bg-bg-subtle p-3 text-sm"><p className="truncate font-medium text-[#1a0dab]">{v.seoTitle || v.name || "Product name"} · ManaBrand</p><p className="truncate text-xs text-success">manabrand.vercel.app › product</p><p className="line-clamp-2 text-[13px] text-muted">{v.seoDescription || v.description || "Description appears here."}</p></div>
               </div>
             </div>
-            <Field label="Fabric & care" htmlFor="pf" optional><Input id="pf" value={v.fabric} onChange={(e) => set("fabric", e.target.value)} placeholder="100% handloom cotton · Machine wash cold" /></Field>
+            <Field label="Fabric & care" htmlFor="pf" optional><Input id="pf" value={v.fabric} onChange={(e) => set("fabric", e.target.value)} placeholder="100% handloom cotton · Machine wash cold" tabFill /></Field>
           </div>
         </Panel>
 
@@ -426,7 +426,7 @@ export function ProductForm({
               </div>
               {customColor.open && (
                 <div className="mt-3 flex flex-wrap items-end gap-3 rounded-ctl border border-line bg-bg-subtle p-3">
-                  <Field label="Colour name" htmlFor="cc-name" className="flex-1"><Input id="cc-name" value={customColor.name} onChange={(e) => setCustomColor({ ...customColor, name: e.target.value })} placeholder="e.g. Sky Blue" /></Field>
+                  <Field label="Colour name" htmlFor="cc-name" className="flex-1"><Input id="cc-name" value={customColor.name} onChange={(e) => setCustomColor({ ...customColor, name: e.target.value })} placeholder="e.g. Sky Blue" tabFill /></Field>
                   <div className="flex flex-col gap-1">
                     <label htmlFor="cc-hex" className="text-xs font-medium">Hex</label>
                     <div className="flex items-center gap-2">
@@ -611,7 +611,7 @@ function VariantComposer({ productName, existing, sizes, basePrice, baseMrp, swa
       )}
 
       <div className="grid gap-4 sm:grid-cols-[1fr_auto]">
-        <Field label="Colour name" htmlFor="av-name"><Input id="av-name" value={d.name} onChange={(e) => upd("name", e.target.value)} placeholder="e.g. Royal Blue" maxLength={30} /></Field>
+        <Field label="Colour name" htmlFor="av-name"><Input id="av-name" value={d.name} onChange={(e) => upd("name", e.target.value)} placeholder="e.g. Royal Blue" maxLength={30} tabFill /></Field>
         <div className="flex flex-col gap-1.5">
           <label htmlFor="av-hex" className="text-[13px] font-medium">Shade</label>
           <div className="flex h-11 items-center gap-2"><input id="av-hex" type="color" value={d.hex} onChange={(e) => upd("hex", e.target.value)} className="size-10 cursor-pointer rounded-lg border border-line-strong" /><span className="text-xs text-muted tabular">{d.hex}</span></div>

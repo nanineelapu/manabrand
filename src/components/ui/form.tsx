@@ -32,9 +32,11 @@ export function Field({
 const control =
   "w-full rounded-ctl border bg-card px-3.5 text-[15px] text-fg placeholder:text-subtle transition-colors focus:border-ring focus:outline-none focus:ring-2 focus:ring-ring/20 disabled:bg-bg-subtle disabled:text-subtle";
 
-/** Tab on an empty field accepts the suggestion (`tabFill`) instead of moving on. Fires the normal onChange. */
-export function acceptSuggestion(e: React.KeyboardEvent<HTMLInputElement | HTMLTextAreaElement>, suggestion: string | undefined) {
+/** Tab on an empty field accepts the suggestion (`tabFill`, or `true` for its placeholder) instead of moving on. Fires the normal onChange. */
+export function acceptSuggestion(e: React.KeyboardEvent<HTMLInputElement | HTMLTextAreaElement>, want: string | true | undefined) {
   const el = e.currentTarget;
+  // `true` = use the field's own placeholder (minus a leading "e.g. ")
+  const suggestion = want === true ? el.placeholder.replace(/^e\.g\.\s*/i, "").trim() : want;
   if (e.key !== "Tab" || e.shiftKey || !suggestion || el.value !== "") return;
   e.preventDefault();
   const text = el.maxLength > 0 ? suggestion.slice(0, el.maxLength) : suggestion;
@@ -45,7 +47,7 @@ export function acceptSuggestion(e: React.KeyboardEvent<HTMLInputElement | HTMLT
 
 export function Input({
   className, invalid, leading, trailing, tabFill, onKeyDown, ...rest
-}: React.InputHTMLAttributes<HTMLInputElement> & { invalid?: boolean; leading?: React.ReactNode; trailing?: React.ReactNode; tabFill?: string }) {
+}: React.InputHTMLAttributes<HTMLInputElement> & { invalid?: boolean; leading?: React.ReactNode; trailing?: React.ReactNode; tabFill?: string | true }) {
   const input = (
     <input
       {...rest}
@@ -65,7 +67,7 @@ export function Input({
   );
 }
 
-export function Textarea({ className, invalid, tabFill, onKeyDown, ...rest }: React.TextareaHTMLAttributes<HTMLTextAreaElement> & { invalid?: boolean; tabFill?: string }) {
+export function Textarea({ className, invalid, tabFill, onKeyDown, ...rest }: React.TextareaHTMLAttributes<HTMLTextAreaElement> & { invalid?: boolean; tabFill?: string | true }) {
   return (
     <textarea {...rest} onKeyDown={(e) => { acceptSuggestion(e, tabFill); onKeyDown?.(e); }} aria-invalid={invalid || undefined}
       className={cn(control, "min-h-24 py-3", invalid ? "border-danger" : "border-line-strong", className)} />
