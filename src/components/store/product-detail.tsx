@@ -167,7 +167,9 @@ export function BuyBox({ product, sellerName, sellerSlug }: { product: Product; 
 
   const low = size ? unitsOf(product, c.name, size) : undefined;
   const optLabel = product.optionLabel === "Standard" ? "option" : product.optionLabel.toLowerCase();
-  const hasChoice = !(product.sizes.length === 1);
+  // A lone placeholder ("Free Size", "Standard", "One Size") has nothing to choose, so the picker is hidden.
+  // A lone real size (jeans 32, UK 8, M …) is still shown, preselected, so shoppers can see which size it comes in.
+  const hasChoice = !(product.sizes.length === 1 && /^(free size|one size|standard|default)$/i.test(product.sizes[0]));
   const showGuide = groupOf(product.categorySlug) !== null && product.optionLabel === "Size" && product.sizes.length > 1 && product.photo !== "sneaker";
 
   return (
