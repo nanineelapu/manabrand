@@ -16,7 +16,7 @@ const map: Record<string, { label: string; tone: Tone }> = {
   pending: { label: "Pending", tone: "warning" },
   refunded: { label: "Payment reversed", tone: "neutral" },
   exchanged: { label: "Exchanged", tone: "success" },
-  failed: { label: "Failed", tone: "danger" },
+  failed: { label: "Payment failed", tone: "danger" },
   // products / generic
   active: { label: "Active", tone: "success" },
   draft: { label: "Draft", tone: "neutral" },

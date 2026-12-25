@@ -16,11 +16,19 @@ async function buyerOf(userId: string): Promise<Buyer | null> {
   return (data as Buyer | null) ?? null;
 }
 
-/** Order placed → confirmation with items, totals and address. (Transactional: sent even if marketing mail is off.) */
+/**
+ * Order confirmed → confirmation email with items, totals and address. (Transactional: sent even if marketing mail is off.)
+ * Sent ONLY once the order is real: cash on delivery / wallet-paid orders right away, online orders once the money has arrived.
+ * Safe to call from several places (checkout, Razorpay webhook): the first caller claims the send, the rest do nothing.
+ */
 export const notifyOrderPlaced = (orderId: string) => safe(async () => {
-  const { data: o } = await createAdminClient().from("orders")
-    .select("number, total, subtotal, discount, shipping_fee, wallet_used, payment_method, address, user_id, order_items(name, qty, price, color, option_value)").eq("id", orderId).single();
-  if (!o) return;
+  const db = createAdminClient();
+  const { data: o } = await db.from("orders")
+    .select("number, total, subtotal, discount, shipping_fee, wallet_used, payment_method, payment_status, status, confirmation_emailed_at, address, user_id, order_items(name, qty, price, color, option_value)").eq("id", orderId).single();
+  if (!o || o.confirmation_emailed_at || o.status === "cancelled") return;
+  if (o.payment_method !== "cod" && o.payment_status !== "paid") return;   // online payment not received (yet) → no confirmation
+  const { data: claimed } = await db.from("orders").update({ confirmation_emailed_at: new Date().toISOString() }).eq("id", orderId).is("confirmation_emailed_at", null).select("id");
+  if (!claimed?.length) return;
   const b = await buyerOf(o.user_id); if (!b) return;
   const items = (o.order_items ?? []) as { name: string; qty: number; price: number; color: string | null; option_value: string }[];
   const mail = t.orderConfirmedEmail({
@@ -29,16 +37,31 @@ export const notifyOrderPlaced = (orderId: string) => safe(async () => {
     items: items.map((i) => ({ name: i.name, qty: i.qty, price: i.price, size: i.option_value, color: i.color ?? undefined })),
   });
   // the shopper always gets their copy; admins get notified only when ADMIN_ORDER_EMAIL is set (comma-separated for multiple)
-  await sendEmail({ to: b.email, ...mail });
+  const sent = await sendEmail({ to: b.email, ...mail });
+  if (!sent.ok) await db.from("orders").update({ confirmation_emailed_at: null }).eq("id", orderId);   // let a later call try again
   const admins = ADMIN_ORDER_EMAILS();
   if (admins.length) await sendEmail({ to: admins, subject: `[Order] ${o.number} · ₹${o.total} · ${o.payment_method.toUpperCase()}`, html: mail.html, text: mail.text, replyTo: b.email });
+});
+
+/** The online payment was closed / declined / never finished → "payment not completed" (NOT "order cancelled"). Sent once. */
+export const notifyPaymentNotCompleted = (orderId: string) => safe(async () => {
+  const db = createAdminClient();
+  const { data: o } = await db.from("orders").select("number, total, user_id, payment_method, payment_status, payment_email_at").eq("id", orderId).single();
+  if (!o || o.payment_email_at || o.payment_method === "cod" || o.payment_status === "paid") return;
+  const { data: claimed } = await db.from("orders").update({ payment_email_at: new Date().toISOString() }).eq("id", orderId).is("payment_email_at", null).select("id");
+  if (!claimed?.length) return;
+  const b = await buyerOf(o.user_id); if (!b) return;
+  const sent = await sendEmail({ to: b.email, ...t.paymentNotCompletedEmail({ name: b.full_name, number: o.number, total: o.total, siteUrl: siteUrl() }) });
+  if (!sent.ok) await db.from("orders").update({ payment_email_at: null }).eq("id", orderId);
 });
 
 /** Order moved to shipped / out for delivery / delivered / cancelled → tell the customer (respects "order updates" preference). Admins listed in ADMIN_ORDER_EMAIL also get a copy. */
 export const notifyOrderStatus = (orderId: string, status: string) => safe(async () => {
   if (!t.EMAIL_STATUSES.includes(status)) return;
-  const { data: o } = await createAdminClient().from("orders").select("number, user_id, awb, courier").eq("id", orderId).single();
+  const { data: o } = await createAdminClient().from("orders").select("number, user_id, awb, courier, confirmation_emailed_at").eq("id", orderId).single();
   if (!o) return;
+  // never confirmed (an online payment that didn't complete) → there is no order to "cancel" as far as the shopper is concerned
+  if (status === "cancelled" && !o.confirmation_emailed_at) return;
   const b = await buyerOf(o.user_id); if (!b) return;
   const m = t.orderStatusEmail({ name: b.full_name, number: o.number, status, awb: o.awb, courier: o.courier, siteUrl: siteUrl() });
   if (!m) return;

@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { notifyContact, notifyNewsletter, notifyOrderPlaced, notifyOrderStatus } from "@/lib/email/notify";
 import { createRzpOrder, onlinePaymentsLive, verifyCheckoutSignature } from "@/lib/payments/razorpay";
+import { abandonUnpaidOrder } from "@/lib/payments/abandon";
 import { refundOrderIfPaid } from "@/lib/payments/refund";
 import { supabaseUrl } from "@/lib/supabase/env";
 import { createAdminClient, createClient } from "@/lib/supabase/server";
@@ -48,7 +49,9 @@ export async function placeOrder(input: {
     // PAYMENTS: cash on delivery is "pending" until delivery. If the order was 100% covered by wallet,
     // total is 0 and it's already marked paid in the database.
     const paymentStatus: "paid" | "pending" = row.total === 0 ? "paid" : "pending";
-    void notifyOrderPlaced(row.order_id); // confirmation email (never blocks or fails the order)
+    // Confirmation email: only when the order is real — cash on delivery, or fully covered by the wallet. An online payment is
+    // confirmed (and emailed) once the money arrives, see confirmPayment / the Razorpay webhook.
+    if (input.method === "cod" || paymentStatus === "paid") void notifyOrderPlaced(row.order_id);
     revalidatePath("/account/orders");
     return { ok: true, orderId: row.order_id, number: row.order_number, total: row.total, paymentStatus };
   });
@@ -66,6 +69,17 @@ export async function cancelOrder(orderId: string, reason: string): Promise<Resu
     const rf = await refundOrderIfPaid(orderId).catch((e: unknown) => ({ ok: false, refunded: false, error: String(e) }));
     if (!rf.ok) console.error("[cancel] payment reversal failed", orderId, rf.error);
     void notifyOrderStatus(orderId, "cancelled");
+    revalidatePath("/account/orders"); revalidatePath("/admin/orders");
+    return { ok: true };
+  });
+}
+
+/** The shopper closed the payment window or the payment failed: drop the unpaid order and send ONE "payment not completed" email. */
+export async function abandonPayment(orderId: string, reason: string): Promise<Result> {
+  return guarded(["customer"], async () => {
+    if (!isUuid(orderId)) return { ok: false, error: "Order not found." };
+    const r = await abandonUnpaidOrder(orderId, clampStr(reason, 200) || "Payment not completed", await createClient());
+    if (!r.ok) throw new Error(r.error);
     revalidatePath("/account/orders"); revalidatePath("/admin/orders");
     return { ok: true };
   });
@@ -283,6 +297,7 @@ export async function confirmPayment(input: { orderId: string; rzpOrderId: strin
     if (!o || o.user_id !== actor.id || o.payment_ref !== input.rzpOrderId) return { ok: false, error: "This payment doesn’t match your order." };
     const { error } = await db.rpc("confirm_payment", { p_order: o.id, p_ref: input.paymentId });
     if (error) throw new Error(error.message);
+    await notifyOrderPlaced(o.id);   // the payment is in → now (and only now) the shopper gets "order confirmed"
     revalidatePath("/account/orders"); revalidatePath("/admin/orders");
     return { ok: true };
   });

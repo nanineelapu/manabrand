@@ -72,6 +72,17 @@ export const orderConfirmedEmail = (o: OrderMail): Mail => {
   }));
 };
 
+/** The online payment didn't go through (window closed, declined, or never finished). The order was NOT placed — this is not an "order cancelled" mail. */
+export const paymentNotCompletedEmail = (o: { name: string; number: string; total: number; siteUrl: string }): Mail => mail(`Payment not completed for ${o.number}`, layout({
+  title: "Payment not completed", preheader: `Your payment for ${o.number} didn’t go through — your bag is saved.`, siteUrl: o.siteUrl,
+  reason: "You are receiving this because a payment was started on ManaBrand.",
+  body: h("Your payment didn’t go through") +
+    p(`Hi ${esc(o.name.split(" ")[0])}, the payment of <b>${inr(o.total)}</b> for <b>${esc(o.number)}</b> was not completed, so we have <b>not placed</b> this order.`) +
+    p("Your items are still saved in your bag — you can try again whenever you’re ready.") +
+    p(`<span style="color:${BRAND.muted};font-size:13px">If any amount was deducted from your account, it is reversed automatically by your bank, usually within 5–7 working days. You do not need to do anything.</span>`) +
+    button(`${o.siteUrl}/cart`, "Try again"),
+}));
+
 const STATUS_COPY: Record<string, { subject: string; head: string; body: string }> = {
   shipped: { subject: "is on its way", head: "Your order is on its way 🚚", body: "Your order is on its way with the ManaBrand delivery team." },
   out_for_delivery: { subject: "is out for delivery", head: "Out for delivery today 📦", body: "Your order will reach you today. Please keep your phone nearby." },

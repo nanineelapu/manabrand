@@ -1,3 +1,4 @@
+import { notifyOrderPlaced } from "@/lib/email/notify";
 import { createAdminClient } from "@/lib/supabase/server";
 import { verifyWebhookSignature } from "@/lib/payments/razorpay";
 
@@ -22,7 +23,10 @@ export async function POST(req: Request) {
   if ((event.event === "payment.captured" || event.event === "order.paid") && pay?.id && pay.order_id) {
     // the order we created stored the Razorpay order id in payment_ref until the payment arrives
     const { data: o } = await db.from("orders").select("id").eq("payment_ref", pay.order_id).maybeSingle();
-    if (o) await db.rpc("confirm_payment", { p_order: (o as { id: string }).id, p_ref: pay.id });
+    if (o) {
+      await db.rpc("confirm_payment", { p_order: (o as { id: string }).id, p_ref: pay.id });
+      await notifyOrderPlaced((o as { id: string }).id);   // no-op if the browser already sent it
+    }
   } else if (event.event === "refund.processed") {
     const paymentId = event.payload?.refund?.entity?.payment_id;
     if (paymentId) await db.from("orders").update({ payment_status: "refunded" }).eq("payment_ref", paymentId);

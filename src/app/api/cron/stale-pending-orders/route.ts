@@ -1,3 +1,4 @@
+import { abandonUnpaidOrder } from "@/lib/payments/abandon";
 import { createAdminClient } from "@/lib/supabase/server";
 
 export const dynamic = "force-dynamic";
@@ -46,12 +47,10 @@ export async function GET(req: Request) {
   const rows = (data ?? []) as { id: string; number: string }[];
   let cancelled = 0, skipped = 0;
   for (const o of rows) {
-    const { error: ce } = await db.rpc("cancel_order", { p_order: o.id, p_reason: "Payment not completed" });
-    if (ce) { console.error("[cron] cancel failed", o.number, ce.message); skipped++; continue; }
-    // Wallet / coupon rollback — cancel_order already restores stock via order_items.
-    const { error: we } = await db.rpc("wallet_refund_order", { p_order: o.id });
-    if (we) console.error("[cron] wallet restore failed", o.number, we.message);
-    cancelled++;
+    // cancels, restores stock + wallet, marks the payment failed and sends the "payment not completed" email
+    const r = await abandonUnpaidOrder(o.id, "Payment not completed", db);
+    if (!r.ok) { console.error("[cron] cancel failed", o.number, r.error); skipped++; continue; }
+    if (r.skipped) skipped++; else cancelled++;
   }
 
   return Response.json({ ok: true, cancelled, skipped, checked: rows.length });

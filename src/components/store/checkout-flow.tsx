@@ -15,7 +15,7 @@ import { Sheet } from "@/components/ui/sheet";
 import { COD_FEE, stockIssue } from "@/lib/cart";
 import { variantName } from "@/lib/variant";
 import { toast } from "@/lib/stores";
-import { cancelOrder, placeOrder, saveAddress } from "@/lib/actions/store";
+import { abandonPayment, placeOrder, saveAddress } from "@/lib/actions/store";
 import { useMounted } from "@/lib/stores/hydrate";
 import { cn, formatINR } from "@/lib/utils";
 import type { Address } from "@/types";
@@ -114,8 +114,9 @@ function CheckoutSteps({ addresses: initial, onlinePayments = true, gateway = fa
           // ghost "placed" order and stock / wallet / coupon all roll back cleanly on the server.
           // Fire-and-forget: the server-side rollback (stock + wallet + coupon) is authoritative;
           // if the network drops here the next paid attempt will fail cleanly, not double-charge.
+          // abandonPayment (not cancelOrder): the shopper gets a "payment not completed" email, never "order cancelled".
           const reason = pr.status === "dismissed" ? "Payment window closed" : `Payment failed: ${pr.message}`;
-          void cancelOrder(res.orderId, reason).catch((e) => console.error("[checkout] cancel-on-dismiss failed", e));
+          void abandonPayment(res.orderId, reason).catch((e) => console.error("[checkout] abandon-on-dismiss failed", e));
           // Cart is untouched so the shopper lands back on /cart with every item still in place
           // and can retry whenever they want — no reload, no re-pick of sizes/colors.
           setPlacing(false);
