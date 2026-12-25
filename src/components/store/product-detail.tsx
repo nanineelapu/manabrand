@@ -17,6 +17,7 @@ import { Field, Input } from "@/components/ui/form";
 import { toast, useCart } from "@/lib/stores";
 import { setBuyNow } from "@/lib/buy-now";
 import { availableElsewhere, colorUnits, firstInStockColor, unitsOf } from "@/lib/stock";
+import { variantName } from "@/lib/variant";
 import { cn, discountPct, formatINR } from "@/lib/utils";
 import type { Product } from "@/types";
 import { SizeChart } from "./size-chart";
@@ -79,12 +80,12 @@ export function ProductGallery({ product }: { product: Product }) {
         <div ref={scroller} className="no-scrollbar flex snap-x snap-mandatory overflow-x-auto lg:hidden" onScroll={onGalleryScroll}>
           {views.map((v) => (
             <div key={v} className="aspect-[3/4] max-h-[46vh] w-full shrink-0 snap-center overflow-hidden bg-neutral-50 md:aspect-[3/4] md:max-h-none md:rounded-3xl">
-              <ProductImage photo={product.photo} seed={product.id} color={hex} view={v} src={colorImages[v]} rounded={false} title={`${product.name} — view ${v + 1}`} className="[&_img]:!object-contain" />
+              <ProductImage photo={product.photo} seed={product.id} color={hex} view={v} src={colorImages[v]} rounded={false} title={`${variantName(product, c.name)} — view ${v + 1}`} className="[&_img]:!object-contain" />
             </div>
           ))}
         </div>
         <div className="hidden aspect-[3/4] overflow-hidden rounded-3xl bg-neutral-50 lg:block">
-          <ProductImage photo={product.photo} seed={product.id} color={hex} view={active} src={colorImages[active]} title={product.name} className="[&_img]:!object-contain" />
+          <ProductImage photo={product.photo} seed={product.id} color={hex} view={active} src={colorImages[active]} title={variantName(product, c.name)} className="[&_img]:!object-contain" />
         </div>
         <div className="absolute right-3 top-3 flex gap-2 lg:right-4 lg:top-4">
           <WishlistButton productId={product.id} className="size-10 sm:size-11" />
@@ -167,7 +168,7 @@ export function BuyBox({ product, sellerName, sellerSlug }: { product: Product; 
       <div>
         <Link href={`/sellers/${sellerSlug}`} className="text-xs font-semibold uppercase tracking-wider text-accent hover:underline sm:text-sm">{sellerName}</Link>
         <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1">
-          <h1 className="text-xl font-semibold leading-tight tracking-tight sm:text-2xl md:text-3xl">{product.name}</h1>
+          <h1 className="text-xl font-semibold leading-tight tracking-tight sm:text-2xl md:text-3xl">{variantName(product, c.name)}</h1>
           {product.reviewCount > 0 && <a href="#reviews" className="shrink-0"><Rating value={product.rating} count={product.reviewCount} size="sm" className="sm:text-sm" /></a>}
           {product.badges.includes("bestseller") && <span className="rounded-full bg-gold-100 px-2 py-0.5 text-[11px] font-semibold text-ink sm:text-xs">Bestseller</span>}
         </div>

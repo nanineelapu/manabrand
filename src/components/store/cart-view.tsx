@@ -10,6 +10,7 @@ import { toast, useCart, useWishlist } from "@/lib/stores";
 import { useMounted } from "@/lib/stores/hydrate";
 import { discountPct, formatINR } from "@/lib/utils";
 import { stockIssue } from "@/lib/cart";
+import { variantName } from "@/lib/variant";
 import { walletToUse } from "@/lib/wallet";
 import { CouponBox, PriceBreakdown, useCartPricing } from "./price-breakdown";
 import { WalletCard } from "./wallet-card";
@@ -80,7 +81,7 @@ export function CartView({ isGuest = false, walletBalance = 0 }: { isGuest?: boo
                   <Link href={`/product/${l.product.slug}`} className="aspect-[3/4] w-20 shrink-0 overflow-hidden rounded-2xl min-[400px]:w-24 md:w-28"><ProductImage photo={l.product.photo} seed={l.product.id} color={l.colorHex} src={l.colorImage ?? l.product.image} sizes="112px" /></Link>
                   <div className="flex min-w-0 flex-1 flex-col">
                     <p className="text-[11px] font-medium uppercase tracking-wide text-subtle">{l.product.sellerName}</p>
-                    <Link href={`/product/${l.product.slug}`} className="line-clamp-2 text-[15px] font-medium leading-snug">{l.product.name}</Link>
+                    <Link href={`/product/${l.product.slug}`} className="line-clamp-2 text-[15px] font-medium leading-snug">{variantName(l.product, l.color)}</Link>
                     <p className="mt-1 text-[13px] text-muted">{l.color} · Size {l.size}</p>
                     {(() => { const issue = stockIssue(l); return issue ? <p role={issue.blocking ? "alert" : undefined} className={issue.blocking ? "mt-1 text-[13px] font-semibold text-danger" : "mt-1 text-[13px] font-medium text-warning"}>{issue.text}</p> : null; })()}
                     <p className="mt-2 flex items-baseline gap-2 tabular">
@@ -91,7 +92,7 @@ export function CartView({ isGuest = false, walletBalance = 0 }: { isGuest?: boo
                       <QuantityStepper size="sm" value={l.qty} onChange={(n) => setQty(l.key, n)} />
                       <div className="flex items-center gap-1">
                         <button onClick={() => { if (!wish.has(l.product.id)) wish.toggle(l.product.id); remove(l.key); toast.success("Moved to wishlist"); }} className="inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-[13px] font-medium text-muted hover:bg-bg-subtle hover:text-fg"><Heart className="size-4" /> <span className="hidden xs:inline">Move to wishlist</span><span className="xs:hidden">Save</span></button>
-                        <button aria-label={`Remove ${l.product.name}`} onClick={() => { remove(l.key); toast.info("Removed from bag"); }} className="grid size-9 place-items-center rounded-full text-muted hover:bg-danger-bg hover:text-danger"><Trash2 className="size-4" /></button>
+                        <button aria-label={`Remove ${variantName(l.product, l.color)}`} onClick={() => { remove(l.key); toast.info("Removed from bag"); }} className="grid size-9 place-items-center rounded-full text-muted hover:bg-danger-bg hover:text-danger"><Trash2 className="size-4" /></button>
                       </div>
                     </div>
                   </div>

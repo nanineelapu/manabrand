@@ -11,7 +11,7 @@ import { ProductImage } from "@/components/brand/product-image";
 import { Panel } from "@/components/shared/blocks";
 import { Button } from "@/components/ui/button";
 import { Price } from "@/components/ui/display";
-import { Field, Input, Select, Switch, Textarea } from "@/components/ui/form";
+import { Field, Input, Select, Switch, Textarea, acceptSuggestion } from "@/components/ui/form";
 import { addProductImages, removeProduct, removeProductImage, saveProduct } from "@/lib/actions/manage";
 import { fileExt, uploadPublicImage, validateImage } from "@/lib/supabase/client";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
@@ -30,6 +30,11 @@ const labelFor = (sizes: string[]) => {
   return (g && OPTION_LABEL[g[0]]) || "Size";
 };
 /** First `max` characters of `text`, ending on a whole word. */
+/** Suggested name for a variant: "Product name – Colour". */
+const variantSuggestion = (productName: string, colour: string) => {
+  const n = productName.trim();
+  return n ? (colour ? `${n} – ${colour}` : n) : "";
+};
 const clip = (text: string, max: number) => {
   const t = text.trim().replace(/\s+/g, " ");
   if (t.length <= max) return t;
@@ -400,7 +405,7 @@ export function ProductForm({
         {composer && (
           <div ref={composerRef} id="add-variant" className="scroll-mt-24">
             <Panel title="Add variant" action={<button type="button" onClick={() => setComposer(false)} className="text-xs font-medium text-muted hover:text-fg">Close</button>}>
-              <VariantComposer existing={colors.map((c) => c.name)} sizes={sizes} basePrice={price} baseMrp={mrp} swatches={swatches} onAdd={addVariant} onClose={() => setComposer(false)} />
+              <VariantComposer productName={v.name} existing={colors.map((c) => c.name)} sizes={sizes} basePrice={price} baseMrp={mrp} swatches={swatches} onAdd={addVariant} onClose={() => setComposer(false)} />
             </Panel>
           </div>
         )}
@@ -434,16 +439,22 @@ export function ProductForm({
               )}
               {colors.length > 0 && (
                 <div className="mt-4 space-y-2">
-                  <p className="text-[13px] font-medium">Per-variant pricing <span className="font-normal text-muted">— leave blank to use the product price</span></p>
+                  <p className="text-[13px] font-medium">Variant name &amp; price <span className="font-normal text-muted">— blank = the product’s own name and price · press Tab on an empty box to fill it</span></p>
                   <div className="grid gap-2">
                     {colors.map((c, i) => (
-                      <div key={c.name} className="flex items-center gap-3 rounded-ctl border border-line bg-bg px-3 py-2">
-                        <span className="size-5 shrink-0 rounded-full border border-black/10" style={{ background: c.hex }} />
-                        <span className="w-24 shrink-0 truncate text-sm font-medium">{c.name}</span>
-                        <input inputMode="numeric" aria-label={`Price for ${c.name}`} placeholder={v.price || "Price"} value={c.price ?? ""} onChange={(e) => { const val = e.target.value.replace(/\D/g, ""); setColors(colors.map((x, j) => j === i ? { ...x, price: val ? Number(val) : undefined } : x)); }}
-                          className="h-8 w-20 rounded-lg border border-line-strong bg-card px-2 text-right text-sm tabular focus:border-ring focus:outline-none" />
-                        <input inputMode="numeric" aria-label={`MRP for ${c.name}`} placeholder={v.mrp || "MRP"} value={c.mrp ?? ""} onChange={(e) => { const val = e.target.value.replace(/\D/g, ""); setColors(colors.map((x, j) => j === i ? { ...x, mrp: val ? Number(val) : undefined } : x)); }}
-                          className="h-8 w-20 rounded-lg border border-line-strong bg-card px-2 text-right text-sm tabular focus:border-ring focus:outline-none" />
+                      <div key={c.name} className="space-y-2 rounded-ctl border border-line bg-bg px-3 py-2.5">
+                        <div className="flex items-center gap-3">
+                          <span className="size-5 shrink-0 rounded-full border border-black/10" style={{ background: c.hex }} />
+                          <span className="w-24 shrink-0 truncate text-sm font-medium">{c.name}</span>
+                          <input inputMode="numeric" aria-label={`Price for ${c.name}`} placeholder={v.price || "Price"} value={c.price ?? ""} onKeyDown={(e) => acceptSuggestion(e, v.price)} onChange={(e) => { const val = e.target.value.replace(/\D/g, ""); setColors(colors.map((x, j) => j === i ? { ...x, price: val ? Number(val) : undefined } : x)); }}
+                            className="h-8 w-20 rounded-lg border border-line-strong bg-card px-2 text-right text-sm tabular focus:border-ring focus:outline-none" />
+                          <input inputMode="numeric" aria-label={`MRP for ${c.name}`} placeholder={v.mrp || "MRP"} value={c.mrp ?? ""} onKeyDown={(e) => acceptSuggestion(e, v.mrp)} onChange={(e) => { const val = e.target.value.replace(/\D/g, ""); setColors(colors.map((x, j) => j === i ? { ...x, mrp: val ? Number(val) : undefined } : x)); }}
+                            className="h-8 w-20 rounded-lg border border-line-strong bg-card px-2 text-right text-sm tabular focus:border-ring focus:outline-none" />
+                        </div>
+                        <input aria-label={`Product name for ${c.name}`} maxLength={120} placeholder={v.name ? `${v.name} (product name)` : "Name customers see for this variant"} value={c.title ?? ""}
+                          onKeyDown={(e) => acceptSuggestion(e, variantSuggestion(v.name, c.name))}
+                          onChange={(e) => setColors(colors.map((x, j) => j === i ? { ...x, title: e.target.value || undefined } : x))}
+                          className="h-9 w-full rounded-lg border border-line-strong bg-card px-2.5 text-sm focus:border-ring focus:outline-none" />
                       </div>
                     ))}
                   </div>
@@ -536,12 +547,12 @@ export function ProductForm({
 }
 
 /* ------------------------------ Add variant ------------------------------ */
-function VariantComposer({ existing, sizes, basePrice, baseMrp, swatches, onAdd, onClose }: {
-  existing: string[]; sizes: string[]; basePrice: number; baseMrp: number; swatches: ProductColor[];
+function VariantComposer({ productName, existing, sizes, basePrice, baseMrp, swatches, onAdd, onClose }: {
+  productName: string; existing: string[]; sizes: string[]; basePrice: number; baseMrp: number; swatches: ProductColor[];
   onAdd: (c: ProductColor, files: NewPhoto[], urls: string[], stockRow: Record<string, string>) => void; onClose: () => void;
 }) {
   const [row, setRow] = useState<Record<string, string>>({});
-  const [d, setD] = useState({ name: "", hex: "#888888", price: "", mrp: "", urlInput: "" });
+  const [d, setD] = useState({ name: "", title: "", hex: "#888888", price: "", mrp: "", urlInput: "" });
   const [files, setFiles] = useState<NewPhoto[]>([]);
   const [urls, setUrls] = useState<string[]>([]);
   const [err, setErr] = useState("");
@@ -579,7 +590,8 @@ function VariantComposer({ existing, sizes, basePrice, baseMrp, swatches, onAdd,
     const price = d.price ? Number(d.price) : undefined, mrp = d.mrp ? Number(d.mrp) : undefined;
     const ePrice = price ?? basePrice, eMrp = mrp ?? baseMrp;
     if (ePrice > 0 && eMrp > 0 && eMrp < ePrice) { setErr("MRP must be at least the selling price"); return; }
-    onAdd({ name, hex: d.hex, images: [], imageIds: [], ...(price ? { price } : {}), ...(mrp ? { mrp } : {}) }, files.map((f) => ({ ...f, colorName: name })), urls, Object.fromEntries(sizes.map((sz) => [sz, row[sz] ?? ""])));
+    const title = d.title.trim();
+    onAdd({ name, hex: d.hex, images: [], imageIds: [], ...(title ? { title } : {}), ...(price ? { price } : {}), ...(mrp ? { mrp } : {}) }, files.map((f) => ({ ...f, colorName: name })), urls, Object.fromEntries(sizes.map((sz) => [sz, row[sz] ?? ""])));
   };
 
   const quick = swatches.filter((s) => !existing.includes(s.name));
@@ -606,9 +618,13 @@ function VariantComposer({ existing, sizes, basePrice, baseMrp, swatches, onAdd,
         </div>
       </div>
 
+      <Field label="Product name for this variant" htmlFor="av-title" optional hint={`Customers see this name when they pick this colour.${productName ? " Blank = “" + productName + "”. Press Tab to use the suggestion." : ""}`}>
+        <Input id="av-title" maxLength={120} value={d.title} onChange={(e) => upd("title", e.target.value)} placeholder={variantSuggestion(productName, d.name) || "e.g. Black Stripes Baggy Jeans"} tabFill={variantSuggestion(productName, d.name)} />
+      </Field>
+
       <div className="grid gap-4 sm:grid-cols-2">
-        <Field label="Selling price (₹)" htmlFor="av-price" optional hint={basePrice ? `Blank = product price (₹${basePrice})` : "Blank = product price"}><Input id="av-price" inputMode="numeric" value={d.price} onChange={(e) => upd("price", e.target.value.replace(/\D/g, ""))} placeholder={basePrice ? String(basePrice) : "Price"} /></Field>
-        <Field label="MRP (₹)" htmlFor="av-mrp" optional hint={baseMrp ? `Blank = product MRP (₹${baseMrp})` : "Blank = product MRP"}><Input id="av-mrp" inputMode="numeric" value={d.mrp} onChange={(e) => upd("mrp", e.target.value.replace(/\D/g, ""))} placeholder={baseMrp ? String(baseMrp) : "MRP"} /></Field>
+        <Field label="Selling price (₹)" htmlFor="av-price" optional hint={basePrice ? `Blank = product price (₹${basePrice}) · press Tab to use it` : "Blank = product price"}><Input id="av-price" inputMode="numeric" value={d.price} onChange={(e) => upd("price", e.target.value.replace(/\D/g, ""))} placeholder={basePrice ? String(basePrice) : "Price"} tabFill={basePrice ? String(basePrice) : undefined} /></Field>
+        <Field label="MRP (₹)" htmlFor="av-mrp" optional hint={baseMrp ? `Blank = product MRP (₹${baseMrp}) · press Tab to use it` : "Blank = product MRP"}><Input id="av-mrp" inputMode="numeric" value={d.mrp} onChange={(e) => upd("mrp", e.target.value.replace(/\D/g, ""))} placeholder={baseMrp ? String(baseMrp) : "MRP"} tabFill={baseMrp ? String(baseMrp) : undefined} /></Field>
       </div>
 
       <div>

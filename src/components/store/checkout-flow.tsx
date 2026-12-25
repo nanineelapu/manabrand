@@ -13,6 +13,7 @@ import { EmptyState, Skeleton } from "@/components/ui/display";
 import { Field, Input, QuantityStepper, Radio, Select } from "@/components/ui/form";
 import { Sheet } from "@/components/ui/sheet";
 import { COD_FEE, stockIssue } from "@/lib/cart";
+import { variantName } from "@/lib/variant";
 import { toast } from "@/lib/stores";
 import { cancelOrder, placeOrder, saveAddress } from "@/lib/actions/store";
 import { useMounted } from "@/lib/stores/hydrate";
@@ -136,7 +137,7 @@ function CheckoutSteps({ addresses: initial, onlinePayments = true, gateway = fa
       if (/left|stock|sold out|available|coupon/i.test(res.error)) setStep(SUMMARY);   // something about the items changed — show them again
       toast.error(res.error); return;
     }
-    try { sessionStorage.setItem("mana-last-order", JSON.stringify({ number, total, count: cart.count, pay, express: false, city: addr.city, name: addr.name, items: cart.lines.slice(0, 4).map((l) => ({ s: l.product.photo, c: l.colorHex, n: l.product.name })) })); } catch { /* private mode */ }
+    try { sessionStorage.setItem("mana-last-order", JSON.stringify({ number, total, count: cart.count, pay, express: false, city: addr.city, name: addr.name, items: cart.lines.slice(0, 4).map((l) => ({ s: l.product.photo, c: l.colorHex, n: variantName(l.product, l.color) })) })); } catch { /* private mode */ }
     clear(); toast.success("Order placed!");
     router.replace(`/order-confirmed/${number}`);
   };
@@ -201,14 +202,14 @@ function CheckoutSteps({ addresses: initial, onlinePayments = true, gateway = fa
                       <Link href={`/product/${l.product.slug}`} className="aspect-[3/4] w-[72px] shrink-0 overflow-hidden rounded-xl sm:w-20"><ProductImage photo={l.product.photo} seed={l.product.id} color={l.colorHex} src={l.colorImage ?? l.product.image} sizes="80px" /></Link>
                       <div className="flex min-w-0 flex-1 flex-col">
                         <p className="text-[11px] font-medium uppercase tracking-wide text-subtle">{l.product.sellerName}</p>
-                        <Link href={`/product/${l.product.slug}`} className="line-clamp-2 text-sm font-medium leading-snug">{l.product.name}</Link>
+                        <Link href={`/product/${l.product.slug}`} className="line-clamp-2 text-sm font-medium leading-snug">{variantName(l.product, l.color)}</Link>
                         <p className="mt-0.5 text-xs text-muted">{l.color} · Size {l.size}</p>
                         {issue && <p role={issue.blocking ? "alert" : undefined} className={cn("mt-1 text-xs font-semibold", issue.blocking ? "text-danger" : "text-warning")}>{issue.text}</p>}
                         <div className="mt-auto flex items-center justify-between gap-2 pt-2.5">
                           <QuantityStepper size="sm" value={l.qty} onChange={(n) => setQty(l.key, n)} />
                           <div className="flex items-center gap-1">
                             <span className="text-sm font-semibold tabular">{formatINR(l.lineTotal)}</span>
-                            <button aria-label={`Remove ${l.product.name}`} onClick={() => { remove(l.key); toast.info(buyNow ? "Item removed" : "Removed from bag"); }} className="grid size-9 place-items-center rounded-full text-muted hover:bg-danger-bg hover:text-danger"><Trash2 className="size-4" /></button>
+                            <button aria-label={`Remove ${variantName(l.product, l.color)}`} onClick={() => { remove(l.key); toast.info(buyNow ? "Item removed" : "Removed from bag"); }} className="grid size-9 place-items-center rounded-full text-muted hover:bg-danger-bg hover:text-danger"><Trash2 className="size-4" /></button>
                           </div>
                         </div>
                       </div>
@@ -346,7 +347,7 @@ function SummaryItems({ lines }: { lines: ReturnType<typeof useCartPricing>["lin
       {lines.map((l) => (
         <li key={l.key} className="flex items-center gap-3">
           <span className="relative size-14 shrink-0 overflow-hidden rounded-xl"><ProductImage photo={l.product.photo} seed={l.product.id} color={l.colorHex} src={l.colorImage ?? l.product.image} sizes="56px" /><span className="absolute right-0.5 top-0.5 grid size-4 place-items-center rounded-full bg-ink text-[10px] text-white">{l.qty}</span></span>
-          <span className="min-w-0 flex-1"><span className="block truncate text-sm font-medium">{l.product.name}</span><span className="block text-xs text-muted">{l.color} · {l.size}</span></span>
+          <span className="min-w-0 flex-1"><span className="block truncate text-sm font-medium">{variantName(l.product, l.color)}</span><span className="block text-xs text-muted">{l.color} · {l.size}</span></span>
           <span className="text-sm font-medium tabular">{formatINR(l.lineTotal)}</span>
         </li>
       ))}

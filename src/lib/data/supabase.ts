@@ -33,7 +33,7 @@ const byOrder = (a: any, b: any) => (a.sort ?? 0) - (b.sort ?? 0);
 
 /* ================================================================= mappers */
 const PRODUCT_SELECT =
-  "*, categories(slug), subcategories(name), product_colors(id, name, hex, sort, price, mrp), product_options(value, stock, sort, color_id), product_images(id, url, sort, is_cover, color_id)";
+  "*, categories(slug), subcategories(name), product_colors(id, name, hex, sort, price, mrp, title), product_options(value, stock, sort, color_id), product_images(id, url, sort, is_cover, color_id)";
 
 /** One size appears once per colour in product_options: fold it into the size list, the size totals and the per-colour table. */
 function variantStock(colorRows: any[], optionRows: any[]) {
@@ -64,7 +64,7 @@ function mapProduct(r: any): Product {
   const colors = colorRows.map((c: any) => {
     const mine = imgByColor.get(c.id) ?? [];
     const imgs = mine.length ? mine : unassigned;
-    return { name: c.name, hex: c.hex, images: imgs.map((i) => i.url), imageIds: imgs.map((i) => i.id), ...(c.price != null ? { price: c.price } : {}), ...(c.mrp != null ? { mrp: c.mrp } : {}) };
+    return { name: c.name, hex: c.hex, images: imgs.map((i) => i.url), imageIds: imgs.map((i) => i.id), ...(c.price != null ? { price: c.price } : {}), ...(c.mrp != null ? { mrp: c.mrp } : {}), ...(c.title ? { title: c.title as string } : {}) };
   });
   if (!colors.length) colors.push({ name: "Standard", hex: "#d9d3c7", images: unassigned.map((i) => i.url), imageIds: unassigned.map((i) => i.id) });
   const allImages = imgRows.map((i: any) => i.url as string);
@@ -370,7 +370,7 @@ export async function getStoreProductsLite() {
         .select(`
           id, slug, name, price, mrp, photo_kind, seller_id, rating_avg, option_label,
           categories(slug), subcategories(name), sellers(name),
-          product_colors(id, name, hex, sort, price, mrp),
+          product_colors(id, name, hex, sort, price, mrp, title),
           product_options(value, stock, sort, color_id),
           product_images(url, is_cover, sort, color_id)
         `)
@@ -387,7 +387,7 @@ export async function getStoreProductsLite() {
       const imgByColor = new Map<string | null, string[]>();
       for (const img of imgRows) { const k = img.color_id ?? null; if (!imgByColor.has(k)) imgByColor.set(k, []); imgByColor.get(k)!.push(img.url); }
       const unassigned = imgByColor.get(null) ?? [];
-      const colors = colorRows.map((c: any) => { const mine = imgByColor.get(c.id) ?? []; const imgs = mine.length ? mine : unassigned; return { name: c.name, hex: c.hex, images: imgs, imageIds: [] as string[], ...(c.price != null ? { price: c.price as number } : {}), ...(c.mrp != null ? { mrp: c.mrp as number } : {}) }; });
+      const colors = colorRows.map((c: any) => { const mine = imgByColor.get(c.id) ?? []; const imgs = mine.length ? mine : unassigned; return { name: c.name, hex: c.hex, images: imgs, imageIds: [] as string[], ...(c.price != null ? { price: c.price as number } : {}), ...(c.mrp != null ? { mrp: c.mrp as number } : {}), ...(c.title ? { title: c.title as string } : {}) }; });
       if (!colors.length) colors.push({ name: "Standard", hex: "#d9d3c7", images: unassigned, imageIds: [] });
       return {
         image: imgRows[0]?.url,

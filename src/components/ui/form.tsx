@@ -33,7 +33,7 @@ const control =
   "w-full rounded-ctl border bg-card px-3.5 text-[15px] text-fg placeholder:text-subtle transition-colors focus:border-ring focus:outline-none focus:ring-2 focus:ring-ring/20 disabled:bg-bg-subtle disabled:text-subtle";
 
 /** Tab on an empty field accepts the suggestion (`tabFill`) instead of moving on. Fires the normal onChange. */
-function acceptSuggestion(e: React.KeyboardEvent<HTMLInputElement | HTMLTextAreaElement>, suggestion: string | undefined) {
+export function acceptSuggestion(e: React.KeyboardEvent<HTMLInputElement | HTMLTextAreaElement>, suggestion: string | undefined) {
   const el = e.currentTarget;
   if (e.key !== "Tab" || e.shiftKey || !suggestion || el.value !== "") return;
   e.preventDefault();

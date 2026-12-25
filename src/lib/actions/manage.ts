@@ -150,7 +150,7 @@ export async function decideReturn(returnId: string, status: "approved" | "rejec
 /* ================================================================ products */
 export interface ProductInput {
   id?: string; name: string; categorySlug: string; subcategory?: string; description: string; material?: string;
-  price: number; mrp: number; optionLabel: string; colors: { name: string; hex: string; price?: number; mrp?: number }[];
+  price: number; mrp: number; optionLabel: string; colors: { name: string; hex: string; price?: number; mrp?: number; title?: string }[];
   /** one entry per colour + size: how many units of that size exist in that colour */
   options: { color: string; value: string; stock: number }[];
   publish: boolean; sellerId?: string; featured?: boolean; seoTitle?: string; seoDescription?: string;
@@ -209,7 +209,7 @@ export async function saveProduct(input: ProductInput): Promise<Result<{ id: str
     }
 
     // colours: upsert by name so product_images.color_id links survive edits
-    const wantedColors = input.colors.slice(0, 20).map((c, i) => ({ name: clampStr(c.name, 30), hex: /^#[0-9a-f]{6}$/i.test(c.hex) ? c.hex : "#d9d3c7", sort: i, price: c.price != null && c.price > 0 ? Math.floor(c.price) : null, mrp: c.mrp != null && c.mrp > 0 ? Math.floor(c.mrp) : null }));
+    const wantedColors = input.colors.slice(0, 20).map((c, i) => ({ name: clampStr(c.name, 30), hex: /^#[0-9a-f]{6}$/i.test(c.hex) ? c.hex : "#d9d3c7", sort: i, price: c.price != null && c.price > 0 ? Math.floor(c.price) : null, mrp: c.mrp != null && c.mrp > 0 ? Math.floor(c.mrp) : null, title: c.title?.trim() ? clampStr(c.title, 120) : null }));
     const { data: existingColors } = await supabase.from("product_colors").select("id, name").eq("product_id", id);
     const existing = (existingColors ?? []) as { id: string; name: string }[];
     const existingByName = new Map(existing.map((c) => [c.name, c.id]));
@@ -219,7 +219,7 @@ export async function saveProduct(input: ProductInput): Promise<Result<{ id: str
     for (const c of wantedColors) {
       const eid = existingByName.get(c.name);
       if (eid) {
-        const { error } = await supabase.from("product_colors").update({ hex: c.hex, sort: c.sort, price: c.price, mrp: c.mrp }).eq("id", eid);
+        const { error } = await supabase.from("product_colors").update({ hex: c.hex, sort: c.sort, price: c.price, mrp: c.mrp, title: c.title }).eq("id", eid);
         if (error) return { ok: false, error: `Colours: ${friendly(error.message)}` };
       } else {
         const { error } = await supabase.from("product_colors").insert({ product_id: id, ...c });
