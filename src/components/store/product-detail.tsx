@@ -174,7 +174,6 @@ export function BuyBox({ product, sellerName, sellerSlug }: { product: Product; 
         </div>
         <div className="mt-2.5 sm:mt-4"><Price price={activePrice} mrp={activeMrp} size="lg" className="sm:text-2xl" /></div>
         <p className="mt-0.5 text-xs text-muted">Inclusive of all taxes{off ? ` · You save ${formatINR(activeMrp - activePrice)}` : ""}</p>
-        <PricePerks productId={product.id} price={activePrice} />
       </div>
 
       {/* colour — image swatches when photos exist, plain circles otherwise */}
@@ -182,9 +181,9 @@ export function BuyBox({ product, sellerName, sellerSlug }: { product: Product; 
         <div>
           <p className="mb-2 text-xs font-medium sm:text-sm"><span className="font-semibold text-fg">More colours:</span> <span className="text-muted">{c.name}</span></p>
           {product.colors.some((col) => col.images.length > 0) ? (
-            <div className="flex flex-wrap gap-2 sm:gap-3" role="radiogroup" aria-label="Colour">
+            <div className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 pb-0.5 sm:mx-0 sm:flex-wrap sm:gap-3 sm:overflow-visible sm:px-0" role="radiogroup" aria-label="Colour">
               {product.colors.map((col, i) => (
-                <div key={col.name} className="flex flex-col items-center gap-1">
+                <div key={col.name} className="flex shrink-0 flex-col items-center gap-1">
                   <button role="radio" aria-checked={i === color} aria-label={col.name} title={col.name} onClick={() => pickColor(i)}
                     className={cn("relative aspect-[3/4] w-14 overflow-hidden rounded-lg border-2 transition-all sm:w-16", i === color ? "border-primary shadow-sm" : "border-line opacity-75 hover:opacity-100 hover:border-line-strong", colorUnits(product, col.name) === 0 && "opacity-50")}>
                     <ProductImage photo={product.photo} seed={product.id} color={col.hex} src={col.images[0]} className="[&_img]:!object-cover" rounded={false} />
@@ -240,6 +239,9 @@ export function BuyBox({ product, sellerName, sellerSlug }: { product: Product; 
           {low !== undefined && low > 0 && low <= 5 && <p className="mt-1.5 text-xs font-medium text-warning sm:text-[13px]">Only {low} left — selling fast</p>}
         </div>
       )}
+
+      {/* delivery + best-price lines sit below the pickers, so colour and size come right after the price */}
+      <PricePerks productId={product.id} price={activePrice} />
 
       {/* this whole colour is sold out */}
       {colorOut && (
