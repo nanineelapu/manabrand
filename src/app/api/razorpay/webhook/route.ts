@@ -1,4 +1,4 @@
-import { notifyOrderPlaced } from "@/lib/email/notify";
+import { announceNewOrder, notifyOrderPlaced } from "@/lib/email/notify";
 import { createAdminClient } from "@/lib/supabase/server";
 import { verifyWebhookSignature } from "@/lib/payments/razorpay";
 
@@ -25,7 +25,8 @@ export async function POST(req: Request) {
     const { data: o } = await db.from("orders").select("id").eq("payment_ref", pay.order_id).maybeSingle();
     if (o) {
       await db.rpc("confirm_payment", { p_order: (o as { id: string }).id, p_ref: pay.id });
-      await notifyOrderPlaced((o as { id: string }).id);   // no-op if the browser already sent it
+      await announceNewOrder((o as { id: string }).id);    // no-ops if the browser already did these
+      await notifyOrderPlaced((o as { id: string }).id);
     }
   } else if (event.event === "refund.processed") {
     const paymentId = event.payload?.refund?.entity?.payment_id;

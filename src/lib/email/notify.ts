@@ -43,6 +43,15 @@ export const notifyOrderPlaced = (orderId: string) => safe(async () => {
   if (admins.length) await sendEmail({ to: admins, subject: `[Order] ${o.number} · ₹${o.total} · ${o.payment_method.toUpperCase()}`, html: mail.html, text: mail.text, replyTo: b.email });
 });
 
+/**
+ * In-app "New order" alert for the admin and the sellers. Cash on delivery announces itself when it is placed; an online order
+ * is announced here once its payment has succeeded. The database does it at most once per order and skips unpaid / cancelled ones.
+ */
+export const announceNewOrder = (orderId: string) => safe(async () => {
+  const { error } = await createAdminClient().rpc("announce_new_order", { p_order: orderId });
+  if (error) console.error("[order] new-order alert failed:", error.message);
+});
+
 /** The online payment was closed / declined / never finished → "payment not completed" (NOT "order cancelled"). Sent once. */
 export const notifyPaymentNotCompleted = (orderId: string) => safe(async () => {
   const db = createAdminClient();

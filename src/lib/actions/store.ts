@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { notifyContact, notifyNewsletter, notifyOrderPlaced, notifyOrderStatus } from "@/lib/email/notify";
+import { announceNewOrder, notifyContact, notifyNewsletter, notifyOrderPlaced, notifyOrderStatus } from "@/lib/email/notify";
 import { createRzpOrder, onlinePaymentsLive, verifyCheckoutSignature } from "@/lib/payments/razorpay";
 import { abandonUnpaidOrder } from "@/lib/payments/abandon";
 import { refundOrderIfPaid } from "@/lib/payments/refund";
@@ -52,6 +52,7 @@ export async function placeOrder(input: {
     // Confirmation email: only when the order is real — cash on delivery, or fully covered by the wallet. An online payment is
     // confirmed (and emailed) once the money arrives, see confirmPayment / the Razorpay webhook.
     if (input.method === "cod" || paymentStatus === "paid") void notifyOrderPlaced(row.order_id);
+    if (paymentStatus === "paid") void announceNewOrder(row.order_id);   // (cash on delivery already alerted inside place_order)
     revalidatePath("/account/orders");
     return { ok: true, orderId: row.order_id, number: row.order_number, total: row.total, paymentStatus };
   });
@@ -297,6 +298,7 @@ export async function confirmPayment(input: { orderId: string; rzpOrderId: strin
     if (!o || o.user_id !== actor.id || o.payment_ref !== input.rzpOrderId) return { ok: false, error: "This payment doesn’t match your order." };
     const { error } = await db.rpc("confirm_payment", { p_order: o.id, p_ref: input.paymentId });
     if (error) throw new Error(error.message);
+    await announceNewOrder(o.id);    // admin + sellers hear about the order only now that it is paid
     await notifyOrderPlaced(o.id);   // the payment is in → now (and only now) the shopper gets "order confirmed"
     revalidatePath("/account/orders"); revalidatePath("/admin/orders");
     return { ok: true };
