@@ -10,8 +10,9 @@ import { Suspense, useEffect } from "react";
  * dropping you on the section's default list. Kept in sessionStorage — per tab, gone when the tab closes.
  */
 const KEY = "mana-list-memory";
-// list pages worth returning to → the section they belong to
-const LIST = /^\/(admin|seller)\/(products(?:\/group\/[^/]+)?|orders|customers|sellers)$/;
+// every top-level page of the admin and seller apps (and the Men / Women product groups) is a list worth returning to;
+// the section is its first path segment — detail pages (/orders/123, /products/new …) are deeper, so they never match
+const LIST = /^\/(admin|seller)\/((?!login$|register$)[^/]+(?:\/group\/[^/]+)?)$/;
 
 const read = (): Record<string, string> => { try { return JSON.parse(sessionStorage.getItem(KEY) ?? "{}"); } catch { return {}; } };
 

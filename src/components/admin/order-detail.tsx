@@ -13,6 +13,7 @@ import { Field, Input, Select, Textarea } from "@/components/ui/form";
 import { addOrderNote, setOrderStatus, setShipment } from "@/lib/actions/manage";
 import { cancelOrder } from "@/lib/actions/store";
 import { useAct } from "@/lib/actions/use-act";
+import { BackLink } from "@/components/shared/list-memory";
 import { formatDateTime, formatINR } from "@/lib/utils";
 import type { Order, OrderStatus } from "@/types";
 
@@ -108,7 +109,7 @@ export function OrderManager({ order, base, role }: { order: Order; base: string
           <Panel title="Payment"><dl className="-my-2.5 divide-y divide-line"><DetailRow label="Method"><span className="inline-flex items-center gap-1.5"><CreditCard className="size-4 text-muted" />{methodLabel[o.payment.method]}</span></DetailRow><DetailRow label="Status"><StatusBadge status={o.payment.status} /></DetailRow>{role === "admin" && <DetailRow label="Customer"><User className="inline size-4 text-muted" /> {o.customerId.toUpperCase()}</DetailRow>}</dl></Panel>
         </div>
       </div>
-      <Link href={`${base}/orders`} className="inline-block text-sm text-muted hover:text-fg">← Back to orders</Link>
+      <BackLink href={`${base}/orders`} label="Back to orders" remember className="inline-block text-sm text-muted hover:text-fg" />
     </div>
   );
 }
