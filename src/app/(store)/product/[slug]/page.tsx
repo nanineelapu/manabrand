@@ -52,7 +52,7 @@ export default async function ProductPage({ params }: PageProps<"/product/[slug]
           <div className="mt-6 lg:mt-0">
             <BuyBox product={product} sellerName={seller?.name ?? "ManaBrand"} sellerSlug={seller?.slug ?? ""} />
 
-            <Accordion className="mt-8">
+            <Accordion className="mt-8 divide-neutral-300 border-neutral-900 text-fg [&_summary]:font-bold [&_details>div]:font-medium [&_details>div]:text-fg">
               <AccordionItem title="Product details" icon={<FileText className="size-[18px]" />} defaultOpen name="pd">
                 <p>{product.description}</p>
                 <ul className="mt-3 list-disc space-y-1 pl-5">{product.details.map((d) => <li key={d}>{d}</li>)}</ul>

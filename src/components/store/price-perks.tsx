@@ -41,13 +41,13 @@ export function PricePerks({ productId, price }: { productId: string; price: num
   return (
     <div className="mt-2.5 space-y-1.5">
       {/* delivery line — plain text, not a loud pill */}
-      <p className="flex items-center gap-1.5 text-[12.5px] text-muted">
-        <Truck className="size-3.5 shrink-0" /> Super fast delivery · {AREA.town}
+      <p className="flex items-center gap-1.5 text-[13px] font-semibold text-fg">
+        <Truck className="size-4 shrink-0" /> Super fast delivery · {AREA.town}
       </p>
 
       {/* the final price after every offer that applies — always shown, so shoppers see what they'll actually pay */}
-      <p className="flex items-center gap-1.5 text-[12.5px] font-semibold text-success">
-        <Wallet className="size-3.5 shrink-0" /> Best price {formatINR(best)}{saved > 0 && sources.length ? ` · with ${sources.join(" + ")}` : ""}
+      <p className="flex items-center gap-1.5 text-[13px] font-bold text-success">
+        <Wallet className="size-4 shrink-0" /> Best price {formatINR(best)}{saved > 0 && sources.length ? ` · with ${sources.join(" + ")}` : ""}
       </p>
 
       {/* secondary hint: more savings available if they use the wallet */}

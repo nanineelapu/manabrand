@@ -186,17 +186,17 @@ export function BuyBox({ product, sellerName, sellerSlug }: { product: Product; 
       {/* colour — image swatches when photos exist, plain circles otherwise */}
       {product.colors.length > 1 && (
         <div>
-          <p className="mb-2 text-xs font-medium sm:text-sm"><span className="font-semibold text-fg">More colours:</span> <span className="text-muted">{c.name}</span></p>
+          <p className="mb-2 text-xs font-medium sm:text-sm"><span className="font-bold text-fg">More colours:</span> <span className="font-semibold text-fg">{c.name}</span></p>
           {product.colors.some((col) => col.images.length > 0) ? (
             <div className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 pb-0.5 sm:mx-0 sm:flex-wrap sm:gap-3 sm:overflow-visible sm:px-0" role="radiogroup" aria-label="Colour">
               {product.colors.map((col, i) => (
                 <div key={col.name} className="flex shrink-0 flex-col items-center gap-1">
                   <button role="radio" aria-checked={i === color} aria-label={col.name} title={col.name} onClick={() => pickColor(i)}
-                    className={cn("relative aspect-[3/4] w-14 overflow-hidden rounded-lg border-2 transition-all sm:w-16", i === color ? "border-primary shadow-sm" : "border-line opacity-75 hover:opacity-100 hover:border-line-strong", colorUnits(product, col.name) === 0 && "opacity-50")}>
+                    className={cn("relative aspect-[3/4] w-14 overflow-hidden rounded-lg border-2 transition-all sm:w-16", i === color ? "border-primary shadow-sm" : "border-neutral-400 opacity-90 hover:opacity-100 hover:border-neutral-900", colorUnits(product, col.name) === 0 && "opacity-50")}>
                     <ProductImage photo={product.photo} seed={product.id} color={col.hex} src={col.images[0]} className="[&_img]:!object-cover" rounded={false} />
                     {colorUnits(product, col.name) === 0 && <span aria-hidden className="absolute inset-0 grid place-items-center bg-white/40"><span className="h-px w-[130%] -rotate-[55deg] bg-black/60" /></span>}
                   </button>
-                  <span className={cn("text-[10px] leading-tight sm:text-[11px]", i === color ? "font-semibold text-fg" : "text-muted")}>{col.name}{col.price != null && col.price !== product.price ? ` · ₹${col.price}` : ""}</span>
+                  <span className={cn("text-[10px] leading-tight sm:text-[11px]", i === color ? "font-bold text-fg" : "font-medium text-neutral-700")}>{col.name}{col.price != null && col.price !== product.price ? ` · ₹${col.price}` : ""}</span>
                   {colorUnits(product, col.name) === 0 && <span className="-mt-0.5 text-[9px] font-semibold uppercase tracking-wide text-danger">Sold out</span>}
                 </div>
               ))}
@@ -218,7 +218,7 @@ export function BuyBox({ product, sellerName, sellerSlug }: { product: Product; 
       {hasChoice && (
         <div ref={sizeRef} className={cn("rounded-card transition-colors", sizeError && !size && "-m-2.5 bg-danger-bg p-2.5")}>
           <div className="mb-2 flex items-center justify-between">
-            <p className="text-xs font-semibold sm:text-sm">Select {optLabel} {sizeError && !size && <span className="ml-1 font-normal text-danger">— required</span>}</p>
+            <p className="text-[13px] font-bold sm:text-sm">Select {optLabel} {sizeError && !size && <span className="ml-1 font-normal text-danger">— required</span>}</p>
             {showGuide && <button onClick={() => setGuide(true)} className="inline-flex items-center gap-1 text-xs font-medium underline underline-offset-4 sm:text-[13px]"><Ruler className="size-3.5 sm:size-4" /> Size guide</button>}
           </div>
           <div className="flex flex-wrap gap-2" role="radiogroup" aria-label={product.optionLabel}>
@@ -227,8 +227,8 @@ export function BuyBox({ product, sellerName, sellerSlug }: { product: Product; 
               return (
                 <button key={s} role="radio" aria-checked={on} disabled={out} onClick={() => { setSize(s); setSizeError(false); setMovedNote(null); }}
                   className={cn("relative h-10 min-w-12 rounded-full border px-3.5 text-xs font-medium transition-colors sm:h-12 sm:min-w-14 sm:px-5 sm:text-sm",
-                    on ? "border-primary bg-primary text-primary-fg" : "border-line-strong bg-card hover:border-primary",
-                    out && "cursor-not-allowed border-line text-subtle line-through hover:border-line")}>
+                    on ? "border-primary bg-primary text-primary-fg" : "border-neutral-800 bg-card font-semibold text-fg hover:border-primary",
+                    out && "cursor-not-allowed border-neutral-300 font-medium text-neutral-400 line-through hover:border-neutral-300")}>
                   {s}
                   {out && <span className="sr-only"> (out of stock in {c.name})</span>}
                 </button>
@@ -276,14 +276,14 @@ export function BuyBox({ product, sellerName, sellerSlug }: { product: Product; 
       </div>
 
       {/* delivery */}
-      <div className="rounded-2xl border border-line bg-card p-4 sm:rounded-3xl sm:p-5">
-        <p className="mb-2.5 flex items-center gap-2 text-sm font-semibold"><MapPin className="size-4 text-accent" /> Delivery options</p>
+      <div className="rounded-2xl border-2 border-neutral-900 bg-card p-4 sm:rounded-3xl sm:p-5">
+        <p className="mb-2.5 flex items-center gap-2 text-[15px] font-bold text-fg"><MapPin className="size-4 text-accent" /> Delivery options</p>
         <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); checkPin(); }}>
-          <Field htmlFor="pin" className="flex-1"><Input id="pin" inputMode="numeric" maxLength={6} placeholder="Pincode, e.g. 532312" value={pin} aria-label="Pincode" onChange={(e) => { setPin(e.target.value.replace(/\D/g, "")); setPinMsg(null); }} invalid={pinMsg?.ok === false} /></Field>
-          <Button type="submit" variant="outline" className="rounded-full">Check</Button>
+          <Field htmlFor="pin" className="flex-1"><Input id="pin" inputMode="numeric" maxLength={6} placeholder="Pincode, e.g. 532312" value={pin} aria-label="Pincode" className="border-neutral-900 font-semibold text-fg placeholder:font-normal placeholder:text-neutral-500" onChange={(e) => { setPin(e.target.value.replace(/\D/g, "")); setPinMsg(null); }} invalid={pinMsg?.ok === false} /></Field>
+          <Button type="submit" className="rounded-full !bg-neutral-950 px-6 font-bold !text-white hover:!bg-neutral-800">Check</Button>
         </form>
         {pinMsg && <p role="status" className={cn("mt-2 text-[13px] font-medium", pinMsg.ok ? "text-success" : "text-danger")}>{pinMsg.text}</p>}
-        <ul className="mt-4 space-y-3 text-[13px] text-muted">
+        <ul className="mt-4 space-y-3 text-[14px] font-semibold text-fg">
           <li className="flex items-center gap-3"><Truck className="size-[18px] shrink-0 text-fg" /> Cash on delivery available</li>
           <li className="flex items-center gap-3"><Clock className="size-[18px] shrink-0 text-fg" /> Delivered within 48 hours</li>
           <li className="flex items-center gap-3"><ShieldCheck className="size-[18px] shrink-0 text-fg" /> Authentic · quality-checked by ManaBrand</li>
