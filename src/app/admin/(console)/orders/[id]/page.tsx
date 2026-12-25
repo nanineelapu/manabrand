@@ -13,7 +13,7 @@ export default async function AdminOrderPage({ params }: PageProps<"/admin/order
   if (!o) notFound();
   return (
     <>
-      <PageHeader title="Order details" back={{ href: "/admin/orders", label: "Orders" }} />
+      <PageHeader title="Order details" back={{ href: "/admin/orders", label: "Orders", remember: true }} />
       <OrderManager order={o} base="/admin" role="admin" />
     </>
   );

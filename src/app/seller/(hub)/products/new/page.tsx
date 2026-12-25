@@ -10,7 +10,7 @@ export default async function SellerNewProductPage() {
   if (me && me.status === "active" && !me.permissions.add_products) return <LockedFeature feature="Adding products" />;
   return (
     <>
-      <PageHeader title="Add a product" subtitle="Great photos and clear details sell faster" back={{ href: "/seller/products", label: "Products" }} />
+      <PageHeader title="Add a product" subtitle="Great photos and clear details sell faster" back={{ href: "/seller/products", label: "Products", remember: true }} />
       <ProductForm categories={await getCategories()} subcategories={await getSubcategoryMap()} base="/seller" role="seller" canPublish={me?.permissions.publish_directly ?? false} sellerId={(await resolveSellerId()) ?? undefined} />
     </>
   );

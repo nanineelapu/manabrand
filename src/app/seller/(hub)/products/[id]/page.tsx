@@ -16,7 +16,7 @@ export default async function SellerEditProductPage({ params }: PageProps<"/sell
   if (me && !me.permissions.add_products) return <LockedFeature feature="Editing products" />;
   return (
     <>
-      <PageHeader title={p.name} subtitle={`SKU ${p.id.toUpperCase()} · ${p.sold} sold`} back={{ href: "/seller/products", label: "Products" }} actions={<><AddVariantButton /><StatusBadge status={p.status} /></>} />
+      <PageHeader title={p.name} subtitle={`SKU ${p.id.toUpperCase()} · ${p.sold} sold`} back={{ href: "/seller/products", label: "Products", remember: true }} actions={<><AddVariantButton /><StatusBadge status={p.status} /></>} />
       <ProductForm product={p} categories={await getCategories()} subcategories={await getSubcategoryMap()} base="/seller" role="seller" canPublish={me?.permissions.publish_directly ?? false} sellerId={sellerId} />
     </>
   );

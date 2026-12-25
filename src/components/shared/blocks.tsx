@@ -1,18 +1,18 @@
-import Link from "next/link";
 import { CountUp } from "@/components/ui/motion";
 import { ArrowDownRight, ArrowUpRight, Check } from "lucide-react";
 import { cn, formatDateTime } from "@/lib/utils";
 import { Sparkline } from "./charts";
+import { BackLink } from "./list-memory";
 import type { OrderStatus, TimelineEvent } from "@/types";
 import { statusLabel } from "./status";
 
 /* ---------- Page header for admin / seller screens ---------- */
 export function PageHeader({
   title, subtitle, actions, back, className, eyebrow,
-}: { title: string; subtitle?: string; actions?: React.ReactNode; back?: { href: string; label: string }; className?: string; eyebrow?: string }) {
+}: { title: string; subtitle?: string; actions?: React.ReactNode; back?: { href: string; label: string; remember?: boolean }; className?: string; eyebrow?: string }) {
   return (
     <header className={cn("mb-5 md:mb-6", className)}>
-      {back && <Link href={back.href} className="mb-2 inline-flex items-center gap-1 text-[13px] text-muted hover:text-fg">← {back.label}</Link>}
+      {back && <BackLink href={back.href} label={back.label} remember={back.remember} className="mb-2 inline-flex items-center gap-1 text-[13px] text-muted hover:text-fg" />}
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div className="min-w-0">
           {eyebrow && <p className="mb-0.5 text-xs font-semibold uppercase tracking-[0.12em] text-accent">{eyebrow}</p>}

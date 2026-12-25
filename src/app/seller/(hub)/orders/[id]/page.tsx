@@ -15,7 +15,7 @@ export default async function SellerOrderPage({ params }: PageProps<"/seller/ord
   if (!o) notFound();
   return (
     <>
-      <PageHeader title="Order details" back={{ href: "/seller/orders", label: "Orders" }} />
+      <PageHeader title="Order details" back={{ href: "/seller/orders", label: "Orders", remember: true }} />
       <OrderManager order={o} base="/seller" role="seller" />
     </>
   );

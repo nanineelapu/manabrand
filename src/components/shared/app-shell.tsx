@@ -14,6 +14,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { markNotificationsRead } from "@/lib/actions/manage";
 import { toast } from "@/lib/stores";
 import { SignOutButton } from "@/components/shared/sign-out-button";
+import { ListMemory } from "@/components/shared/list-memory";
 import { cn, timeAgo } from "@/lib/utils";
 import type { AppNotification } from "@/types";
 
@@ -160,7 +161,7 @@ export function AppShell({ cfg, notifications, children }: { cfg: ShellConfig; n
           </div>
         </header>
 
-        <main id="main" className="container-app pb-[calc(var(--tabbar-h)+1.5rem+env(safe-area-inset-bottom))] pt-5 md:pt-7 lg:pb-12">{children}</main>
+        <main id="main" className="container-app pb-[calc(var(--tabbar-h)+1.5rem+env(safe-area-inset-bottom))] pt-5 md:pt-7 lg:pb-12"><ListMemory />{children}</main>
       </div>
 
       {/* ---------- Mobile bottom tabs ---------- */}

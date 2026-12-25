@@ -19,7 +19,7 @@ export default async function CustomerPage({ params }: PageProps<"/admin/custome
   return (
     <>
       <AutoRefresh seconds={60} />
-      <PageHeader title="Customer" back={{ href: "/admin/customers", label: "Customers" }} />
+      <PageHeader title="Customer" back={{ href: "/admin/customers", label: "Customers", remember: true }} />
       <div className="mb-5 flex flex-wrap items-center gap-4 rounded-card border border-line bg-card p-4 shadow-card md:p-5">
         <Avatar name={c.name} size={56} />
         <div className="mr-auto min-w-0">

@@ -6,6 +6,7 @@ import { catTitle } from "@/lib/fashion";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ADD_VARIANT_EVENT } from "@/components/shared/add-variant-button";
+import { listUrl } from "@/components/shared/list-memory";
 import { ImagePlus, Palette, Plus, Star, Trash2, X } from "lucide-react";
 import { ProductImage } from "@/components/brand/product-image";
 import { Panel } from "@/components/shared/blocks";
@@ -181,7 +182,7 @@ export function ProductForm({
     setErrs(er);
     if (Object.keys(er).length) { toast.error("Please fix the highlighted fields"); document.querySelector("[aria-invalid=true]")?.scrollIntoView({ behavior: "smooth", block: "center" }); return; }
     setSaving(true);
-    const done = () => { toast.success(publish ? (role === "seller" && !canPublish ? "Submitted for review — we’ll approve within 24h" : "Product published") : "Draft saved"); router.push(`${base}/products`); router.refresh(); };
+    const done = () => { toast.success(publish ? (role === "seller" && !canPublish ? "Submitted for review — we’ll approve within 24h" : "Product published") : "Draft saved"); router.push(listUrl(`${base}/products`)); router.refresh(); };
     if (!isSupabaseConfigured()) { await new Promise((r) => setTimeout(r, 600)); done(); return; } // demo mode keeps the old behaviour
     try {
       const res = await saveProduct({
@@ -219,11 +220,11 @@ export function ProductForm({
 
   const archive = async () => {
     if (!product) return;
-    if (!isSupabaseConfigured()) { toast.info("Product archived (demo)"); router.push(`${base}/products`); return; }
+    if (!isSupabaseConfigured()) { toast.info("Product archived (demo)"); router.push(listUrl(`${base}/products`)); return; }
     if (!window.confirm("Archive this product? It will disappear from the store.")) return;
     const r = await removeProduct(product.id);
     if (!r.ok) { toast.error(r.error ?? "Couldn’t archive"); return; }
-    toast.success(r.archived ? "Product archived (it has past orders)" : "Product deleted"); router.push(`${base}/products`); router.refresh();
+    toast.success(r.archived ? "Product archived (it has past orders)" : "Product deleted"); router.push(listUrl(`${base}/products`)); router.refresh();
   };
 
   return (
@@ -525,7 +526,7 @@ export function ProductForm({
         {/* Sticky action bar — sits above the mobile tab bar */}
         <div className="sticky bottom-[calc(var(--tabbar-h)+10px+env(safe-area-inset-bottom))] z-10 flex items-center gap-3 rounded-card border border-line bg-card/95 p-3 shadow-pop backdrop-blur lg:bottom-4">
           <label className="mr-auto flex items-center gap-2.5 pl-1 text-sm font-medium"><Switch label="Publish" checked={v.live} onChange={(b) => set("live", b)} /><span className="hidden sm:inline">{v.live ? "Publish on save" : "Save as draft"}</span></label>
-          <Button type="button" variant="outline" onClick={() => router.push(`${base}/products`)}>Cancel</Button>
+          <Button type="button" variant="outline" onClick={() => router.push(listUrl(`${base}/products`))}>Cancel</Button>
           <Button type="submit" loading={saving}>{product ? "Save changes" : role === "seller" ? (canPublish ? "Publish product" : "Submit for review") : "Create product"}</Button>
         </div>
       </div>

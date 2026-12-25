@@ -17,7 +17,7 @@ export default async function SellerPage({ params }: PageProps<"/admin/sellers/[
   const mine = products.filter((p) => p.sellerId === id);
   return (
     <>
-      <PageHeader title="Seller" back={{ href: "/admin/sellers", label: "Sellers" }} />
+      <PageHeader title="Seller" back={{ href: "/admin/sellers", label: "Sellers", remember: true }} />
       <SellerDetail seller={seller}>
         <Panel title={`Products (${mine.length})`} padded={false}>
           <div className="p-3 md:p-4">
