@@ -41,7 +41,7 @@ export async function ListingView({
             return (
               <Link key={s ?? "all"} href={s ? `${basePath}?sub=${encodeURIComponent(s)}` : basePath} aria-current={on ? "true" : undefined}
                 className={cn("inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full border-[1.5px] px-3.5 text-[13px] font-semibold transition-colors md:h-10 md:px-4 md:text-sm",
-                  on ? "border-primary bg-primary text-primary-fg shadow-[0_4px_12px_-4px_var(--primary)]" : "border-primary/45 bg-primary/5 text-fg hover:bg-primary/10")}>
+                  on ? "border-primary bg-primary text-primary-fg" : "border-primary/50 bg-card text-fg hover:bg-primary/5")}>
                 {s ? <Tag className={cn("size-3.5", on ? "text-white" : "text-primary")} /> : <LayoutGrid className={cn("size-3.5", on ? "text-white" : "text-primary")} />}{s ?? "All"}</Link>
             );
           })}

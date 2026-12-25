@@ -144,7 +144,7 @@ export function FilterSheetButton({ facets, subs, total }: { facets: Facets; sub
 
   return (
     <>
-      <button onClick={() => { setLocal(draft); setOpen(true); }} className="inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-full border-[1.5px] border-primary/55 bg-primary/5 px-3.5 text-[13px] font-semibold text-fg transition-colors hover:bg-primary/10 lg:hidden">
+      <button onClick={() => { setLocal(draft); setOpen(true); }} className="inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-full border-[1.5px] border-primary/50 bg-card px-3.5 text-[13px] font-semibold text-fg transition-colors hover:bg-primary/5 lg:hidden">
         <SlidersHorizontal className="size-4 text-primary" /> Filter
         {count > 0 && <span className="grid size-5 place-items-center rounded-full bg-accent text-[11px] font-bold text-white">{count}</span>}
       </button>
@@ -170,8 +170,8 @@ export function SortSelect({ options }: { options: readonly { value: string; lab
       <span className="sr-only">Sort by</span>
       <ArrowUpDown aria-hidden className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-primary lg:hidden" />
       <select value={sort} onChange={(e) => push({ sort: e.target.value === "featured" ? undefined : e.target.value })}
-        className="h-9 w-full cursor-pointer appearance-none rounded-full border-[1.5px] border-primary/55 bg-primary/5 pl-9 pr-8 text-[13px] font-semibold transition-colors hover:bg-primary/10 lg:h-11 lg:border lg:border-line-strong lg:bg-card lg:pl-4 lg:pr-9 lg:text-sm lg:font-medium focus:outline-none focus:ring-2 focus:ring-ring/30 lg:min-w-52">
-        {options.map((o) => <option key={o.value} value={o.value}>{o.value === "featured" ? "Sort: Featured" : o.label}</option>)}
+        className="h-9 w-full cursor-pointer appearance-none rounded-full border-[1.5px] border-primary/50 bg-card pl-9 pr-8 text-[13px] font-semibold transition-colors hover:bg-primary/5 lg:h-11 lg:border lg:border-line-strong lg:bg-card lg:pl-4 lg:pr-9 lg:text-sm lg:font-medium focus:outline-none focus:ring-2 focus:ring-ring/30 lg:min-w-52">
+        {options.map((o) => <option key={o.value} value={o.value}>{o.value === "featured" ? "Sort" : o.label}</option>)}
       </select>
       <svg className="pointer-events-none absolute right-2.5 top-1/2 size-3.5 lg:right-3 lg:size-4 -translate-y-1/2 text-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="m6 9 6 6 6-6" /></svg>
     </label>
