@@ -144,8 +144,8 @@ export function FilterSheetButton({ facets, subs, total }: { facets: Facets; sub
 
   return (
     <>
-      <button onClick={() => { setLocal(draft); setOpen(true); }} className="inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-full border border-line-strong bg-card text-sm font-medium lg:hidden">
-        <SlidersHorizontal className="size-4" /> Filter
+      <button onClick={() => { setLocal(draft); setOpen(true); }} className="inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-full border border-line-strong bg-card px-3.5 text-[13px] font-medium lg:hidden">
+        <SlidersHorizontal className="size-3.5" /> Filter
         {count > 0 && <span className="grid size-5 place-items-center rounded-full bg-accent text-[11px] font-bold text-white">{count}</span>}
       </button>
       <Sheet open={open} onClose={() => setOpen(false)} side="bottom" title="Filters" className="lg:hidden"
@@ -166,13 +166,13 @@ export function SortSelect({ options }: { options: readonly { value: string; lab
   const { sort } = useListingParams();
   const { push } = useNavigate();
   return (
-    <label className="relative flex-1 lg:flex-none">
+    <label className="relative lg:flex-none">
       <span className="sr-only">Sort by</span>
       <select value={sort} onChange={(e) => push({ sort: e.target.value === "featured" ? undefined : e.target.value })}
-        className="h-11 w-full cursor-pointer appearance-none rounded-full border border-line-strong bg-card pl-4 pr-9 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-ring/30 lg:min-w-52">
+        className="h-9 w-full cursor-pointer appearance-none rounded-full border border-line-strong bg-card pl-3.5 pr-8 text-[13px] font-medium lg:h-11 lg:pl-4 lg:pr-9 lg:text-sm focus:outline-none focus:ring-2 focus:ring-ring/30 lg:min-w-52">
         {options.map((o) => <option key={o.value} value={o.value}>{o.value === "featured" ? "Sort: Featured" : o.label}</option>)}
       </select>
-      <svg className="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="m6 9 6 6 6-6" /></svg>
+      <svg className="pointer-events-none absolute right-2.5 top-1/2 size-3.5 lg:right-3 lg:size-4 -translate-y-1/2 text-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="m6 9 6 6 6-6" /></svg>
     </label>
   );
 }

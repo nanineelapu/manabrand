@@ -11,13 +11,16 @@ import { useUi, useWishlist } from "@/lib/stores";
 import { useBagCount } from "./store-data";
 import { WalletChip } from "./wallet-chip";
 import { useMounted } from "@/lib/stores/hydrate";
+import { DeliverTo } from "./deliver-to";
 import { cn } from "@/lib/utils";
 import type { CmsLink, HeaderItem } from "@/lib/cms/types";
 
 /** `items` is the menu resolved from the CMS (Navigation) merged with the shop's categories. */
 interface Props { items: HeaderItem[]; accountLabel?: string; quickLinks?: CmsLink[] }
 
-const capsule = "flex h-[58px] items-center rounded-full border border-white/10 bg-black/90 backdrop-blur-xl sm:h-16 lg:h-[64px]";
+const capsule = "flex h-[50px] items-center rounded-full border border-white/10 bg-black/90 backdrop-blur-xl sm:h-16 lg:h-[64px]";
+/** Pages where the phone's bottom tab bar is hidden: the header then carries wishlist + bag itself. */
+const NO_TAB_BAR = /^\/(product|checkout|cart|order-confirmed)/;
 
 export function StoreHeader({ items, accountLabel = "Account" }: Props) {
   const mounted = useMounted();
@@ -25,6 +28,7 @@ export function StoreHeader({ items, accountLabel = "Account" }: Props) {
   const { setMenu, setSearch } = useUi();
   const bag = useBagCount();
   const wish = useWishlist((s) => s.ids.length);
+  const noTabBar = NO_TAB_BAR.test(pathname);   // phones: product / cart / checkout → heart + bag up here, no menu button
 
   useEffect(() => {
     document.documentElement.dataset.header = "shown";
@@ -32,17 +36,13 @@ export function StoreHeader({ items, accountLabel = "Account" }: Props) {
 
   return (
     // data-round: capsule header — fixed sticky at top, no hiding on scroll
-    <header data-round data-theme="dark" className="sticky top-0 z-40 px-2.5 pt-2 transition-colors duration-200 md:px-6 lg:pt-3.5">
-      <div className="mx-auto flex max-w-[1380px] items-center justify-between gap-3 sm:gap-6 lg:gap-8">
-        {/* capsule 1 — brand */}
-        <div className={cn(capsule, "shrink-0 px-3 sm:px-4 lg:px-5")}>
-          <Link href="/" aria-label="ManaBrand home" className="flex shrink-0 items-center">
-            <LogoImage size="md" priority invert className="h-[46px] sm:h-[50px] lg:h-[54px]" />
-          </Link>
-        </div>
+    <header data-round data-theme="dark" className="sticky top-0 z-40 px-2.5 pt-1.5 transition-colors duration-200 md:px-6 lg:pt-3.5">
+      {/* ONE capsule: small logo · menu (desktop) · wide search bar · icons */}
+      <div className={cn(capsule, "mx-auto w-full max-w-[1380px] gap-2 pl-3 pr-1.5 sm:gap-3 sm:pl-4 sm:pr-2.5 lg:gap-4 lg:pl-5")}>
+        <Link href="/" aria-label="ManaBrand home" className="flex shrink-0 items-center">
+          <LogoImage size="md" priority invert className="h-[32px] sm:h-[44px] lg:h-[50px]" />
+        </Link>
 
-        {/* capsule 2 — menu, search, bag, hamburger */}
-        <div className={cn(capsule, "min-w-0 gap-1.5 pl-2 pr-1.5 sm:gap-2 sm:pl-3 sm:pr-2 lg:pl-3.5 lg:pr-2.5")}>
           <nav aria-label="Primary" className="hidden min-w-0 items-center lg:flex">
             {items.filter((it) => it.showOn !== "mobile").map((it) => it.dropdown ? (
               <div key={it.href + it.label} className="group/nav flex items-center self-stretch">
@@ -68,10 +68,13 @@ export function StoreHeader({ items, accountLabel = "Account" }: Props) {
             ))}
           </nav>
 
-          {/* 1. Search button */}
-          <IconButton size="sm" label="Search" className="size-11 text-white hover:bg-white/10 sm:size-12" onClick={() => setSearch(true)}><Search className="size-[21px] sm:size-[22px]" /></IconButton>
+          {/* the extended search bar — opens the full search overlay (suggestions, recent, trending) */}
+          <button type="button" onClick={() => setSearch(true)} aria-label="Search"
+            className="flex h-9 min-w-0 flex-1 items-center gap-2 rounded-full bg-white/10 px-3.5 text-left text-[14px] text-white/60 transition-colors hover:bg-white/15 sm:h-11 sm:px-4 sm:text-[15px] lg:ml-1">
+            <Search className="size-[18px] shrink-0 text-white/70 sm:size-5" /><span className="truncate">Search for products, brands…</span>
+          </button>
 
-          <Link href="/wishlist" aria-label={`Wishlist${mounted && wish ? `, ${wish} items` : ""}`} className="relative hidden size-11 place-items-center rounded-full hover:bg-white/10 xl:grid">
+          <Link href="/wishlist" aria-label={`Wishlist${mounted && wish ? `, ${wish} items` : ""}`} className={cn("relative size-10 shrink-0 place-items-center rounded-full hover:bg-white/10 sm:size-11", noTabBar ? "grid" : "hidden lg:grid")}>
             <Heart className="size-[20px]" />{mounted && wish > 0 && <span className="absolute -right-0.5 -top-0.5 grid min-w-[18px] place-items-center rounded-full bg-accent px-1 text-[10px] font-bold leading-[18px] text-white tabular">{wish > 9 ? "9+" : wish}</span>}
           </Link>
           <Link href="/account" aria-label={accountLabel} title={accountLabel} className="hidden size-11 place-items-center rounded-full hover:bg-white/10 lg:grid"><User className="size-[20px]" /></Link>
@@ -81,8 +84,8 @@ export function StoreHeader({ items, accountLabel = "Account" }: Props) {
 
           {/* 2. Bag: on mobile "Bag", on desktop "Order now" */}
           <Link href={mounted && bag > 0 ? "/checkout" : "/shop"} prefetch aria-label={`Bag${mounted && bag ? `, ${bag} items in bag` : ""}`}
-            className="inline-flex h-11 items-center gap-2 rounded-full bg-primary px-4 text-[14px] font-bold text-white transition-colors hover:bg-primary-hover sm:h-12 sm:gap-2.5 sm:px-5 sm:text-[15px] lg:h-13 lg:pl-6 lg:pr-5 lg:text-base">
-            <span className="lg:hidden">Bag</span>
+            className={cn("h-10 shrink-0 items-center gap-2 rounded-full bg-primary px-3.5 text-[14px] font-bold text-white transition-colors hover:bg-primary-hover sm:h-12 sm:gap-2.5 sm:px-5 sm:text-[15px] lg:inline-flex lg:h-13 lg:pl-6 lg:pr-5 lg:text-base", noTabBar ? "inline-flex" : "hidden")}>
+            <span className="hidden sm:inline lg:hidden">Bag</span>
             <span className="hidden lg:inline">Order now</span>
             <span className="relative grid place-items-center">
               <ShoppingBag className="size-[19px] sm:size-5" />
@@ -91,11 +94,11 @@ export function StoreHeader({ items, accountLabel = "Account" }: Props) {
           </Link>
 
           {/* 3. Hamburger menu: at the very right on mobile */}
-          <IconButton size="sm" label="Open menu" className="size-11 text-white hover:bg-white/10 sm:size-12 lg:hidden" onClick={() => setMenu(true)}>
+          <IconButton size="sm" label="Open menu" className={cn("size-10 shrink-0 text-white hover:bg-white/10 sm:size-12 lg:hidden", noTabBar && "hidden")} onClick={() => setMenu(true)}>
             <Menu className="size-[23px] sm:size-6" />
           </IconButton>
-        </div>
       </div>
+      {pathname === "/" && <DeliverTo />}
     </header>
   );
 }

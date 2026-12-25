@@ -17,10 +17,12 @@ export interface Category {
   productCount: number;
 }
 
-export interface ProductColor { name: string; hex: string; images: string[]; imageIds: string[]; price?: number; mrp?: number; title?: string }
+export interface ProductColor { name: string; hex: string; images: string[]; imageIds: string[]; price?: number; mrp?: number; title?: string; listed?: boolean }
 
 export interface Product {
   id: string;
+  /** Set on the extra listing cards made from a colour variant: the colour this card features (the card opens the page on that colour). */
+  variant?: string;
   slug: string;
   name: string;
   sellerId: string;

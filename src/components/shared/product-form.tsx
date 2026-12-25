@@ -440,7 +440,7 @@ export function ProductForm({
               )}
               {colors.length > 0 && (
                 <div className="mt-4 space-y-2">
-                  <p className="text-[13px] font-medium">Variant name &amp; price <span className="font-normal text-muted">— blank = the product’s own name and price · press Tab on an empty box to fill it</span></p>
+                  <p className="text-[13px] font-medium">Variant name, price &amp; listing <span className="font-normal text-muted">— blank = the product’s own name and price · press Tab on an empty box to fill it</span></p>
                   <div className="grid gap-2">
                     {colors.map((c, i) => (
                       <div key={c.name} className="space-y-2 rounded-ctl border border-line bg-bg px-3 py-2.5">
@@ -456,6 +456,14 @@ export function ProductForm({
                           onKeyDown={(e) => acceptSuggestion(e, variantSuggestion(v.name, c.name))}
                           onChange={(e) => setColors(colors.map((x, j) => j === i ? { ...x, title: e.target.value || undefined } : x))}
                           className="h-9 w-full rounded-lg border border-line-strong bg-card px-2.5 text-sm focus:border-ring focus:outline-none" />
+                        {i === 0 ? (
+                          <p className="text-xs text-muted">This is the product’s main card in the shop.</p>
+                        ) : (
+                          <div className="flex items-center justify-between gap-3">
+                            <div className="min-w-0"><p className="text-[13px] font-medium">Show in shop listing</p><p className="text-xs text-muted">Its own card on the Men / Women / category pages, with this name, price and photo.</p></div>
+                            <Switch label={`Show ${c.name} in the shop listing`} checked={!!c.listed} onChange={(on) => setColors(colors.map((x, j) => j === i ? { ...x, listed: on } : x))} />
+                          </div>
+                        )}
                       </div>
                     ))}
                   </div>
@@ -554,6 +562,7 @@ function VariantComposer({ productName, existing, sizes, basePrice, baseMrp, swa
 }) {
   const [row, setRow] = useState<Record<string, string>>({});
   const [d, setD] = useState({ name: "", title: "", hex: "#888888", price: "", mrp: "", urlInput: "" });
+  const [listed, setListed] = useState(false);
   const [files, setFiles] = useState<NewPhoto[]>([]);
   const [urls, setUrls] = useState<string[]>([]);
   const [err, setErr] = useState("");
@@ -592,7 +601,7 @@ function VariantComposer({ productName, existing, sizes, basePrice, baseMrp, swa
     const ePrice = price ?? basePrice, eMrp = mrp ?? baseMrp;
     if (ePrice > 0 && eMrp > 0 && eMrp < ePrice) { setErr("MRP must be at least the selling price"); return; }
     const title = d.title.trim();
-    onAdd({ name, hex: d.hex, images: [], imageIds: [], ...(title ? { title } : {}), ...(price ? { price } : {}), ...(mrp ? { mrp } : {}) }, files.map((f) => ({ ...f, colorName: name })), urls, Object.fromEntries(sizes.map((sz) => [sz, row[sz] ?? ""])));
+    onAdd({ name, hex: d.hex, images: [], imageIds: [], ...(title ? { title } : {}), ...(price ? { price } : {}), ...(mrp ? { mrp } : {}), ...(listed ? { listed: true } : {}) }, files.map((f) => ({ ...f, colorName: name })), urls, Object.fromEntries(sizes.map((sz) => [sz, row[sz] ?? ""])));
   };
 
   const quick = swatches.filter((s) => !existing.includes(s.name));
@@ -626,6 +635,11 @@ function VariantComposer({ productName, existing, sizes, basePrice, baseMrp, swa
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label="Selling price (₹)" htmlFor="av-price" optional hint={basePrice ? `Blank = product price (₹${basePrice}) · press Tab to use it` : "Blank = product price"}><Input id="av-price" inputMode="numeric" value={d.price} onChange={(e) => upd("price", e.target.value.replace(/\D/g, ""))} placeholder={basePrice ? String(basePrice) : "Price"} tabFill={basePrice ? String(basePrice) : undefined} /></Field>
         <Field label="MRP (₹)" htmlFor="av-mrp" optional hint={baseMrp ? `Blank = product MRP (₹${baseMrp}) · press Tab to use it` : "Blank = product MRP"}><Input id="av-mrp" inputMode="numeric" value={d.mrp} onChange={(e) => upd("mrp", e.target.value.replace(/\D/g, ""))} placeholder={baseMrp ? String(baseMrp) : "MRP"} tabFill={baseMrp ? String(baseMrp) : undefined} /></Field>
+      </div>
+
+      <div className="flex items-center justify-between gap-3 rounded-ctl border border-line bg-bg px-3 py-2.5">
+        <div className="min-w-0"><p className="text-[13px] font-medium">Show in shop listing</p><p className="text-xs text-muted">Also show this variant as its own card on the Men / Women / category pages.</p></div>
+        <Switch label="Show this variant in the shop listing" checked={listed} onChange={setListed} />
       </div>
 
       <div>

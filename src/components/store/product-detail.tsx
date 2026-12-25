@@ -32,6 +32,13 @@ export function ProductSelection({ product, children }: { product: Product; chil
   const [color, setColor] = useState(() => firstInStockColor(product));
   const [size, setSize] = useState<string | null>(product.sizes.length === 1 ? product.sizes[0] : null);
   const [sizeError, setSizeError] = useState(false);
+  // a listing card for a variant links here with ?color=Name — open the page on that colour (read after mount: the page is statically built)
+  useEffect(() => {
+    const want = new URLSearchParams(window.location.search).get("color");
+    const i = want ? product.colors.findIndex((c) => c.name === want) : -1;
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    if (i >= 0) setColor(i);
+  }, [product.colors]);
   return <Ctx.Provider value={{ color, setColor, size, setSize, sizeError, setSizeError }}>{children}</Ctx.Provider>;
 }
 
@@ -69,7 +76,7 @@ export function ProductGallery({ product }: { product: Product }) {
       <div className="hidden flex-col gap-3 lg:flex" role="tablist" aria-label="Product images">
         {views.map((v) => (
           <button key={v} role="tab" aria-selected={active === v} aria-label={`View ${v + 1}`} onClick={() => setActive(v)}
-            className={cn("aspect-[3/4] overflow-hidden rounded-xl border-2 transition-all", active === v ? "border-primary" : "border-transparent opacity-70 hover:opacity-100")}>
+            className={cn("aspect-[3/4] overflow-hidden rounded-lg border-2 transition-all", active === v ? "border-primary" : "border-transparent opacity-70 hover:opacity-100")}>
             <ProductImage photo={product.photo} seed={product.id} color={hex} view={v} src={colorImages[v]} />
           </button>
         ))}
@@ -79,12 +86,12 @@ export function ProductGallery({ product }: { product: Product }) {
       <div className="relative -mx-4 md:mx-0">
         <div ref={scroller} className="no-scrollbar flex snap-x snap-mandatory overflow-x-auto lg:hidden" onScroll={onGalleryScroll}>
           {views.map((v) => (
-            <div key={v} className="aspect-[3/4] max-h-[46vh] w-full shrink-0 snap-center overflow-hidden bg-neutral-50 md:aspect-[3/4] md:max-h-none md:rounded-3xl">
+            <div key={v} className="aspect-[3/4] max-h-[46vh] w-full shrink-0 snap-center overflow-hidden bg-neutral-50 md:aspect-[3/4] md:max-h-none md:rounded-2xl">
               <ProductImage photo={product.photo} seed={product.id} color={hex} view={v} src={colorImages[v]} rounded={false} title={`${variantName(product, c.name)} — view ${v + 1}`} className="[&_img]:!object-contain" />
             </div>
           ))}
         </div>
-        <div className="hidden aspect-[3/4] overflow-hidden rounded-3xl bg-neutral-50 lg:block">
+        <div className="hidden aspect-[3/4] overflow-hidden rounded-2xl bg-neutral-50 lg:block">
           <ProductImage photo={product.photo} seed={product.id} color={hex} view={active} src={colorImages[active]} title={variantName(product, c.name)} className="[&_img]:!object-contain" />
         </div>
         <div className="absolute right-3 top-3 flex gap-2 lg:right-4 lg:top-4">
@@ -98,7 +105,7 @@ export function ProductGallery({ product }: { product: Product }) {
         <div className="no-scrollbar mt-2.5 flex items-center justify-center gap-2 overflow-x-auto px-2 lg:hidden" role="tablist" aria-label="Product sub photos">
           {views.map((v) => (
             <button key={v} role="tab" aria-selected={active === v} aria-label={`View ${v + 1}`} onClick={() => jump(v)}
-              className={cn("size-12 shrink-0 overflow-hidden rounded-xl border-2 bg-neutral-50 transition-all sm:size-14",
+              className={cn("size-12 shrink-0 overflow-hidden rounded-lg border-2 bg-neutral-50 transition-all sm:size-14",
                 active === v ? "border-primary scale-105 shadow-sm" : "border-line opacity-65 hover:opacity-100")}>
               <ProductImage photo={product.photo} seed={product.id} color={hex} view={v} src={colorImages[v]} className="[&_img]:!object-contain" />
             </button>

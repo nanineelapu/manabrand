@@ -11,7 +11,7 @@ import { getCategory, getProduct, getProductReviews, getPublicSellerById, getRel
 import { JsonLd, breadcrumbJsonLd, pageMeta, productJsonLd, productMeta } from "@/lib/seo";
 
 export async function generateStaticParams() {
-  try { return (await queryProducts({ pageSize: 500 })).items.map((p) => ({ slug: p.slug })); } catch { return []; }   // pages are then built on first visit
+  try { return (await queryProducts({ pageSize: 500, variants: false })).items.map((p) => ({ slug: p.slug })); } catch { return []; }   // pages are then built on first visit
 }
 export async function generateMetadata({ params }: PageProps<"/product/[slug]">) {
   const p = await getProduct((await params).slug);
@@ -28,7 +28,7 @@ export default async function ProductPage({ params }: PageProps<"/product/[slug]
   if (!product) notFound();
   const [cat, seller, reviews, related, grouped] = await Promise.all([
     getCategory(product.categorySlug), getPublicSellerById(product.sellerId), getProductReviews(product.id), getRelated(product, 8),
-    groupOf(product.categorySlug) ? queryProducts({ group: groupOf(product.categorySlug)!, sort: "rating", pageSize: 40 }) : Promise.resolve(null),
+    groupOf(product.categorySlug) ? queryProducts({ group: groupOf(product.categorySlug)!, sort: "rating", pageSize: 40, variants: false }) : Promise.resolve(null),
   ]);
   // "Complete the look": one top-rated piece from each OTHER category in the same group (Men / Women)
   const look: NonNullable<typeof grouped>["items"] = [];

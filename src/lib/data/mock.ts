@@ -31,6 +31,8 @@ export interface ProductQuery {
   category?: string; group?: string; sub?: string; q?: string; sort?: string; min?: number; max?: number;
   sizes?: string[]; colors?: string[]; sellers?: string[]; rating?: number; discount?: number;
   collection?: string; badge?: string; page?: number; pageSize?: number; ids?: string[];
+  /** false = one card per product (no extra cards for variants switched on for the shop listing) */
+  variants?: boolean;
 }
 
 const live = () => products.filter((p) => p.status === "active");

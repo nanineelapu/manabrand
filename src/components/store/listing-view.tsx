@@ -25,22 +25,22 @@ export async function ListingView({
   };
 
   return (
-    <div className="container-page pb-6 pt-4 md:pt-6">
-      <Breadcrumb items={crumbs} />
+    <div className="container-page pb-6 pt-2 md:pt-6">
+      <Breadcrumb items={crumbs} className="hidden md:block" />
       {hero ?? (
-        <div className="mt-4 md:mt-6">
-          <h1 className="text-3xl font-semibold leading-tight tracking-tight md:text-4xl">{title}</h1>
-          {subtitle && <p className="mt-1.5 max-w-xl text-sm text-muted md:text-base">{subtitle}</p>}
+        <div className="mt-1 md:mt-6">
+          <h1 className="text-[22px] font-semibold leading-tight tracking-tight md:text-4xl">{title}</h1>
+          {subtitle && <p className="mt-1.5 hidden max-w-xl text-sm text-muted md:block md:text-base">{subtitle}</p>}
         </div>
       )}
 
       {subs && subs.length > 0 && !hideSubFilter && (
-        <nav aria-label="Subcategories" className="no-scrollbar -mx-4 mt-5 flex gap-2 overflow-x-auto px-4 md:mx-0 md:flex-wrap md:px-0">
+        <nav aria-label="Subcategories" className="no-scrollbar -mx-4 mt-2.5 flex gap-1.5 overflow-x-auto px-4 md:mx-0 md:mt-5 md:flex-wrap md:gap-2 md:px-0">
           {[undefined, ...subs].map((s) => {
             const on = (Array.isArray(searchParams.sub) ? searchParams.sub[0] : searchParams.sub) === s;
             return (
               <Link key={s ?? "all"} href={s ? `${basePath}?sub=${encodeURIComponent(s)}` : basePath} aria-current={on ? "true" : undefined}
-                className={cn("inline-flex h-10 shrink-0 items-center rounded-full border px-4 text-sm font-medium transition-colors",
+                className={cn("inline-flex h-8 shrink-0 items-center rounded-full border px-3.5 text-[13px] font-medium transition-colors md:h-10 md:px-4 md:text-sm",
                   on ? "border-primary bg-primary text-primary-fg" : "border-line-strong bg-card hover:bg-bg-subtle")}>{s ?? "All"}</Link>
             );
           })}
@@ -48,15 +48,15 @@ export async function ListingView({
       )}
 
       {/* Toolbar: sticky under header on mobile so Filter/Sort stay in thumb reach */}
-      <div className="sticky top-[54px] z-30 -mx-4 mt-5 flex items-center gap-2.5 border-y border-line bg-bg px-4 py-2 shadow-[0_6px_14px_-12px_rgba(0,0,0,0.18)] sm:top-[64px] lg:static lg:top-auto lg:mx-0 lg:border-0 lg:bg-transparent lg:px-0 lg:py-0 lg:shadow-none">
+      <div className="sticky top-[58px] z-30 -mx-4 mt-2.5 flex items-center gap-2 border-y border-line bg-bg px-4 py-1.5 shadow-[0_6px_14px_-12px_rgba(0,0,0,0.18)] sm:top-[72px] lg:static lg:top-auto lg:mt-5 lg:mx-0 lg:border-0 lg:bg-transparent lg:px-0 lg:py-0 lg:shadow-none">
         <p className="hidden text-sm text-muted lg:block lg:flex-1"><b className="text-fg">{total}</b> {total === 1 ? "product" : "products"}</p>
         <FilterSheetButton facets={facets} subs={hideSubFilter ? undefined : subs} total={total} />
         <SortSelect options={SORTS} />
+        <p className="ml-auto shrink-0 pr-0.5 text-xs text-muted lg:hidden"><b className="text-fg">{total}</b> {total === 1 ? "item" : "items"}</p>
       </div>
-      <p className="mt-3 text-[13px] text-muted lg:hidden"><b className="text-fg">{total}</b> {total === 1 ? "product" : "products"}</p>
-      <div className="mt-3 empty:hidden lg:mt-4"><ActiveFilters facets={facets} /></div>
+      <div className="mt-2 empty:hidden lg:mt-4"><ActiveFilters facets={facets} /></div>
 
-      <div className="mt-5 flex gap-10 lg:mt-6">
+      <div className="mt-3 flex gap-10 lg:mt-6">
         <FilterSidebar facets={facets} subs={hideSubFilter ? undefined : subs} />
         <div className="min-w-0 flex-1">
           {items.length ? (
