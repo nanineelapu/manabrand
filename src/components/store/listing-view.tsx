@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { SearchX } from "lucide-react";
+import { LayoutGrid, SearchX, Tag } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Breadcrumb, EmptyState, Pagination } from "@/components/ui/display";
 import { Button } from "@/components/ui/button";
@@ -40,15 +40,16 @@ export async function ListingView({
             const on = (Array.isArray(searchParams.sub) ? searchParams.sub[0] : searchParams.sub) === s;
             return (
               <Link key={s ?? "all"} href={s ? `${basePath}?sub=${encodeURIComponent(s)}` : basePath} aria-current={on ? "true" : undefined}
-                className={cn("inline-flex h-8 shrink-0 items-center rounded-full border px-3.5 text-[13px] font-medium transition-colors md:h-10 md:px-4 md:text-sm",
-                  on ? "border-primary bg-primary text-primary-fg" : "border-line-strong bg-card hover:bg-bg-subtle")}>{s ?? "All"}</Link>
+                className={cn("inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full border-[1.5px] px-3.5 text-[13px] font-semibold transition-colors md:h-10 md:px-4 md:text-sm",
+                  on ? "border-primary bg-primary text-primary-fg shadow-[0_4px_12px_-4px_var(--primary)]" : "border-primary/45 bg-primary/5 text-fg hover:bg-primary/10")}>
+                {s ? <Tag className={cn("size-3.5", on ? "text-white" : "text-primary")} /> : <LayoutGrid className={cn("size-3.5", on ? "text-white" : "text-primary")} />}{s ?? "All"}</Link>
             );
           })}
         </nav>
       )}
 
       {/* Toolbar: sticky under header on mobile so Filter/Sort stay in thumb reach */}
-      <div className="sticky top-[58px] z-30 -mx-4 mt-2.5 flex items-center gap-2 border-y border-line bg-bg px-4 py-1.5 shadow-[0_6px_14px_-12px_rgba(0,0,0,0.18)] sm:top-[72px] lg:static lg:top-auto lg:mt-5 lg:mx-0 lg:border-0 lg:bg-transparent lg:px-0 lg:py-0 lg:shadow-none">
+      <div className="sticky top-[66px] z-30 -mx-4 mt-2.5 flex items-center gap-2 border-y border-line bg-bg px-4 py-1.5 shadow-[0_6px_14px_-12px_rgba(0,0,0,0.18)] sm:top-[72px] lg:static lg:top-auto lg:mt-5 lg:mx-0 lg:border-0 lg:bg-transparent lg:px-0 lg:py-0 lg:shadow-none">
         <p className="hidden text-sm text-muted lg:block lg:flex-1"><b className="text-fg">{total}</b> {total === 1 ? "product" : "products"}</p>
         <FilterSheetButton facets={facets} subs={hideSubFilter ? undefined : subs} total={total} />
         <SortSelect options={SORTS} />
