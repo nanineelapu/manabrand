@@ -36,7 +36,7 @@ export function ProductsList({ products, base, showSeller, sellerNames }: { prod
         { value: "all", label: "All", count: count("all") }, { value: "active", label: "Active", count: count("active") },
         { value: "draft", label: "Draft", count: count("draft") }, { value: "out_of_stock", label: "Out of stock", count: count("out_of_stock") },
         { value: "pending_review", label: "In review", count: count("pending_review") },
-      ]} right={<><Button variant="outline" className="h-10" onClick={() => downloadCsv(`products-${new Date().toISOString().slice(0, 10)}`, [["Name", "Category", "Sub-category", "Price (INR)", "MRP (INR)", "Stock", "Sold", "Status"], ...rows.map((p) => [p.name, p.categorySlug, p.subcategory, p.price, p.mrp, Object.values(p.stock).reduce((a, b) => a + b, 0), p.sold, p.status])])}><Download className="size-4" /> Export</Button><Button href={`${base}/products/new`} className="h-10"><Plus className="size-4" /> Add product</Button></>} />
+      ]} right={<><Button variant="outline" className="h-10" onClick={() => downloadCsv(`products-${new Date().toISOString().slice(0, 10)}`, [["Name", "Category", "Sub-category", "Price (INR)", "MRP (INR)", "Sizes", "Stock", "Sold", "Status"], ...rows.map((p) => [p.name, p.categorySlug, p.subcategory, p.price, p.mrp, p.sizes.join(" / "), Object.values(p.stock).reduce((a, b) => a + b, 0), p.sold, p.status])])}><Download className="size-4" /> Export</Button><Button href={`${base}/products/new`} className="h-10"><Plus className="size-4" /> Add product</Button></>} />
 
       <DataTable rows={rows} rowKey={(p) => p.id} rowHref={(p) => `${base}/products/${p.id}`}
         empty={<EmptyState icon={<PackageSearch />} title="No products found" body="Adjust your filters or add a new product." action={<Button href={`${base}/products/new`}>Add product</Button>} />}
@@ -46,6 +46,7 @@ export function ProductsList({ products, base, showSeller, sellerNames }: { prod
           ) },
           ...(showSeller ? [{ key: "s", header: "Seller", mobile: "sub" as const, cell: (p: Product) => <span className="text-muted">{sellerNames?.[p.sellerId]}</span> }] : []),
           { key: "pr", header: "Price", align: "right" as const, mobile: "row" as const, cell: (p: Product) => <span className="tabular font-medium">{formatINR(p.price)}</span> },
+          { key: "sz", header: "Sizes", mobile: "row" as const, cell: (p: Product) => (p.sizes.length === 0 ? <span className="text-muted">—</span> : <span className="flex max-w-40 flex-wrap gap-1">{p.sizes.map((s) => <span key={s} className="rounded border border-line-strong px-1.5 py-0.5 text-xs font-medium leading-none">{s}</span>)}</span>) },
           { key: "st", header: "Stock", align: "right" as const, mobile: "row" as const, cell: (p: Product) => { const t = total(p); return <span className={cn("tabular", t === 0 ? "font-semibold text-danger" : t <= 12 ? "font-semibold text-warning" : "")}>{t}</span>; } },
           { key: "sold", header: "Sold", align: "right" as const, mobile: "row" as const, cell: (p: Product) => <span className="tabular text-muted">{p.sold}</span> },
           { key: "stat", header: "Status", mobile: "right" as const, cell: (p: Product) => <StatusBadge status={eff(p)} /> },
