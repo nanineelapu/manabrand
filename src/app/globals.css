@@ -383,6 +383,12 @@ select, input, textarea { color-scheme: light; }
 .animate-sheet-left-out { animation: sheet-left-out 0.26s cubic-bezier(0.4, 0, 1, 1) forwards; }
 .animate-pop-out { animation: pop-out 0.2s ease-in forwards; }
 .animate-pop-in { animation: pop-in 0.22s cubic-bezier(0.22, 1, 0.36, 1); }
+/* wishlist: the heart pops, and a ring bursts out from it once, when it is saved */
+@keyframes heart-pop { 0% { transform: scale(0.4); } 45% { transform: scale(1.45); } 70% { transform: scale(0.92); } 100% { transform: scale(1); } }
+@keyframes heart-ring { 0% { transform: scale(0.5); opacity: 0.9; } 100% { transform: scale(2); opacity: 0; } }
+.animate-heart-pop { animation: heart-pop 0.5s cubic-bezier(0.22, 1, 0.36, 1); }
+.animate-heart-ring { animation: heart-ring 0.55s ease-out forwards; }
+@media (prefers-reduced-motion: reduce) { .animate-heart-pop, .animate-heart-ring { animation: none; } }
 .animate-heart { animation: heart-pop 0.35s ease-out; }
 .animate-toast { animation: toast-in 0.25s cubic-bezier(0.22, 1, 0.36, 1); }
 
