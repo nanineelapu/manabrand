@@ -6,6 +6,7 @@ import { Checkbox, Field, Input, Select } from "@/components/ui/form";
 import { DELIVERY_PROMISE, OTHER_AREA, ZONES, areaOfAddress, deliveryFee } from "@/lib/delivery";
 import { AREA, OUT_OF_AREA, inServiceArea } from "@/lib/locale";
 import { formatINR } from "@/lib/utils";
+import { useDelivery } from "./delivery-area";
 import { useStoreData } from "./store-data";
 import { cn } from "@/lib/utils";
 import type { Address } from "@/types";
@@ -28,6 +29,7 @@ export function AddressForm({
   initial, onSave, onCancel, submitLabel = "Save address",
 }: { initial?: Partial<Address>; onSave: (a: Address) => void | Promise<void>; onCancel?: () => void; submitLabel?: string }) {
   const { shipping } = useStoreData();
+  const { member } = useDelivery();
   const [a, setA] = useState<Partial<Address>>({ label: "Home", isDefault: false, pincode: AREA.pincode, ...initial });
   // the delivery area decides the delivery fee; "Other place" lets the shopper type a village that is not listed
   const startArea = areaOfAddress(shipping, { area: initial?.area, city: initial?.city ?? AREA.town });
@@ -81,7 +83,7 @@ export function AddressForm({
       {areaSel === OTHER_AREA && (
         <Field label="Your town / village" htmlFor="ad-city" error={errors.city}><Input id="ad-city" autoComplete="address-level2" value={other} disabled={saving} onChange={(e) => { setOther(e.target.value); setErrors((x) => ({ ...x, city: undefined })); }} invalid={!!errors.city} /></Field>
       )}
-      <p className="-mt-1 rounded-xl bg-bg-subtle px-3.5 py-2.5 text-[13px] font-medium text-fg">Delivery to {areaSel === OTHER_AREA ? (other.trim() || "your place") : areaSel}: <b>{formatINR(deliveryFee(shipping, areaSel))}</b> · {DELIVERY_PROMISE} · Srikakulam district, {AREA.state}</p>
+      <p className="-mt-1 rounded-xl bg-bg-subtle px-3.5 py-2.5 text-[13px] font-medium text-fg">Delivery to {areaSel === OTHER_AREA ? (other.trim() || "your place") : areaSel}: <b>{member ? "Free (Deal Box)" : formatINR(deliveryFee(shipping, areaSel))}</b> · {DELIVERY_PROMISE} · Srikakulam district, {AREA.state}</p>
       <fieldset disabled={saving}>
         <legend className="mb-2 text-[13px] font-medium">Address type</legend>
         <div className="flex gap-2">

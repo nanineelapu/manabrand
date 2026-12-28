@@ -30,21 +30,21 @@ export const ZONES: { zone: DeliveryZone; label: string; hint: string }[] = [
   { zone: "outside", label: "Other towns", hint: "Towns outside Ichapuram" },
 ];
 
-/** Starting rules (also what the database is seeded with). Fees are placeholders for the towns — set the real ones in Admin → Settings → Shipping. */
+/** Starting rules (also what the database is seeded with): Ichapuram town ₹29, everywhere else ₹49. The admin edits every fee in Admin → Settings → Shipping. */
 export const DEFAULT_SHIPPING: ShippingConfig = {
   areas: [
     { name: "Ichapuram", zone: "town", fee: 29 },
     { name: "Mandapalli", zone: "village", fee: 49 },
     { name: "Harishchandrapuram", zone: "village", fee: 49 },
     { name: "Totturu", zone: "village", fee: 49 },
-    { name: "Sompeta", zone: "outside", fee: 79 },
-    { name: "Kaviti", zone: "outside", fee: 79 },
-    { name: "Kanchili", zone: "outside", fee: 79 },
-    { name: "Palasa–Kasibugga", zone: "outside", fee: 79 },
-    { name: "Mandasa", zone: "outside", fee: 79 },
-    { name: "Tekkali", zone: "outside", fee: 79 },
+    { name: "Sompeta", zone: "outside", fee: 49 },
+    { name: "Kaviti", zone: "outside", fee: 49 },
+    { name: "Kanchili", zone: "outside", fee: 49 },
+    { name: "Palasa–Kasibugga", zone: "outside", fee: 49 },
+    { name: "Mandasa", zone: "outside", fee: 49 },
+    { name: "Tekkali", zone: "outside", fee: 49 },
   ],
-  otherFee: 99,
+  otherFee: 49,
   codFee: 0,
 };
 
@@ -93,8 +93,12 @@ const money = (f: number[]) => (Math.min(...f) === Math.max(...f) ? `₹${f[0]}`
 export function feeSummary(cfg: ShippingConfig): string {
   const pick = (zone: DeliveryZone) => cfg.areas.filter((a) => a.zone === zone).map((a) => a.fee);
   const parts: string[] = [];
+  const rest = [...pick("village"), ...pick("outside"), cfg.otherFee];
   if (pick("town").length) parts.push(`${money(pick("town"))} inside Ichapuram`);
-  if (pick("village").length) parts.push(`${money(pick("village"))} to nearby villages`);
-  if (pick("outside").length) parts.push(`${money(pick("outside"))} to other towns`);
+  if (new Set(rest).size === 1) parts.push(`${money(rest)} everywhere else`);   // e.g. "₹29 inside Ichapuram, ₹49 everywhere else"
+  else {
+    if (pick("village").length) parts.push(`${money(pick("village"))} to nearby villages`);
+    if (pick("outside").length) parts.push(`${money(pick("outside"))} to other towns`);
+  }
   return parts.join(", ");
 }

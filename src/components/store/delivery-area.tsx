@@ -1,13 +1,27 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Check, Clock, MapPin } from "lucide-react";
 import { Sheet } from "@/components/ui/sheet";
+import { getDealBoxPass } from "@/lib/actions/store";
 import { DELIVERY_PROMISE, OTHER_AREA, ZONES, deliveryFee, findArea } from "@/lib/delivery";
 import { useDeliveryArea } from "@/lib/stores";
 import { useMounted } from "@/lib/stores/hydrate";
 import { cn, formatINR } from "@/lib/utils";
 import { useStoreData } from "./store-data";
+
+/** Module-level cache: one Deal Box membership check per page load, shared by every component that shows a delivery price. */
+let memberCache: boolean | null = null;
+export function useDealBoxMember() {
+  const [isMember, setIsMember] = useState(memberCache ?? false);
+  useEffect(() => {
+    if (memberCache !== null) return;
+    let cancelled = false;
+    getDealBoxPass().then((r) => { if (!cancelled) { memberCache = r.active; setIsMember(r.active); } }).catch(() => {});
+    return () => { cancelled = true; };
+  }, []);
+  return isMember;
+}
 
 /** Where the shopper is ordering to and what delivery there costs. Until the page has mounted it shows the default (Ichapuram) so server and browser markup match. */
 export function useDelivery() {
@@ -17,15 +31,19 @@ export function useDelivery() {
   const setArea = useDeliveryArea((s) => s.setArea);
   const area = mounted ? stored : "Ichapuram";
   const listed = findArea(shipping, area);
-  return { shipping, area: listed?.name ?? OTHER_AREA, fee: deliveryFee(shipping, area), setArea, codFee: shipping.codFee };
+  const member = useDealBoxMember();
+  const areaFee = deliveryFee(shipping, area);
+  // `fee` is what this shopper pays: Deal Box members never pay delivery. `areaFee` is the area's normal charge.
+  return { shipping, area: listed?.name ?? OTHER_AREA, fee: member ? 0 : areaFee, areaFee, member, setArea, codFee: shipping.codFee };
 }
 
 /** Pick the area orders go to — each area shows what delivery costs there. */
 export function DeliveryAreaSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
-  const { shipping, area, setArea } = useDelivery();
+  const { shipping, area, setArea, member } = useDelivery();
   const choose = (name: string) => { setArea(name); onClose(); };
   return (
     <Sheet open={open} onClose={onClose} side="dialog" title="Where should we deliver?" description={`Delivery is ${DELIVERY_PROMISE}. The charge depends on your area.`}>
+      {member && <p className="mb-3 rounded-xl bg-success-bg px-3.5 py-2.5 text-[13px] font-semibold text-success">Deal Box member: delivery is free to every area. The charges below are for non-members.</p>}
       <div className="max-h-[60dvh] space-y-5 overflow-y-auto pr-1">
         {ZONES.map((z) => {
           const rows = shipping.areas.filter((a) => a.zone === z.zone);
@@ -65,13 +83,13 @@ function AreaRow({ name, fee, on, onPick }: { name: string; fee: number; on: boo
 
 /** "Delivery to Ichapuram · ₹29 · Change" — a small line that opens the picker. */
 export function DeliveryLine({ className, showTime = true }: { className?: string; showTime?: boolean }) {
-  const { area, fee } = useDelivery();
+  const { area, fee, member } = useDelivery();
   const [open, setOpen] = useState(false);
   return (
     <>
       <p className={cn("flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[13px] font-semibold text-fg", className)}>
         <MapPin className="size-4 shrink-0" />
-        <span>Delivery to {area} · {formatINR(fee)}{showTime && <> · <Clock className="-mt-0.5 inline size-3.5" /> {DELIVERY_PROMISE}</>}</span>
+        <span>Delivery to {area} · {member ? <b className="text-success">Free · Deal Box</b> : formatINR(fee)}{showTime && <> · <Clock className="-mt-0.5 inline size-3.5" /> {DELIVERY_PROMISE}</>}</span>
         <button type="button" onClick={() => setOpen(true)} className="font-bold underline underline-offset-4">Change</button>
       </p>
       <DeliveryAreaSheet open={open} onClose={() => setOpen(false)} />

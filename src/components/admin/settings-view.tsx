@@ -72,14 +72,14 @@ export function SettingsView({ initial }: { initial: SettingsData }) {
       {tab === "shipping" && (
         <Panel title="Delivery areas">
           <form className="max-w-3xl space-y-5" onSubmit={saveShipping}>
-            <p className="text-sm text-muted">Every order is delivered {DELIVERY_PROMISE}. The delivery charge depends on the area the customer picks in their address — Ichapuram town, a nearby village, or another town. The charge is added at checkout and decided on the server, so it can’t be changed from the browser.</p>
+            <p className="text-sm text-muted">Every order is delivered {DELIVERY_PROMISE}. The delivery charge depends on the area the customer picks in their address — Ichapuram town, a nearby village, or another town. The charge is added at checkout and decided on the server, so it can’t be changed from the browser. Deal Box members always get free delivery, whatever the area.</p>
             {ZONES.map((z) => {
               const rows = areas.map((a, i) => ({ a, i })).filter(({ a }) => a.zone === z.zone);
               return (
                 <div key={z.zone}>
                   <div className="mb-2 flex items-end justify-between gap-3">
                     <div><p className="text-sm font-semibold">{z.label}</p><p className="text-xs text-muted">{z.hint}</p></div>
-                    <Button type="button" variant="outline" size="sm" onClick={() => setAreas((l) => [...l, { name: "", zone: z.zone, fee: z.zone === "town" ? "29" : z.zone === "village" ? "49" : "79" }])}><Plus className="size-4" /> Add</Button>
+                    <Button type="button" variant="outline" size="sm" onClick={() => setAreas((l) => [...l, { name: "", zone: z.zone, fee: z.zone === "town" ? "29" : "49" }])}><Plus className="size-4" /> Add</Button>
                   </div>
                   {rows.length === 0 && <p className="rounded-xl bg-bg-subtle px-3 py-2.5 text-xs text-muted">No areas here yet.</p>}
                   <ul className="space-y-2">

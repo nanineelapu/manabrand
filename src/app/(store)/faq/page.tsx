@@ -15,7 +15,7 @@ export async function generateMetadata() {
 const buildGroups = (ship: ShippingConfig) => [
   { title: "Orders & delivery", qs: [
     ["How long does delivery take?", "Every order is delivered within 24 hours of being placed."],
-    ["How much is shipping?", `Orders are delivered within 24 hours. The delivery charge depends on your area — ${feeSummary(ship)}. You see it at checkout before you pay.`],
+    ["How much is shipping?", `Orders are delivered within 24 hours. The delivery charge depends on your area — ${feeSummary(ship)}. You see it at checkout before you pay. Deal Box members get free delivery on every order.`],
     ["Can I exchange an item?", "ManaBrand has no refund policy — we offer exchanges only. Within 7 days of delivery you can swap an unworn, unwashed item with tags for another size or colour. Open the order in My orders and tap Request exchange; our delivery team collects the item and brings your replacement."],
     ["Can I change my address after ordering?", "You can change the address until the order is packed. Open the order in My orders or contact support."],
   ]},

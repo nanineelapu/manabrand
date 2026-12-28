@@ -1,7 +1,7 @@
 -- Delivery by area, delivered within 24 hours.
 --
 --  · The delivery charge now depends on the AREA of the delivery address: Ichapuram town ₹29, nearby villages ₹49,
---    other towns more. The list of areas and their fees lives in settings.shipping.areas and is edited by the admin
+--    every other place ₹49. The list of areas and their fees lives in settings.shipping.areas and is edited by the admin
 --    (Admin → Settings → Shipping). Any place that is not in the list pays settings.shipping.otherFee.
 --  · addresses get an `area` column (the area the shopper picked); existing addresses are matched from their city.
 --  · place_order reads the area from the address and decides the fee itself — the browser never sends a fee.
@@ -16,16 +16,16 @@ alter table public.addresses add column if not exists area text;
 insert into public.settings (key, value)
 select 'shipping', jsonb_build_object('areas', $areas$[{"name":"Ichapuram","zone":"town","fee":29},
  {"name":"Mandapalli","zone":"village","fee":49},{"name":"Harishchandrapuram","zone":"village","fee":49},{"name":"Totturu","zone":"village","fee":49},
- {"name":"Sompeta","zone":"outside","fee":79},{"name":"Kaviti","zone":"outside","fee":79},{"name":"Kanchili","zone":"outside","fee":79},
- {"name":"Palasa–Kasibugga","zone":"outside","fee":79},{"name":"Mandasa","zone":"outside","fee":79},{"name":"Tekkali","zone":"outside","fee":79}]$areas$::jsonb, 'otherFee', 99, 'codFee', 0)
+ {"name":"Sompeta","zone":"outside","fee":49},{"name":"Kaviti","zone":"outside","fee":49},{"name":"Kanchili","zone":"outside","fee":49},
+ {"name":"Palasa–Kasibugga","zone":"outside","fee":49},{"name":"Mandasa","zone":"outside","fee":49},{"name":"Tekkali","zone":"outside","fee":49}]$areas$::jsonb, 'otherFee', 49, 'codFee', 0)
 where not exists (select 1 from public.settings where key = 'shipping');
 
 update public.settings set value = (value - 'freeAbove' - 'standardFee' - 'expressFee') || jsonb_build_object(
   'areas',    coalesce(value -> 'areas',    $areas$[{"name":"Ichapuram","zone":"town","fee":29},
  {"name":"Mandapalli","zone":"village","fee":49},{"name":"Harishchandrapuram","zone":"village","fee":49},{"name":"Totturu","zone":"village","fee":49},
- {"name":"Sompeta","zone":"outside","fee":79},{"name":"Kaviti","zone":"outside","fee":79},{"name":"Kanchili","zone":"outside","fee":79},
- {"name":"Palasa–Kasibugga","zone":"outside","fee":79},{"name":"Mandasa","zone":"outside","fee":79},{"name":"Tekkali","zone":"outside","fee":79}]$areas$::jsonb),
-  'otherFee', coalesce(value -> 'otherFee', '99'::jsonb))
+ {"name":"Sompeta","zone":"outside","fee":49},{"name":"Kaviti","zone":"outside","fee":49},{"name":"Kanchili","zone":"outside","fee":49},
+ {"name":"Palasa–Kasibugga","zone":"outside","fee":49},{"name":"Mandasa","zone":"outside","fee":49},{"name":"Tekkali","zone":"outside","fee":49}]$areas$::jsonb),
+  'otherFee', coalesce(value -> 'otherFee', '49'::jsonb))
 where key = 'shipping';
 
 -- existing addresses: the area is the listed place their city names, else "Other place"
@@ -68,7 +68,7 @@ begin
   select (a ->> 'fee')::int into v_std
     from jsonb_array_elements(coalesce(v_ship -> 'areas', '[]'::jsonb)) a
    where lower(btrim(a ->> 'name')) = v_area limit 1;
-  if v_std is null then v_std := coalesce((v_ship ->> 'otherFee')::int, 99); end if;
+  if v_std is null then v_std := coalesce((v_ship ->> 'otherFee')::int, 49); end if;
 
   select exists (select 1 from public.dealbox_passes where user_id = v_uid and expires_at > now()) into v_is_member;
 

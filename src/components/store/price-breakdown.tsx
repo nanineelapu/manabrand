@@ -1,30 +1,15 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Check, Tag, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/form";
 import { priceCart } from "@/lib/cart";
-import { getDealBoxPass } from "@/lib/actions/store";
 import { toast } from "@/lib/stores";
 import { cn, formatINR } from "@/lib/utils";
-import { DeliveryAreaSheet, useDelivery } from "./delivery-area";
+import { DeliveryAreaSheet, useDealBoxMember, useDelivery } from "./delivery-area";
 import { useLinesSource } from "./checkout-lines";
 import { useStoreData } from "./store-data";
-
-/** Module-level cache: one membership check per page load, shared by every PriceBreakdown/CouponBox
- *  instance, instead of each cart/mini-cart/checkout render re-asking the server. */
-let memberCache: boolean | null = null;
-function useDealBoxMember() {
-  const [isMember, setIsMember] = useState(memberCache ?? false);
-  useEffect(() => {
-    if (memberCache !== null) return;
-    let cancelled = false;
-    getDealBoxPass().then((r) => { if (!cancelled) { memberCache = r.active; setIsMember(r.active); } }).catch(() => {});
-    return () => { cancelled = true; };
-  }, []);
-  return isMember;
-}
 
 export function useCartPricing() {
   const { lines, coupon } = useLinesSource();
