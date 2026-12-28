@@ -62,9 +62,9 @@ export const orderConfirmedEmail = (o: OrderMail): Mail => {
   const a = o.address;
   const addr = a ? [a.name, a.line1, a.line2, [a.city, a.state].filter(Boolean).join(", "), a.pincode, a.phone && `Phone: ${a.phone}`].filter(Boolean).map(esc).join("<br>") : "";
   return mail(`Order ${o.number} confirmed`, layout({
-    title: `Order ${o.number} confirmed`, preheader: `Thanks ${o.name.split(" ")[0]} — your order ${o.number} is placed. Delivery within 48 hours.`, siteUrl: o.siteUrl,
+    title: `Order ${o.number} confirmed`, preheader: `Thanks ${o.name.split(" ")[0]} — your order ${o.number} is placed. Delivery within 24 hours.`, siteUrl: o.siteUrl,
     reason: "You are receiving this because you placed an order on ManaBrand.",
-    body: h("Thank you — your order is placed ✅") + p(`Hi ${esc(o.name.split(" ")[0])}, we have received order <b>${esc(o.number)}</b>. It will be delivered within <b>48 hours</b>.`) +
+    body: h("Thank you — your order is placed ✅") + p(`Hi ${esc(o.name.split(" ")[0])}, we have received order <b>${esc(o.number)}</b>. It will be delivered within <b>24 hours</b>.`) +
       `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:6px 0 10px">${rows}</table>` +
       `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-bottom:14px">${o.subtotal != null ? line("Items", inr(o.subtotal)) : ""}${o.discount ? line("Discount", "− " + inr(o.discount)) : ""}${o.shipping != null ? line("Delivery", o.shipping ? inr(o.shipping) : "Free") : ""}${o.wallet ? line("Wallet credit", "− " + inr(o.wallet)) : ""}${line("Total", inr(o.total), true)}</table>` +
       p(`<b>Payment:</b> ${esc(PAY[o.paymentMethod] ?? o.paymentMethod)}${o.paymentMethod === "cod" ? " — please keep " + inr(o.total) + " ready at delivery." : ""}`) +
@@ -163,7 +163,7 @@ export const abandonedCartEmail = (o: { name: string; items: { name: string; pri
     reason: "You are receiving this because you have items in your ManaBrand bag. You can turn offers off in your account.",
     body: h("Still thinking it over?") + p(`Hi ${esc(o.name.split(" ")[0])}, you left these in your bag:`) +
       `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:4px 0 12px">${rows}</table>` +
-      (o.items.length > 4 ? p(`…and ${o.items.length - 4} more.`) : "") + p("Delivery within 48 hours, and cash on delivery is available.") + button(`${o.siteUrl}/cart`, "Return to your bag"),
+      (o.items.length > 4 ? p(`…and ${o.items.length - 4} more.`) : "") + p("Delivery within 24 hours, and cash on delivery is available.") + button(`${o.siteUrl}/cart`, "Return to your bag"),
   }));
 };
 

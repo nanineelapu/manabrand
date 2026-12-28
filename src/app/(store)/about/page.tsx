@@ -10,7 +10,7 @@ export async function generateMetadata() {
   return cms ? cmsMetadata(cms) : { title: "Our story" };
 }
 
-const stats = [["Local", "verified sellers"], ["48 hrs", "delivery in town"], ["COD", "pay at your door"], ["532312", "Ichapuram & nearby"]];
+const stats = [["Local", "verified sellers"], ["24 hrs", "delivery in town"], ["COD", "pay at your door"], ["532312", "Ichapuram & nearby"]];
 
 export default async function AboutPage() {
   const cms = await getCmsPage("about");
@@ -27,7 +27,7 @@ export default async function AboutPage() {
         <ul>
           <li>Every maker is KYC-verified and quality-reviewed before they sell.</li>
           <li>Makers set their own prices and keep the lion’s share of every sale.</li>
-          <li>We handle payments and support, and your order is delivered within 48 hours, so you can shop without worry.</li>
+          <li>We handle payments and support, and your order is delivered within 24 hours, so you can shop without worry.</li>
         </ul>
       </section>
       <dl className="grid grid-cols-2 gap-4 sm:grid-cols-4">

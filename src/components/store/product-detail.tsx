@@ -3,12 +3,13 @@
 import { NotifyMe } from "@/components/store/notify-me";
 import { PricePerks } from "@/components/store/price-perks";
 import { OUT_OF_AREA, inServiceArea } from "@/lib/locale";
+import { DELIVERY_PROMISE } from "@/lib/delivery";
 import { groupOf } from "@/lib/fashion";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createContext, useContext, useEffect, useRef, useState } from "react";
 import { startRouteProgress } from "@/components/ui/route-progress";
-import { Check, Clock, MapPin, Ruler, ShieldCheck, Truck } from "lucide-react";
+import { Check, Clock, MapPin, Maximize2, Ruler, ShieldCheck, Truck } from "lucide-react";
 import { ProductImage } from "@/components/brand/product-image";
 import { Button } from "@/components/ui/button";
 import { Price, Rating } from "@/components/ui/display";
@@ -18,10 +19,13 @@ import { toast, useCart } from "@/lib/stores";
 import { setBuyNow } from "@/lib/buy-now";
 import { availableElsewhere, colorUnits, firstInStockColor, unitsOf } from "@/lib/stock";
 import { variantName } from "@/lib/variant";
+import { photoUrl } from "@/lib/images";
 import { cn, discountPct, formatINR } from "@/lib/utils";
 import type { Product } from "@/types";
 import { SizeChart } from "./size-chart";
 import { WishlistButton } from "./wishlist-button";
+import { ImageViewer } from "./image-viewer";
+import { ShareButton } from "./share-button";
 
 /* -------- shared selection state between gallery & buy box -------- */
 interface Sel { color: number; setColor: (i: number) => void; size: string | null; setSize: (s: string | null) => void; sizeError: boolean; setSizeError: (b: boolean) => void }
@@ -46,12 +50,16 @@ export function ProductSelection({ product, children }: { product: Product; chil
 export function ProductGallery({ product }: { product: Product }) {
   const { color } = useSel();
   const [active, setActive] = useState(0);
+  const [viewer, setViewer] = useState<number | null>(null);   // index of the photo open in the full-screen viewer
   const scroller = useRef<HTMLDivElement>(null);
   const scrollFrame = useRef<number | null>(null);
   const c = product.colors[color];
   const colorImages = c.images.length ? c.images : product.images;
   const views = colorImages.length ? colorImages.map((_, i) => i) : [0, 1, 2, 3];
   const hex = c.hex;
+  // full-size URLs for the viewer (stock photos when nothing was uploaded)
+  const fullImages = views.map((v) => colorImages[v] || photoUrl(product.photo, { seed: product.id, variant: hex, view: v, w: 1200, h: 1600 }));
+  const closeViewer = (i: number) => { setViewer(null); setActive(i); scroller.current?.scrollTo({ left: i * scroller.current.clientWidth }); };
 
   useEffect(() => {
     setActive(0);
@@ -86,19 +94,24 @@ export function ProductGallery({ product }: { product: Product }) {
       <div className="relative -mx-4 md:mx-0">
         <div ref={scroller} className="no-scrollbar flex snap-x snap-mandatory overflow-x-auto lg:hidden" onScroll={onGalleryScroll}>
           {views.map((v) => (
-            <div key={v} className="aspect-[3/4] max-h-[46vh] w-full shrink-0 snap-center overflow-hidden bg-neutral-50 md:aspect-[3/4] md:max-h-none md:rounded-2xl">
+            <div key={v} onClick={() => setViewer(v)} className="aspect-[3/4] max-h-[46vh] w-full shrink-0 cursor-zoom-in snap-center overflow-hidden bg-neutral-50 md:aspect-[3/4] md:max-h-none md:rounded-2xl">
               <ProductImage photo={product.photo} seed={product.id} color={hex} view={v} src={colorImages[v]} rounded={false} title={`${variantName(product, c.name)} — view ${v + 1}`} className="[&_img]:!object-contain" />
             </div>
           ))}
         </div>
-        <div className="hidden aspect-[3/4] overflow-hidden rounded-2xl bg-neutral-50 lg:block">
+        <div onClick={() => setViewer(active)} className="hidden aspect-[3/4] cursor-zoom-in overflow-hidden rounded-2xl bg-neutral-50 lg:block">
           <ProductImage photo={product.photo} seed={product.id} color={hex} view={active} src={colorImages[active]} title={variantName(product, c.name)} className="[&_img]:!object-contain" />
         </div>
-        <div className="absolute right-3 top-3 flex gap-2 lg:right-4 lg:top-4">
-          <WishlistButton productId={product.id} className="size-10 sm:size-11" />
+        <div className="absolute right-3 top-3 flex flex-col gap-2 lg:right-4 lg:top-4">
+          <WishlistButton productId={product.id} variant="dark" />
+          <ShareButton slug={product.slug} colorName={c.name} isFirstColor={color === 0}
+            title={variantName(product, c.name)} text={`${variantName(product, c.name)} — ${formatINR(c.price ?? product.price)} on ManaBrand`} />
         </div>
+        <button type="button" aria-label="View photos full screen" onClick={() => setViewer(active)} className="absolute bottom-2 right-3 grid size-8 place-items-center rounded-full bg-black/60 text-white backdrop-blur-sm lg:bottom-4 lg:right-4 lg:size-10"><Maximize2 className="size-4" /></button>
         <span className="absolute bottom-2 left-3 rounded-full bg-black/60 px-2 py-0.5 text-[11px] font-medium text-white tabular backdrop-blur-sm lg:hidden">{active + 1} / {views.length}</span>
       </div>
+
+      {viewer !== null && <ImageViewer images={fullImages} start={viewer} title={variantName(product, c.name)} onClose={closeViewer} />}
 
       {/* mobile sub photos thumbnail row */}
       {views.length > 1 && (
@@ -162,7 +175,7 @@ export function BuyBox({ product, sellerName, sellerSlug }: { product: Product; 
 
   const checkPin = () => {
     if (!/^\d{6}$/.test(pin)) { setPinMsg({ ok: false, text: "Enter a valid 6-digit pincode" }); return; }
-    setPinMsg(inServiceArea(pin) ? { ok: true, text: "Delivery within 48 hours · COD available" } : { ok: false, text: OUT_OF_AREA });
+    setPinMsg(inServiceArea(pin) ? { ok: true, text: `Delivery ${DELIVERY_PROMISE} · COD available` } : { ok: false, text: OUT_OF_AREA });
   };
 
   const low = size ? unitsOf(product, c.name, size) : undefined;
@@ -287,7 +300,7 @@ export function BuyBox({ product, sellerName, sellerSlug }: { product: Product; 
         {pinMsg && <p role="status" className={cn("mt-2 text-[13px] font-medium", pinMsg.ok ? "text-success" : "text-danger")}>{pinMsg.text}</p>}
         <ul className="mt-4 space-y-3 text-[14px] font-semibold text-fg">
           <li className="flex items-center gap-3"><Truck className="size-[18px] shrink-0 text-fg" /> Cash on delivery available</li>
-          <li className="flex items-center gap-3"><Clock className="size-[18px] shrink-0 text-fg" /> Delivered within 48 hours</li>
+          <li className="flex items-center gap-3"><Clock className="size-[18px] shrink-0 text-fg" /> Delivered {DELIVERY_PROMISE} · the charge depends on your area</li>
           <li className="flex items-center gap-3"><ShieldCheck className="size-[18px] shrink-0 text-fg" /> Authentic · quality-checked by ManaBrand</li>
         </ul>
       </div>

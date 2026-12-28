@@ -84,7 +84,7 @@ export function SellOnMana({ eyebrow, title, titleHighlight, description }: { ey
 
             <ul className="mt-7 grid grid-cols-3 gap-4 border-t border-black/10 pt-6 text-center text-xs text-black/60 md:max-w-md md:text-left">
               <li><p className="text-xl font-extrabold text-black tabular md:text-2xl">0</p><p className="mt-0.5 leading-snug">Listing fee</p></li>
-              <li><p className="text-xl font-extrabold text-black tabular md:text-2xl">48h</p><p className="mt-0.5 leading-snug">Delivery, handled</p></li>
+              <li><p className="text-xl font-extrabold text-black tabular md:text-2xl">24h</p><p className="mt-0.5 leading-snug">Delivery, handled</p></li>
               <li><p className="text-xl font-extrabold text-black tabular md:text-2xl">Weekly</p><p className="mt-0.5 leading-snug">Payouts</p></li>
             </ul>
           </div>

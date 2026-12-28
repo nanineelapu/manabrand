@@ -184,30 +184,30 @@ export const homeMeta = (): MetaInput => ({
   // Mirrors the layout Google loves on brand searches — "BRAND | What we sell, What we sell...": it feeds the title
   // straight into the blue heading on the result card. Keep the brand name first so the <title> tag anchors the match.
   title: "ManaBrand | Men's & Women's Fashion, Sarees, Kurtis, Shirts, Jeans & Ethnic Wear",
-  description: `${CITY}'s own online fashion marketplace. Shop men's shirts, t-shirts, jeans and ethnic wear, women's kurtis, sarees, dresses and tops from identity-verified local sellers — 48-hour delivery, cash on delivery, 7-day exchanges and a ₹500 welcome wallet gift.`,
+  description: `${CITY}'s own online fashion marketplace. Shop men's shirts, t-shirts, jeans and ethnic wear, women's kurtis, sarees, dresses and tops from identity-verified local sellers — 24-hour delivery, cash on delivery, 7-day exchanges and a ₹500 welcome wallet gift.`,
   path: "/",
   rawTitle: true,
 });
 
 export const groupMeta = (group: "men" | "women"): MetaInput => group === "men"
-  ? { title: "Men's clothing & fashion", description: `Shop men's t-shirts, shirts, jeans, trousers and ethnic wear on ManaBrand — delivered within 48 hours in and around ${CITY}.`, path: "/men" }
-  : { title: "Women's clothing & fashion", description: `Shop women's tops, kurtis, sarees, dresses, jeans and ethnic wear on ManaBrand — delivered within 48 hours in and around ${CITY}.`, path: "/women" };
+  ? { title: "Men's clothing & fashion", description: `Shop men's t-shirts, shirts, jeans, trousers and ethnic wear on ManaBrand — delivered within 24 hours in and around ${CITY}.`, path: "/men" }
+  : { title: "Women's clothing & fashion", description: `Shop women's tops, kurtis, sarees, dresses, jeans and ethnic wear on ManaBrand — delivered within 24 hours in and around ${CITY}.`, path: "/women" };
 
 export const newMeta = (): MetaInput => ({
   title: "New arrivals — fresh fashion",
-  description: `The latest men's and women's fashion drops on ManaBrand. New arrivals from verified local sellers, delivered within 48 hours in ${CITY}.`,
+  description: `The latest men's and women's fashion drops on ManaBrand. New arrivals from verified local sellers, delivered within 24 hours in ${CITY}.`,
   path: "/new",
 });
 
 export const saleMeta = (): MetaInput => ({
   title: "Sale — up to 70% off",
-  description: `Deals on men's and women's clothing on ManaBrand. Everyday wear, ethnic wear and festive looks at discounted prices, delivered within 48 hours in ${CITY}.`,
+  description: `Deals on men's and women's clothing on ManaBrand. Everyday wear, ethnic wear and festive looks at discounted prices, delivered within 24 hours in ${CITY}.`,
   path: "/sale",
 });
 
 export const shopMeta = (): MetaInput => ({
   title: "Shop all clothing",
-  description: `Browse every product on ManaBrand — men's, women's and ethnic wear from identity-verified sellers in ${CITY}. 48-hour delivery and a ₹500 welcome wallet gift.`,
+  description: `Browse every product on ManaBrand — men's, women's and ethnic wear from identity-verified sellers in ${CITY}. 24-hour delivery and a ₹500 welcome wallet gift.`,
   path: "/shop",
 });
 
@@ -219,7 +219,7 @@ export const categoryMeta = (args: { name: string; slug: string; sub?: string; p
   const count = args.productCount ? ` (${args.productCount} styles)` : "";
   return {
     title: `${args.name}${sub}${count}`,
-    description: `${base} on ManaBrand. Identity-verified local sellers, cash on delivery and 48-hour delivery in and around ${CITY}.`,
+    description: `${base} on ManaBrand. Identity-verified local sellers, cash on delivery and 24-hour delivery in and around ${CITY}.`,
     path,
   };
 };
@@ -227,21 +227,21 @@ export const categoryMeta = (args: { name: string; slug: string; sub?: string; p
 /** Collection (a curated theme like "Wedding Edit"). */
 export const collectionMeta = (args: { name: string; slug: string; story?: string }): MetaInput => ({
   title: args.name,
-  description: args.story?.trim() ? args.story.trim().slice(0, 158) : `Browse the ${args.name} collection on ManaBrand — curated looks from verified local sellers, delivered within 48 hours.`,
+  description: args.story?.trim() ? args.story.trim().slice(0, 158) : `Browse the ${args.name} collection on ManaBrand — curated looks from verified local sellers, delivered within 24 hours.`,
   path: `/collections/${args.slug}`,
 });
 
 /** Seller storefront. */
 export const sellerMeta = (args: { name: string; slug: string; blurb?: string }): MetaInput => ({
   title: `${args.name} — fashion seller on ManaBrand`,
-  description: args.blurb?.trim() ? args.blurb.trim().slice(0, 158) : `Shop ${args.name}'s clothing on ManaBrand. Identity-verified, delivered within 48 hours in ${CITY}.`,
+  description: args.blurb?.trim() ? args.blurb.trim().slice(0, 158) : `Shop ${args.name}'s clothing on ManaBrand. Identity-verified, delivered within 24 hours in ${CITY}.`,
   path: `/sellers/${args.slug}`,
 });
 
 /** Product page — actual product facts first, brand second. */
 export const productMeta = (args: { name: string; slug: string; seoTitle?: string; seoDescription?: string; description?: string; price?: number; image?: string; sellerName?: string; categoryName?: string }): MetaInput => {
   const t = args.seoTitle?.trim() || args.name;
-  const d = args.seoDescription?.trim() || args.description?.trim() || `${args.name}${args.categoryName ? ` in ${args.categoryName}` : ""}${args.sellerName ? ` by ${args.sellerName}` : ""}. Delivered within 48 hours in ${CITY}.`;
+  const d = args.seoDescription?.trim() || args.description?.trim() || `${args.name}${args.categoryName ? ` in ${args.categoryName}` : ""}${args.sellerName ? ` by ${args.sellerName}` : ""}. Delivered within 24 hours in ${CITY}.`;
   return {
     title: t,
     description: d.slice(0, 158),

@@ -16,6 +16,16 @@ const noopStorage: Storage = {
 };
 const safeLocalStorage = () => (typeof window === "undefined" ? noopStorage : window.localStorage);
 
+/* ------------------------------------------------------- Delivery area */
+/** The area the shopper is ordering to (sets the delivery fee in the bag and at checkout). Default: Ichapuram town. */
+interface AreaState { area: string; setArea: (a: string) => void }
+export const useDeliveryArea = create<AreaState>()(
+  persist(
+    (set) => ({ area: "Ichapuram", setArea: (area) => set({ area }) }),
+    { name: "mana-area", storage: createJSONStorage(safeLocalStorage), skipHydration: true },
+  ),
+);
+
 /* ---------------------------------------------------------------- Cart */
 export interface CartLine {
   key: string; // productId|color|size

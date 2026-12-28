@@ -129,6 +129,8 @@ export interface Address {
   line1: string;
   line2?: string;
   city: string;
+  /** The delivery area chosen for this address (it sets the delivery fee); older addresses fall back to their city. */
+  area?: string;
   state: string;
   pincode: string;
   isDefault: boolean;

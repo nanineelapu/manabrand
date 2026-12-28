@@ -7,7 +7,7 @@ type Item = { icon: typeof Truck; text: string };
 const variants: Record<"customer" | "seller" | "admin", { photo: string; lead: string; hot: string; items: Item[]; quote: string; by: string; back?: { href: string; label: string } }> = {
   customer: {
     photo: "1572804013309-59a88b7e92f1", lead: "Everything you love,", hot: "one login.",
-    items: [{ icon: Truck, text: "Cash on delivery available" }, { icon: Clock, text: "Delivery within 48 hours" }, { icon: BadgeCheck, text: "Verified local sellers" }],
+    items: [{ icon: Truck, text: "Cash on delivery available" }, { icon: Clock, text: "Delivery within 24 hours" }, { icon: BadgeCheck, text: "Verified local sellers" }],
     quote: "“Arrived within two days, exactly as shown. Delivery was super quick.”", by: "A ManaBrand shopper, Ichapuram", back: { href: "/", label: "Back to store" },
   },
   seller: {

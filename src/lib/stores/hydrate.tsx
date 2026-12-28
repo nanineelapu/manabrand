@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useCart, useRecentSearches, useWishlist } from "./index";
+import { useCart, useDeliveryArea, useRecentSearches, useWishlist } from "./index";
 
 /** Rehydrates persisted stores after mount so SSR markup and first client render match. */
 export function StoreHydrator() {
@@ -9,6 +9,7 @@ export function StoreHydrator() {
     useCart.persist.rehydrate();
     useWishlist.persist.rehydrate();
     useRecentSearches.persist.rehydrate();
+    useDeliveryArea.persist.rehydrate();
   }, []);
   return null;
 }

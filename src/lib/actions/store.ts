@@ -13,14 +13,14 @@ import { clampStr, demoResult, fail, guarded, isUuid, live, type Result } from "
 
 /* ================================================================= orders */
 export interface CartLineInput { productId: string; color: string; size: string; qty: number }
-export interface AddressInput { name: string; phone: string; line1: string; line2?: string; city: string; state: string; pincode: string }
+export interface AddressInput { name: string; phone: string; line1: string; line2?: string; city: string; /** the delivery area (sets the fee) */ area?: string; state: string; pincode: string }
 
 /**
  * Places the order inside ONE database transaction (place_order): prices, stock, coupon and shipping are all
  * decided by the database. The browser only says WHAT it wants, never how much it costs.
  */
 export async function placeOrder(input: {
-  lines: CartLineInput[]; address: AddressInput; method: "upi" | "card" | "cod" | "netbanking"; coupon?: string | null; express?: boolean; wallet?: number;
+  lines: CartLineInput[]; address: AddressInput; method: "upi" | "card" | "cod" | "netbanking"; coupon?: string | null; wallet?: number;
 }): Promise<Result<{ orderId: string; number: string; total: number; paymentStatus: "paid" | "pending" }>> {
   return guarded(["customer"], async () => {
     const supabase = await createClient();
@@ -30,7 +30,7 @@ export async function placeOrder(input: {
     if (!phone) return { ok: false, error: "Enter a valid delivery phone number." };
     if (!inServiceArea(String(input.address.pincode ?? ""))) return { ok: false, error: OUT_OF_AREA };
     const walletAsk = Math.max(0, Math.floor(Number(input.wallet) || 0));   // how much of the wallet to spend (the database caps it at the balance and the order total)
-    const args = { p_items: items, p_address: { ...input.address, phone }, p_payment_method: input.method, p_coupon: input.coupon ?? null, p_express: Boolean(input.express) };
+    const args = { p_items: items, p_address: { ...input.address, area: clampStr(input.address.area, 60), phone }, p_payment_method: input.method, p_coupon: input.coupon ?? null, p_express: false };
 
     // One database transaction: the order AND the wallet spend (place_order_wallet caps it by balance, tier and total).
     const { data, error } = walletAsk > 0
@@ -106,7 +106,7 @@ export async function saveAddress(input: AddressInput & { id?: string; label: "H
     if (!phone) return { ok: false, error: "Enter a valid 10-digit mobile number." };
     if (!inServiceArea(input.pincode)) return { ok: false, error: OUT_OF_AREA };
     const row = { user_id: actor.id, label: input.label, name: clampStr(input.name, 80), phone, line1: clampStr(input.line1, 160), line2: clampStr(input.line2, 160) || null,
-      city: clampStr(input.city, 60), state: AREA.state, pincode: input.pincode, is_default: input.isDefault };
+      city: clampStr(input.city, 60), area: clampStr(input.area, 60) || null, state: AREA.state, pincode: input.pincode, is_default: input.isDefault };
     if (!row.name || !row.line1 || !row.city) return { ok: false, error: "Please complete the address." };
     const supabase = await createClient();
 

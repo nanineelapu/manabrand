@@ -3,6 +3,7 @@
 import { createContext, useContext, useMemo } from "react";
 import type { ProductColor, PhotoKind } from "@/types";
 import { useCart } from "@/lib/stores";
+import type { ShippingConfig } from "@/lib/delivery";
 
 /** Slim product shape shipped to the client for cart, wishlist, search. */
 export interface ProductLite {
@@ -12,11 +13,11 @@ export interface ProductLite {
 }
 export interface CouponLite { code: string; description: string; type: "percent" | "flat" | "shipping"; value: number; minOrder: number; maxDiscount?: number }
 
-interface Ctx { products: ProductLite[]; byId: Map<string, ProductLite>; coupons: CouponLite[] }
+interface Ctx { products: ProductLite[]; byId: Map<string, ProductLite>; coupons: CouponLite[]; shipping: ShippingConfig }
 const StoreDataCtx = createContext<Ctx | null>(null);
 
-export function StoreDataProvider({ products, coupons, children }: { products: ProductLite[]; coupons: CouponLite[]; children: React.ReactNode }) {
-  const value = useMemo(() => ({ products, coupons, byId: new Map(products.map((p) => [p.id, p])) }), [products, coupons]);
+export function StoreDataProvider({ products, coupons, shipping, children }: { products: ProductLite[]; coupons: CouponLite[]; shipping: ShippingConfig; children: React.ReactNode }) {
+  const value = useMemo(() => ({ products, coupons, shipping, byId: new Map(products.map((p) => [p.id, p])) }), [products, coupons, shipping]);
   return <StoreDataCtx.Provider value={value}>{children}</StoreDataCtx.Provider>;
 }
 

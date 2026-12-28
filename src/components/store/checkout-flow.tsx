@@ -4,7 +4,7 @@ import { walletToUse } from "@/lib/wallet";
 import { payWithRazorpay } from "@/lib/payments/client";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Banknote, Building2, Check, ChevronDown, CreditCard, Lock, MapPin, Plus, ShoppingBag, Smartphone, Trash2, Truck } from "lucide-react";
 import { ProductImage } from "@/components/brand/product-image";
 import { Stepper } from "@/components/shared/blocks";
@@ -12,7 +12,8 @@ import { Button } from "@/components/ui/button";
 import { EmptyState, Skeleton } from "@/components/ui/display";
 import { Field, Input, QuantityStepper, Radio, Select } from "@/components/ui/form";
 import { Sheet } from "@/components/ui/sheet";
-import { COD_FEE, stockIssue } from "@/lib/cart";
+import { stockIssue } from "@/lib/cart";
+import { DELIVERY_PROMISE, areaOfAddress } from "@/lib/delivery";
 import { variantName } from "@/lib/variant";
 import { toast } from "@/lib/stores";
 import { abandonPayment, placeOrder, saveAddress } from "@/lib/actions/store";
@@ -20,6 +21,7 @@ import { useMounted } from "@/lib/stores/hydrate";
 import { cn, formatINR } from "@/lib/utils";
 import type { Address } from "@/types";
 import { AddressForm } from "./address-form";
+import { useDelivery } from "./delivery-area";
 import { BuyNowScope, useLinesSource } from "./checkout-lines";
 import { startRouteProgress } from "@/components/ui/route-progress";
 import { CouponBox, PriceBreakdown, useCartPricing } from "./price-breakdown";
@@ -44,6 +46,7 @@ function CheckoutSteps({ addresses: initial, onlinePayments = true, gateway = fa
   const router = useRouter();
   const mounted = useMounted();
   const cart = useCartPricing();
+  const { shipping, area: deliveryArea, setArea, codFee: codSetting } = useDelivery();
   const { clear, setQty, remove, coupon: couponCode } = useLinesSource();
 
   const [step, setStep] = useState(SUMMARY);
@@ -59,12 +62,17 @@ function CheckoutSteps({ addresses: initial, onlinePayments = true, gateway = fa
 
   // the money: wallet tier follows the value of the items (after coupons); the cash-on-delivery fee only counts once you are choosing how to pay
   const itemsValue = Math.max(0, cart.subtotal - cart.discount);
-  const codFee = step === PAYMENT && pay === "cod" ? COD_FEE : 0;
+  const codFee = step === PAYMENT && pay === "cod" ? codSetting : 0;
   const beforeWallet = cart.total + codFee;
   const canUseWallet = walletToUse(walletBalance, itemsValue, beforeWallet);
   const walletUse = useWallet ? canUseWallet : 0;
   const finalTotal = Math.max(0, beforeWallet - walletUse);
   const blocked = cart.lines.some((l) => stockIssue(l)?.blocking);
+
+  // the address decides the area, and the area decides the delivery fee: keep them in step as the shopper picks an address
+  const chosen = addrs.find((a) => a.id === addrId);
+  const chosenArea = chosen ? areaOfAddress(shipping, chosen) : null;
+  useEffect(() => { if (chosenArea) setArea(chosenArea); }, [chosenArea, setArea]);
 
   if (!mounted) return <div className="container-page space-y-4 py-8"><Skeleton className="h-8 w-48" /><Skeleton className="h-40" /><Skeleton className="h-40" /></div>;
   if (cart.count === 0) {
@@ -101,8 +109,8 @@ function CheckoutSteps({ addresses: initial, onlinePayments = true, gateway = fa
     startRouteProgress();
     const res = await placeOrder({
       lines: cart.lines.map((l) => ({ productId: l.productId, color: l.color, size: l.size, qty: l.qty })),
-      address: { name: addr.name, phone: addr.phone, line1: addr.line1, line2: addr.line2, city: addr.city, state: addr.state, pincode: addr.pincode },
-      method: pay, coupon: couponCode, express: false, wallet: walletUse,
+      address: { name: addr.name, phone: addr.phone, line1: addr.line1, line2: addr.line2, city: addr.city, area: areaOfAddress(shipping, addr), state: addr.state, pincode: addr.pincode },
+      method: pay, coupon: couponCode, wallet: walletUse,
     });
     let number: string, total: number;
     if (res.ok) {
@@ -138,7 +146,7 @@ function CheckoutSteps({ addresses: initial, onlinePayments = true, gateway = fa
       if (/left|stock|sold out|available|coupon/i.test(res.error)) setStep(SUMMARY);   // something about the items changed — show them again
       toast.error(res.error); return;
     }
-    try { sessionStorage.setItem("mana-last-order", JSON.stringify({ number, total, count: cart.count, pay, express: false, city: addr.city, name: addr.name, items: cart.lines.slice(0, 4).map((l) => ({ s: l.product.photo, c: l.colorHex, n: variantName(l.product, l.color) })) })); } catch { /* private mode */ }
+    try { sessionStorage.setItem("mana-last-order", JSON.stringify({ number, total, count: cart.count, pay, city: addr.city, name: addr.name, items: cart.lines.slice(0, 4).map((l) => ({ s: l.product.photo, c: l.colorHex, n: variantName(l.product, l.color) })) })); } catch { /* private mode */ }
     clear(); toast.success("Order placed!");
     router.replace(`/order-confirmed/${number}`);
   };
@@ -161,7 +169,7 @@ function CheckoutSteps({ addresses: initial, onlinePayments = true, gateway = fa
     { id: "upi", label: "UPI", sub: "GPay, PhonePe, Paytm & more", icon: <Smartphone className="size-5" /> },
     { id: "card", label: "Credit / Debit card", sub: "Visa, Mastercard, RuPay", icon: <CreditCard className="size-5" /> },
     { id: "netbanking", label: "Net banking", sub: "All major banks", icon: <Building2 className="size-5" /> },
-    { id: "cod", label: "Cash on delivery", sub: `₹${COD_FEE} handling fee`, icon: <Banknote className="size-5" /> },
+    { id: "cod", label: "Cash on delivery", sub: codSetting > 0 ? `₹${codSetting} handling fee` : "Pay when your order arrives", icon: <Banknote className="size-5" /> },
   ];
 
   const mobileAction = step === SUMMARY
@@ -230,7 +238,7 @@ function CheckoutSteps({ addresses: initial, onlinePayments = true, gateway = fa
               <div className="rounded-2xl bg-bg-subtle p-4">
                 <h3 className="mb-3 text-sm font-semibold">Price details</h3>
                 <PriceBreakdown wallet={walletUse} />
-                <p className="mt-3 text-xs text-muted">Cash on delivery adds a ₹{COD_FEE} handling fee — you will see it when you choose how to pay.</p>
+                {codSetting > 0 && <p className="mt-3 text-xs text-muted">Cash on delivery adds a ₹{codSetting} handling fee — you will see it when you choose how to pay.</p>}
               </div>
 
               <Button size="lg" full disabled={blocked} onClick={toAddress} className="hidden rounded-full lg:inline-flex">{blocked ? "Fix the items marked in red" : "Continue to address"}</Button>
@@ -238,7 +246,7 @@ function CheckoutSteps({ addresses: initial, onlinePayments = true, gateway = fa
           ))}
 
           {/* 2 · ADDRESS & DELIVERY */}
-          {panel(ADDRESS, "Address & delivery", addr && <>{addr.name}, {addr.line1}, {addr.city} {addr.pincode} · within 48 hours</>, (
+          {panel(ADDRESS, "Address & delivery", addr && <>{addr.name}, {addr.line1}, {addr.city} {addr.pincode} · {DELIVERY_PROMISE}</>, (
             <div className="space-y-3">
               {addrs.length === 0 && <p className="rounded-2xl bg-bg-subtle px-4 py-3 text-[13px] text-muted">You have no saved address yet — add where we should deliver.</p>}
               {addrs.map((a) => (
@@ -251,7 +259,7 @@ function CheckoutSteps({ addresses: initial, onlinePayments = true, gateway = fa
               <button onClick={() => setAdding(true)} className="flex h-12 w-full items-center justify-center gap-2 rounded-full border border-dashed border-line-strong text-sm font-medium hover:bg-bg-subtle"><Plus className="size-4" /> Add a new address</button>
 
               <div className="flex items-center justify-between gap-3 rounded-2xl border border-line-strong bg-card p-3.5">
-                <div><span className="flex items-center gap-2 text-sm font-semibold"><Truck className="size-4" /> Delivery within 48 hours</span><p className="mt-0.5 text-[13px] text-muted">Your order arrives within 48 hours of being placed</p></div>
+                <div><span className="flex items-center gap-2 text-sm font-semibold"><Truck className="size-4" /> Delivery to {deliveryArea} · {DELIVERY_PROMISE}</span><p className="mt-0.5 text-[13px] text-muted">Delivery within 24 hours of your order. The charge depends on your area — it changes if you pick an address in another area.</p></div>
                 <span className="text-sm font-semibold text-success">{cart.shipping === 0 ? "Free" : formatINR(cart.shipping)}</span>
               </div>
               <Button size="lg" full disabled={!addr} onClick={toPayment} className="hidden rounded-full lg:inline-flex">Continue to payment</Button>

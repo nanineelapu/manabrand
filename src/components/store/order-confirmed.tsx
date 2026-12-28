@@ -8,7 +8,7 @@ import { askAboutOrder } from "@/lib/whatsapp";
 import { formatINR } from "@/lib/utils";
 import type { PhotoKind } from "@/types";
 
-interface Saved { number: string; total: number; count: number; pay: string; express: boolean; city?: string; name?: string; items: { s: PhotoKind; c: string; n: string }[] }
+interface Saved { number: string; total: number; count: number; pay: string; city?: string; name?: string; items: { s: PhotoKind; c: string; n: string }[] }
 const payLabel: Record<string, string> = { upi: "UPI", card: "Card", cod: "Cash on delivery", netbanking: "Net banking" };
 
 export function OrderConfirmed({ number }: { number: string }) {
@@ -42,7 +42,7 @@ export function OrderConfirmed({ number }: { number: string }) {
           ))}
         </ol>
         <dl className="mt-6 grid grid-cols-2 gap-y-4 border-t border-line pt-5 text-sm">
-          <div><dt className="text-xs text-muted">Estimated delivery</dt><dd className="font-semibold">Within 48 hours</dd></div>
+          <div><dt className="text-xs text-muted">Estimated delivery</dt><dd className="font-semibold">Within 24 hours</dd></div>
           <div><dt className="text-xs text-muted">Amount</dt><dd className="font-semibold tabular">{saved ? formatINR(saved.total) : "—"}</dd></div>
           <div><dt className="text-xs text-muted">Payment</dt><dd className="font-semibold">{saved ? payLabel[saved.pay] : "—"}</dd></div>
           <div><dt className="text-xs text-muted">Shipping to</dt><dd className="font-semibold">{saved?.city ?? "Your saved address"}</dd></div>

@@ -11,19 +11,20 @@ import { ShopperSync } from "@/components/store/shopper-sync";
 import { CartGuard } from "@/components/store/cart-guard";
 import { DeferredOverlays } from "@/components/store/deferred-overlays";
 import { Toaster } from "@/components/ui/toaster";
-import { getPublicCoupons, getCategories, getSubcategoryMap, getTrendingSearches, getStoreProductsLite } from "@/lib/data";
+import { getPublicCoupons, getCategories, getShippingConfig, getSubcategoryMap, getTrendingSearches, getStoreProductsLite } from "@/lib/data";
 import { groupOf } from "@/lib/fashion";
 
 /** Public pages are cached and refreshed in the background every minute; admin edits refresh them at once (see clearDataCache). */
 export const revalidate = 60;
 
 export default async function StoreLayout({ children }: LayoutProps<"/">) {
-  const [categories, trending, coupons, subs, lite, [site, navContent]] = await Promise.all([
+  const [categories, trending, coupons, subs, lite, shipping, [site, navContent]] = await Promise.all([
     getCategories(),
     getTrendingSearches(),
     getPublicCoupons(),
     getSubcategoryMap(),
     getStoreProductsLite(),
+    getShippingConfig(),
     Promise.all([getSiteContent(), getNavContent()]),
   ]);
   // the menu only lists Men / Women categories and sub-categories that have at least one live product
@@ -45,7 +46,7 @@ export default async function StoreLayout({ children }: LayoutProps<"/">) {
 
   return (
     <div data-surface="store" className="flex min-h-dvh flex-col overflow-x-clip bg-bg text-fg">
-      <StoreDataProvider products={lite} coupons={couponLite}>
+      <StoreDataProvider products={lite} coupons={couponLite} shipping={shipping}>
         <RouteProgress />
         <RegisterServiceWorker />
         <Preloader />

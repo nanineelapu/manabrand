@@ -15,23 +15,23 @@ import { JsonLd, breadcrumbJsonLd, pageMeta } from "@/lib/seo";
 const LANDING = {
   "fashion-stores-ichapuram": {
     title: "Fashion stores in Ichapuram",
-    desc: `Online fashion shopping for ${AREA.town} and the towns around it. 48-hour delivery, cash on delivery, and local sellers you can trust.`,
+    desc: `Online fashion shopping for ${AREA.town} and the towns around it. 24-hour delivery, cash on delivery, and local sellers you can trust.`,
     h1: "Fashion stores in Ichapuram — now online",
-    lead: `${AREA.town} shoppers have more choice than ever. ManaBrand gives you a single online store built for ${AREA.town}, ${AREA.district} district, that carries men's, women's and ethnic wear from identity-verified local sellers. Every order is delivered within 48 hours to your door.`,
+    lead: `${AREA.town} shoppers have more choice than ever. ManaBrand gives you a single online store built for ${AREA.town}, ${AREA.district} district, that carries men's, women's and ethnic wear from identity-verified local sellers. Every order is delivered within 24 hours to your door.`,
     rail: {},
     category: { label: "Shop all clothing", href: "/shop" },
   },
   "online-clothing-srikakulam": {
     title: "Online clothing in Srikakulam district",
-    desc: `Shop online clothing in Srikakulam district. ManaBrand ships every order to your door within 48 hours, cash on delivery available.`,
+    desc: `Shop online clothing in Srikakulam district. ManaBrand ships every order to your door within 24 hours, cash on delivery available.`,
     h1: "Online clothing in Srikakulam district",
-    lead: `Looking for clothes online in Srikakulam district (pincode area 532xxx)? ManaBrand is your local online marketplace. We serve ${AREA.town}, Sompeta, Kaviti, Kanchili, Palasa, Mandasa, Tekkali and the villages between — all in Srikakulam district. Browse men's, women's and ethnic wear and get it delivered inside 48 hours.`,
+    lead: `Looking for clothes online in Srikakulam district (pincode area 532xxx)? ManaBrand is your local online marketplace. We serve ${AREA.town}, Sompeta, Kaviti, Kanchili, Palasa, Mandasa, Tekkali and the villages between — all in Srikakulam district. Browse men's, women's and ethnic wear and get it delivered inside 24 hours.`,
     rail: {},
     category: { label: "Browse categories", href: "/shop" },
   },
   "saree-shop-ichapuram": {
     title: "Saree shop near me in Ichapuram",
-    desc: `Shop sarees online in ${AREA.town}. Handwoven, cotton and party sarees from identity-verified local sellers, delivered within 48 hours.`,
+    desc: `Shop sarees online in ${AREA.town}. Handwoven, cotton and party sarees from identity-verified local sellers, delivered within 24 hours.`,
     h1: "Saree shop — online, delivered in Ichapuram",
     lead: `A real saree shop in ${AREA.town} online. ManaBrand's saree collection covers cotton for daily wear, handwoven for occasions, and party sarees for weddings and festivals — all from identity-verified local sellers. Returns are exchanged within 7 days if the piece isn't right.`,
     rail: { category: "women-sarees" },
@@ -39,25 +39,25 @@ const LANDING = {
   },
   "mens-shirts-srikakulam": {
     title: "Men's shirts & t-shirts in Srikakulam",
-    desc: `Shop men's shirts and t-shirts online in ${AREA.district} district. Formal, casual and oversized fits, delivered within 48 hours.`,
+    desc: `Shop men's shirts and t-shirts online in ${AREA.district} district. Formal, casual and oversized fits, delivered within 24 hours.`,
     h1: "Men's shirts & t-shirts in Srikakulam",
-    lead: `Men's shirts and t-shirts on ManaBrand cover everyday cotton, workday formals, oversized tees and printed classics. Every piece is from a local seller we have identity-checked, every order is delivered inside 48 hours across ${AREA.district} district, and cash on delivery is always on.`,
+    lead: `Men's shirts and t-shirts on ManaBrand cover everyday cotton, workday formals, oversized tees and printed classics. Every piece is from a local seller we have identity-checked, every order is delivered inside 24 hours across ${AREA.district} district, and cash on delivery is always on.`,
     rail: { group: "men" as const },
     category: { label: "Shop men's clothing", href: "/men" },
   },
   "womens-dresses-ichapuram": {
     title: "Women's dresses online in Ichapuram",
-    desc: `Shop women's dresses, kurtis and tops online in ${AREA.town}. Delivered within 48 hours, cash on delivery, 7-day exchanges.`,
+    desc: `Shop women's dresses, kurtis and tops online in ${AREA.town}. Delivered within 24 hours, cash on delivery, 7-day exchanges.`,
     h1: "Women's dresses online in Ichapuram",
-    lead: `Women's dresses and kurtis for ${AREA.town} shoppers. Western and ethnic, everyday and occasion — ManaBrand lists them all from identity-verified local sellers. Delivery takes 48 hours to any address in Ichapuram and the surrounding villages, and exchanges are free within 7 days if the fit is off.`,
+    lead: `Women's dresses and kurtis for ${AREA.town} shoppers. Western and ethnic, everyday and occasion — ManaBrand lists them all from identity-verified local sellers. Delivery takes 24 hours to any address in Ichapuram and the surrounding villages, and exchanges are free within 7 days if the fit is off.`,
     rail: { group: "women" as const },
     category: { label: "Shop women's clothing", href: "/women" },
   },
   "mens-jeans-delivery-srikakulam": {
-    title: "Men's jeans with 48-hour delivery in Srikakulam",
-    desc: `Shop men's jeans online in Srikakulam district. Slim, straight and relaxed fits, delivered within 48 hours. Cash on delivery available.`,
-    h1: "Men's jeans — 48-hour delivery in Srikakulam",
-    lead: `Jeans for men on ManaBrand come in slim, straight and relaxed fits from local sellers. Delivery to any address in ${AREA.district} district takes 48 hours. Prefer to pay later? Cash on delivery works on every order. Exchanges are free within 7 days for a different size or colour.`,
+    title: "Men's jeans with 24-hour delivery in Srikakulam",
+    desc: `Shop men's jeans online in Srikakulam district. Slim, straight and relaxed fits, delivered within 24 hours. Cash on delivery available.`,
+    h1: "Men's jeans — 24-hour delivery in Srikakulam",
+    lead: `Jeans for men on ManaBrand come in slim, straight and relaxed fits from local sellers. Delivery to any address in ${AREA.district} district takes 24 hours. Prefer to pay later? Cash on delivery works on every order. Exchanges are free within 7 days for a different size or colour.`,
     rail: { category: "men-jeans" },
     category: { label: "Shop men's jeans", href: "/category/men-jeans" },
   },
@@ -104,7 +104,7 @@ export default async function LocalLandingPage({ params }: Params) {
       {/* three honest promises — mirror the Why section but in prose for Google */}
       <section className="mt-10 grid gap-4 md:grid-cols-3 md:gap-5">
         {[
-          { icon: Truck, title: "Delivered in 48 hours", text: `Every order to any address in ${AREA.town} and the surrounding villages lands within 48 hours.` },
+          { icon: Truck, title: "Delivered in 24 hours", text: `Every order to any address in ${AREA.town} and the surrounding villages lands within 24 hours.` },
           { icon: Wallet, title: "₹500 welcome in your wallet", text: "New customers get ₹500 added to their ManaBrand Wallet to use on orders above ₹999." },
           { icon: ShoppingBag, title: "7-day exchanges, no questions", text: "If the fit is off or the colour is wrong, we collect the item from your door and bring the replacement." },
         ].map((c) => (

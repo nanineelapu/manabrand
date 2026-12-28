@@ -8,7 +8,7 @@ import { formatNumber } from "@/lib/utils";
 
 export const metadata = pageMeta({
   title: "Our Sellers — Identity-Verified Local Fashion Makers",
-  description: `Every seller on ManaBrand is identity-verified. Shop clothes from local makers across ${AREA.town} and ${AREA.district} district with 48-hour delivery and 7-day exchanges.`,
+  description: `Every seller on ManaBrand is identity-verified. Shop clothes from local makers across ${AREA.town} and ${AREA.district} district with 24-hour delivery and 7-day exchanges.`,
   path: "/sellers",
 });
 

@@ -10,6 +10,7 @@ import { lockoutStatus, recordAttempt, clientIp } from "@/lib/auth/throttle";
 import { DEFAULT_PERMISSIONS, mergePermissions } from "@/lib/permissions";
 import { sendEmail, SUPPORT_EMAIL } from "@/lib/email/send";
 import { adminMessageEmail } from "@/lib/email/templates";
+import { normalizeShipping } from "@/lib/delivery";
 import { siteUrl } from "@/lib/supabase/env";
 import { notifyRestock, notifyReturnStatus, notifySellerApplied, notifySellerDecision, notifyOrderStatus } from "@/lib/email/notify";
 import type { SellerPermissions } from "@/types";
@@ -526,6 +527,7 @@ export async function setPayoutStatus(id: string, status: "scheduled" | "process
 export async function saveSetting(key: "shipping" | "payments" | "commission" | "business" | "dealbox", value: Record<string, unknown>): Promise<Result> {
   return guarded(["admin"], async () => {
     if (key === "dealbox") value = normalizeDealBox(value as never) as unknown as Record<string, unknown>;
+    if (key === "shipping") value = normalizeShipping(value) as unknown as Record<string, unknown>;   // clean names, clamp fees, drop duplicates
     const { error } = await (await createClient()).from("settings").upsert({ key, value }, { onConflict: "key" });
     if (error) throw new Error(error.message);
     // /account/* also reads the dealbox config (deal-box page + dashboard chip).

@@ -3,7 +3,9 @@
 import { useState } from "react";
 import { Panel } from "@/components/shared/blocks";
 import { Button } from "@/components/ui/button";
-import { Field, Input, Switch } from "@/components/ui/form";
+import { Field, Input, Select, Switch } from "@/components/ui/form";
+import { Plus, Trash2 } from "lucide-react";
+import { DELIVERY_PROMISE, ZONES, type DeliveryZone } from "@/lib/delivery";
 import { Tabs } from "@/components/ui/tabs";
 import { saveSetting } from "@/lib/actions/manage";
 import { useAct } from "@/lib/actions/use-act";
@@ -19,7 +21,17 @@ export function SettingsView({ initial }: { initial: SettingsData }) {
   const [tab, setTab] = useState("general");
   const [g, setG] = useState({ name: initial.business.name, email: initial.business.supportEmail, phone: initial.business.supportPhone, gstin: initial.business.gstin ?? "" });
   const [pay, setPay] = useState({ upi: true, card: true, netbanking: true, cod: true, wallet: false, ...initial.payments });
-  const [ship, setShip] = useState({ free: String(initial.shipping.freeAbove), fee: String(initial.shipping.standardFee), codFee: String(initial.shipping.codFee), express: String(initial.shipping.expressFee) });
+  const [areas, setAreas] = useState(() => initial.shipping.areas.map((a) => ({ name: a.name, zone: a.zone as DeliveryZone, fee: String(a.fee) })));
+  const [other, setOther] = useState({ otherFee: String(initial.shipping.otherFee), codFee: String(initial.shipping.codFee) });
+  const setArea = (i: number, patch: Partial<{ name: string; zone: DeliveryZone; fee: string }>) => setAreas((l) => l.map((a, j) => (j === i ? { ...a, ...patch } : a)));
+  const saveShipping = (e: React.FormEvent) => {
+    e.preventDefault();
+    const names = areas.map((a) => a.name.trim().toLowerCase());
+    if (areas.some((a) => !a.name.trim() || a.fee === "")) { setErr((x) => ({ ...x, ship: "Every area needs a name and a delivery fee" })); return; }
+    if (new Set(names).size !== names.length) { setErr((x) => ({ ...x, ship: "Two areas have the same name" })); return; }
+    setErr((x) => ({ ...x, ship: "" }));
+    act(() => saveSetting("shipping", { areas: areas.map((a) => ({ name: a.name.trim(), zone: a.zone, fee: Number(a.fee) })), otherFee: Number(other.otherFee || 0), codFee: Number(other.codFee || 0) }), { success: "Delivery areas updated", refresh: false });
+  };
   const [commission, setCommission] = useState({
     default: String(initial.commission.default),
     women: String(initial.commission.women ?? 12),
@@ -58,13 +70,39 @@ export function SettingsView({ initial }: { initial: SettingsData }) {
       )}
 
       {tab === "shipping" && (
-        <Panel title="Shipping rules"><form className="grid max-w-2xl gap-4 sm:grid-cols-2" onSubmit={(e) => { e.preventDefault(); act(() => saveSetting("shipping", { freeAbove: Number(ship.free), standardFee: Number(ship.fee), expressFee: Number(ship.express), codFee: Number(ship.codFee) }), { success: "Shipping rules updated", refresh: false }); }}>
-          <Field label="Free shipping above (₹)" htmlFor="h1" hint="Set very high (9999999) to never offer free delivery."><Input id="h1" inputMode="numeric" value={ship.free} onChange={(e) => setShip({ ...ship, free: e.target.value.replace(/\D/g, "") })} /></Field>
-          <Field label="Standard shipping fee (₹)" htmlFor="h2"><Input id="h2" inputMode="numeric" value={ship.fee} onChange={(e) => setShip({ ...ship, fee: e.target.value.replace(/\D/g, "") })} /></Field>
-          <Field label="Express delivery fee (₹)" htmlFor="h3"><Input id="h3" inputMode="numeric" value={ship.express} onChange={(e) => setShip({ ...ship, express: e.target.value.replace(/\D/g, "") })} /></Field>
-          <Field label="COD handling fee (₹)" htmlFor="h4"><Input id="h4" inputMode="numeric" value={ship.codFee} onChange={(e) => setShip({ ...ship, codFee: e.target.value.replace(/\D/g, "") })} /></Field>
-          <div className="sm:col-span-2"><Button type="submit">Save rules</Button></div>
-        </form></Panel>
+        <Panel title="Delivery areas">
+          <form className="max-w-3xl space-y-5" onSubmit={saveShipping}>
+            <p className="text-sm text-muted">Every order is delivered {DELIVERY_PROMISE}. The delivery charge depends on the area the customer picks in their address — Ichapuram town, a nearby village, or another town. The charge is added at checkout and decided on the server, so it can’t be changed from the browser.</p>
+            {ZONES.map((z) => {
+              const rows = areas.map((a, i) => ({ a, i })).filter(({ a }) => a.zone === z.zone);
+              return (
+                <div key={z.zone}>
+                  <div className="mb-2 flex items-end justify-between gap-3">
+                    <div><p className="text-sm font-semibold">{z.label}</p><p className="text-xs text-muted">{z.hint}</p></div>
+                    <Button type="button" variant="outline" size="sm" onClick={() => setAreas((l) => [...l, { name: "", zone: z.zone, fee: z.zone === "town" ? "29" : z.zone === "village" ? "49" : "79" }])}><Plus className="size-4" /> Add</Button>
+                  </div>
+                  {rows.length === 0 && <p className="rounded-xl bg-bg-subtle px-3 py-2.5 text-xs text-muted">No areas here yet.</p>}
+                  <ul className="space-y-2">
+                    {rows.map(({ a, i }) => (
+                      <li key={i} className="grid grid-cols-[1fr_110px_auto] items-center gap-2 sm:grid-cols-[1fr_150px_110px_auto]">
+                        <Input aria-label="Area name" placeholder="Area / village name" value={a.name} onChange={(e) => setArea(i, { name: e.target.value })} />
+                        <Select aria-label="Group" className="hidden sm:block" value={a.zone} onChange={(e) => setArea(i, { zone: e.target.value as DeliveryZone })}>{ZONES.map((o) => <option key={o.zone} value={o.zone}>{o.label}</option>)}</Select>
+                        <Input aria-label="Delivery fee (₹)" inputMode="numeric" leading="₹" value={a.fee} onChange={(e) => setArea(i, { fee: e.target.value.replace(/\D/g, "").slice(0, 4) })} />
+                        <button type="button" aria-label={`Remove ${a.name || "area"}`} onClick={() => setAreas((l) => l.filter((_, j) => j !== i))} className="grid size-10 place-items-center rounded-full text-muted hover:bg-danger-bg hover:text-danger"><Trash2 className="size-4" /></button>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              );
+            })}
+            <div className="grid gap-4 border-t border-line pt-5 sm:grid-cols-2">
+              <Field label="Any other place (₹)" htmlFor="h2" hint="Charged when a customer types a village that is not in the list above."><Input id="h2" inputMode="numeric" value={other.otherFee} onChange={(e) => setOther({ ...other, otherFee: e.target.value.replace(/\D/g, "").slice(0, 4) })} /></Field>
+              <Field label="Cash on delivery fee (₹)" htmlFor="h4" hint="0 = no extra charge for cash on delivery."><Input id="h4" inputMode="numeric" value={other.codFee} onChange={(e) => setOther({ ...other, codFee: e.target.value.replace(/\D/g, "").slice(0, 4) })} /></Field>
+            </div>
+            {err.ship && <p role="alert" className="text-sm font-medium text-danger">{err.ship}</p>}
+            <Button type="submit">Save delivery areas</Button>
+          </form>
+        </Panel>
       )}
 
       {tab === "commission" && (

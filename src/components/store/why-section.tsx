@@ -4,7 +4,7 @@ import type { WhyCard } from "@/lib/cms/types";
 
 const FALLBACK_CARDS = [
   { n: "001", icon: ShieldCheck, label: "KYC-verified local makers", title: ["Verified", "Sellers"], text: "Every maker is identity-checked and quality-reviewed before they list a single product — real people, real stock." },
-  { n: "002", icon: Clock, label: "Delivered within 48 hours", title: ["Lightning", "Delivery"], text: "Orders are packed and delivered within 48 hours, with live tracking from the moment you order." },
+  { n: "002", icon: Clock, label: "Delivered within 24 hours", title: ["Lightning", "Delivery"], text: "Orders are packed and delivered within 24 hours, with live tracking from the moment you order." },
   { n: "003", icon: Truck, label: "Pay at your door", title: ["Cash on", "Delivery"], text: "Prefer to pay when your order arrives? Cash on delivery is available on every order." },
 ] as const;
 

@@ -1,11 +1,11 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Truck, Wallet } from "lucide-react";
+import { Wallet } from "lucide-react";
 import { getProductPricingContext } from "@/lib/actions/store";
 import { MIN_WALLET_ORDER, walletToUse } from "@/lib/wallet";
-import { AREA } from "@/lib/locale";
 import { formatINR } from "@/lib/utils";
+import { DeliveryLine } from "./delivery-area";
 import { type CouponLite, useStoreData } from "./store-data";
 
 /**
@@ -40,10 +40,8 @@ export function PricePerks({ productId, price }: { productId: string; price: num
 
   return (
     <div className="mt-2.5 space-y-1.5">
-      {/* delivery line — plain text, not a loud pill */}
-      <p className="flex items-center gap-1.5 text-[13px] font-semibold text-fg">
-        <Truck className="size-4 shrink-0" /> Super fast delivery · {AREA.town}
-      </p>
+      {/* delivery line — the fee depends on the area; "Change" opens the area picker */}
+      <DeliveryLine />
 
       {/* the final price after every offer that applies — always shown, so shoppers see what they'll actually pay */}
       <p className="flex items-center gap-1.5 text-[13px] font-bold text-success">

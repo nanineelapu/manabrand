@@ -21,7 +21,7 @@ export default async function SellerHome() {
   const weekly = [0, 1, 2, 3].map((i) => last28.slice(i * 7, i * 7 + 7).reduce((a, b) => a + b, 0));
   const weekLabels = ["Wk 1", "Wk 2", "Wk 3", "Wk 4"];
   const shippedOrders = orders.filter((o) => o.timeline.some((e) => e.status === "shipped"));
-  const onTime = shippedOrders.filter((o) => { const placed = o.timeline.find((e) => e.status === "placed")?.at ?? o.createdAt; const shipped = o.timeline.find((e) => e.status === "shipped")!.at; return +new Date(shipped) - +new Date(placed) <= 48 * 3600e3; }).length;
+  const onTime = shippedOrders.filter((o) => { const placed = o.timeline.find((e) => e.status === "placed")?.at ?? o.createdAt; const shipped = o.timeline.find((e) => e.status === "shipped")!.at; return +new Date(shipped) - +new Date(placed) <= 24 * 3600e3; }).length;
   const unanswered = reviews.filter((r) => !r.sellerReply).length;
   const nextPayout = payouts.filter((p) => p.status === "scheduled" || p.status === "processing").sort((a, b) => +new Date(a.date) - +new Date(b.date))[0];
   const tasks = [
@@ -33,7 +33,7 @@ export default async function SellerHome() {
   const health = [
     { t: "Store profile complete", ok: Boolean(d.seller.blurb && d.seller.pickupAddress && d.seller.kyc === "verified") },
     { t: `10+ products listed (${d.seller.productCount})`, ok: d.seller.productCount >= 10 },
-    { t: shippedOrders.length ? `Ship within 48 hours (${onTime} of ${shippedOrders.length} on time)` : "Ship within 48 hours", ok: shippedOrders.length === 0 || onTime / shippedOrders.length >= 0.8 },
+    { t: shippedOrders.length ? `Ship within 24 hours (${onTime} of ${shippedOrders.length} on time)` : "Ship within 24 hours", ok: shippedOrders.length === 0 || onTime / shippedOrders.length >= 0.8 },
     { t: unanswered ? `Reply to ${unanswered} review${unanswered === 1 ? "" : "s"}` : "All reviews answered", ok: unanswered === 0 },
   ];
   const done = health.filter((h) => h.ok).length;

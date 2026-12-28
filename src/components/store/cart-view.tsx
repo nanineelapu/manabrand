@@ -110,7 +110,7 @@ export function CartView({ isGuest = false, walletBalance = 0 }: { isGuest?: boo
           </section>
           <section className="rounded-3xl border border-line bg-card p-5 shadow-card">
             <h2 className="mb-4 text-[15px] font-semibold">Price details</h2>
-            <PriceBreakdown />
+            <PriceBreakdown changeArea />
             {walletBalance > 0 && <div className="mt-4"><WalletCard balance={walletBalance} itemsValue={itemsValue} canUse={walletToUse(walletBalance, itemsValue, cart.total)} /></div>}
             {blocked ? <Button size="lg" full disabled className="mt-5 hidden rounded-full lg:inline-flex">Fix your bag to continue</Button> : <Button href="/checkout" size="lg" full className="mt-5 hidden rounded-full lg:inline-flex">Proceed to checkout</Button>}
           </section>

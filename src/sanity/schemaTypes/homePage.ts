@@ -64,7 +64,7 @@ export const homePage = defineType({
             name: "subtitleHighlight", title: "Bold words in the description", type: "string",
             description:
               "Optional — type a phrase from the description above to make it bold and underlined. " +
-              'Example: if the description says "delivered within 48 hours", type that here.',
+              'Example: if the description says "delivered within 24 hours", type that here.',
           }),
           defineField({
             name: "category", title: "Product category for this slide", type: "string",

@@ -4,10 +4,11 @@ import { useEffect, useState } from "react";
 import { Check, Tag, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/form";
-import { priceCart, COD_FEE } from "@/lib/cart";
+import { priceCart } from "@/lib/cart";
 import { getDealBoxPass } from "@/lib/actions/store";
 import { toast } from "@/lib/stores";
 import { cn, formatINR } from "@/lib/utils";
+import { DeliveryAreaSheet, useDelivery } from "./delivery-area";
 import { useLinesSource } from "./checkout-lines";
 import { useStoreData } from "./store-data";
 
@@ -29,7 +30,8 @@ export function useCartPricing() {
   const { lines, coupon } = useLinesSource();
   const { byId, coupons } = useStoreData();
   const isMember = useDealBoxMember();
-  return priceCart(lines, byId, coupons, coupon, isMember);
+  const { fee } = useDelivery();   // delivery depends on the area the order goes to
+  return priceCart(lines, byId, coupons, coupon, isMember, fee);
 }
 
 export function CouponBox() {
@@ -73,9 +75,12 @@ export function CouponBox() {
   );
 }
 
-export function PriceBreakdown({ cod, express, wallet = 0, className }: { cod?: boolean; express?: boolean; wallet?: number; className?: string }) {
+/** `changeArea`: show a "Change" link next to the delivery line (the bag page; at checkout the address decides the area). */
+export function PriceBreakdown({ cod, wallet = 0, changeArea, className }: { cod?: boolean; wallet?: number; changeArea?: boolean; className?: string }) {
   const cart = useCartPricing();
-  const extra = (cod ? COD_FEE : 0) + (express ? 149 : 0);
+  const { area, codFee } = useDelivery();
+  const [pick, setPick] = useState(false);
+  const extra = cod ? codFee : 0;
   const total = Math.max(0, cart.total + extra - wallet);
   const row = "flex items-center justify-between text-sm";
   return (
@@ -83,9 +88,12 @@ export function PriceBreakdown({ cod, express, wallet = 0, className }: { cod?: 
       <div className={row}><dt className="text-muted">Bag total ({cart.count} {cart.count === 1 ? "item" : "items"})</dt><dd className="tabular">{formatINR(cart.mrpTotal)}</dd></div>
       {cart.savings > 0 && <div className={row}><dt className="text-muted">Discount on MRP</dt><dd className="tabular text-success">− {formatINR(cart.savings)}</dd></div>}
       {cart.discount > 0 && <div className={row}><dt className="text-muted">Coupon ({cart.coupon?.code})</dt><dd className="tabular text-success">− {formatINR(cart.discount)}</dd></div>}
-      <div className={row}><dt className="text-muted">Shipping</dt><dd className="tabular">{cart.shipping === 0 ? <span className="font-medium text-success">Free</span> : formatINR(cart.shipping)}</dd></div>
-      {express && <div className={row}><dt className="text-muted">Express delivery</dt><dd className="tabular">{formatINR(149)}</dd></div>}
-      {cod && <div className={row}><dt className="text-muted">Cash on delivery fee</dt><dd className="tabular">{formatINR(COD_FEE)}</dd></div>}
+      <div className={row}>
+        <dt className="text-muted">Delivery to {area}{changeArea && <> · <button type="button" onClick={() => setPick(true)} className="font-semibold text-fg underline underline-offset-4">Change</button></>}</dt>
+        <dd className="tabular">{cart.shipping === 0 ? <span className="font-medium text-success">Free</span> : formatINR(cart.shipping)}</dd>
+      </div>
+      {cod && codFee > 0 && <div className={row}><dt className="text-muted">Cash on delivery fee</dt><dd className="tabular">{formatINR(codFee)}</dd></div>}
+      {changeArea && <DeliveryAreaSheet open={pick} onClose={() => setPick(false)} />}
       {wallet > 0 && <div className={row}><dt className="text-muted">Wallet credit</dt><dd className="tabular text-success">− {formatINR(wallet)}</dd></div>}
       <div className="flex items-baseline justify-between border-t border-line pt-3.5">
         <dt className="text-[15px] font-semibold">Total</dt><dd className="text-xl font-semibold tabular">{formatINR(total)}</dd>

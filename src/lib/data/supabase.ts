@@ -6,6 +6,7 @@
  *  - pub()  → cookie-less client for public catalogue reads (cache/static friendly)
  *  - sb()   → client bound to the signed-in user's session; Row-Level Security decides what comes back
  */
+import { normalizeShipping } from "@/lib/delivery";
 import { normalizeDealBox } from "@/lib/magic-hours";
 import { HIDDEN_CATEGORY_SLUGS } from "@/lib/fashion";
 import { mergePermissions } from "@/lib/permissions";
@@ -497,7 +498,7 @@ export async function getOrderByIdOrNumber(key: string) {
 export async function getMyAddresses(): Promise<Address[]> {
   const me = await uid(); if (!me) return [];
   return (ok(await (await sb()).from("addresses").select("*").eq("user_id", me).order("is_default", { ascending: false }).order("created_at"), []) as any[])
-    .map((a) => ({ id: a.id, label: a.label, name: a.name, phone: a.phone, line1: a.line1, line2: a.line2 ?? undefined, city: a.city, state: a.state, pincode: a.pincode, isDefault: a.is_default }));
+    .map((a) => ({ id: a.id, label: a.label, name: a.name, phone: a.phone, line1: a.line1, line2: a.line2 ?? undefined, city: a.city, area: a.area ?? undefined, state: a.state, pincode: a.pincode, isDefault: a.is_default }));
 }
 const RETURN_SELECT = "*, orders(number), profiles(full_name), order_items(name)";
 export async function getMyReturns() {
@@ -744,7 +745,7 @@ export async function getWalletForCustomer(userId: string) {
 /** Admin: every address a customer has saved (needs the admin-read policy from migration 0013). */
 export async function getAddressesForCustomer(userId: string): Promise<Address[]> {
   return (ok(await (await sb()).from("addresses").select("*").eq("user_id", userId).order("is_default", { ascending: false }).order("created_at"), []) as any[])
-    .map((a) => ({ id: a.id, label: a.label, name: a.name, phone: a.phone, line1: a.line1, line2: a.line2 ?? undefined, city: a.city, state: a.state, pincode: a.pincode, isDefault: a.is_default }));
+    .map((a) => ({ id: a.id, label: a.label, name: a.name, phone: a.phone, line1: a.line1, line2: a.line2 ?? undefined, city: a.city, area: a.area ?? undefined, state: a.state, pincode: a.pincode, isDefault: a.is_default }));
 }
 export async function getDealBox() {
   return cachedQuery("dealbox", 60_000, async () => {
@@ -752,11 +753,18 @@ export async function getDealBox() {
     return normalizeDealBox(row?.value as never);
   });
 }
+/** Public delivery rules (areas + fees) — read by the cart, checkout and address form; cached a minute like the deal box. */
+export async function getShippingConfig() {
+  return cachedQuery("shipping", 60_000, async () => {
+    const row = ok(await pub().from("settings").select("value").eq("key", "shipping").maybeSingle()) as { value: unknown } | null;
+    return normalizeShipping(row?.value);
+  });
+}
 export async function getSettings() {
   const rows = ok(await (await sb()).from("settings").select("key, value"), []) as { key: string; value: any }[];
   const m = Object.fromEntries(rows.map((r) => [r.key, r.value]));
   return {
-    shipping: { freeAbove: 9999999, standardFee: 49, expressFee: 149, codFee: 40, ...(m.shipping ?? {}) },
+    shipping: normalizeShipping(m.shipping),
     payments: { upi: true, card: true, netbanking: true, cod: true, wallet: false, ...(m.payments ?? {}) },
     commission: { default: 12, women: 12, ethnic: 10, footwear: 14, ...(m.commission ?? {}) },
     business: { name: "ManaBrand Pvt. Ltd.", supportEmail: "care@manabrand.co.in", supportPhone: "+91 831 765 8309", ...(m.business ?? {}) },

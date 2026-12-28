@@ -4,6 +4,7 @@
  * src/lib/mock; in Phase 7 each body becomes a Supabase query with the same
  * signature, and no UI file changes.
  */
+import { DEFAULT_SHIPPING, type ShippingConfig } from "@/lib/delivery";
 import { normalizeDealBox } from "@/lib/magic-hours";
 import { HIDDEN_CATEGORY_SLUGS } from "@/lib/fashion";
 import type { Order, OrderStatus, Product } from "@/types";
@@ -189,7 +190,7 @@ export const getSellerReviews = async (sellerId = CURRENT_SELLER_ID) => {
 };
 
 export interface SettingsData {
-  shipping: { freeAbove: number; standardFee: number; expressFee: number; codFee: number };
+  shipping: ShippingConfig;
   payments: Record<string, boolean>; commission: { default: number; women?: number; ethnic?: number; footwear?: number };
   business: { name: string; supportEmail: string; supportPhone: string; gstin?: string };
 }
@@ -203,8 +204,9 @@ export const getAddressesForCustomer = async (id: string) => {
 export const getWallet = async () => ({ balance: 500, history: [{ id: "w1", amount: 500, kind: "welcome" as const, note: "Welcome gift", createdAt: new Date(MOCK_NOW - 5 * 86400000).toISOString() }] });
 export const getWalletForCustomer = async (id: string) => (id ? getWallet() : getWallet());
 export const getDealBox = async () => normalizeDealBox(undefined);
+export const getShippingConfig = async (): Promise<ShippingConfig> => DEFAULT_SHIPPING;
 export const getSettings = async (): Promise<SettingsData> => ({
-  shipping: { freeAbove: 9999999, standardFee: 49, expressFee: 149, codFee: 40 }, payments: { upi: true, card: true, netbanking: true, cod: true, wallet: false },
+  shipping: DEFAULT_SHIPPING, payments: { upi: true, card: true, netbanking: true, cod: true, wallet: false },
   commission: { default: 12, women: 12, ethnic: 10, footwear: 14 }, business: { name: "ManaBrand Pvt. Ltd.", supportEmail: "care@manabrand.co.in", supportPhone: "+91 831 765 8309", gstin: "27AABCM1234P1Z9" },
 });
 export const getSellerPromotions = async (): Promise<PromoRow[]> => [

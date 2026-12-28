@@ -2,17 +2,14 @@ import type { CartLine } from "@/lib/stores";
 import type { CouponLite, ProductLite } from "@/components/store/store-data";
 import { unitsOf } from "@/lib/stock";
 
-/** Free delivery by order value is switched off (the value is never reached). Keep in step with settings.shipping.freeAbove. */
-export const FREE_SHIPPING_AT = 9_999_999;
-export const SHIPPING_FEE = 49;
-export const COD_FEE = 40;
+// Delivery fees are not constants any more: the fee depends on the delivery area (see src/lib/delivery.ts) and is passed in.
 
 export interface PricedLine extends CartLine { product: ProductLite; colorHex: string; colorImage?: string; lineTotal: number; lineMrp: number }
 
 /** `isMember`: the shopper has an active Mana Deal Box pass — waives the standard delivery fee,
  *  same as the server's place_order does at checkout (see supabase/migrations/..._dealbox_free_delivery.sql).
- *  Express delivery and COD fees are separate line items and are not affected. */
-export function priceCart(lines: CartLine[], byId: Map<string, ProductLite>, coupons: CouponLite[], couponCode: string | null, isMember = false) {
+ *  `shippingFee`: what delivery to the shopper's area costs (the database decides the real fee again at checkout). */
+export function priceCart(lines: CartLine[], byId: Map<string, ProductLite>, coupons: CouponLite[], couponCode: string | null, isMember = false, shippingFee = 0) {
   const priced: PricedLine[] = lines.flatMap((l) => {
     const product = byId.get(l.productId);
     if (!product) return [];
@@ -33,13 +30,12 @@ export function priceCart(lines: CartLine[], byId: Map<string, ProductLite>, cou
     else if (coupon.type === "percent") discount = Math.min(coupon.maxDiscount ?? Infinity, Math.round((subtotal * coupon.value) / 100));
     else if (coupon.type === "flat") discount = coupon.value;
   }
-  const freeShip = isMember || subtotal - discount >= FREE_SHIPPING_AT || (coupon?.type === "shipping" && !couponError);
-  const shipping = priced.length === 0 ? 0 : freeShip ? 0 : SHIPPING_FEE;
+  const freeShip = isMember || (coupon?.type === "shipping" && !couponError);
+  const shipping = priced.length === 0 ? 0 : freeShip ? 0 : shippingFee;
   const total = Math.max(0, subtotal - discount + shipping);
   return {
     lines: priced, count: priced.reduce((a, b) => a + b.qty, 0), subtotal, mrpTotal, savings: mrpTotal - subtotal,
     discount: couponError ? 0 : discount, couponError, coupon: couponError ? undefined : coupon, shipping, total,
-    toFreeShipping: Math.max(0, FREE_SHIPPING_AT - (subtotal - discount)),
   };
 }
 
