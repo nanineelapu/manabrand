@@ -12,7 +12,7 @@ const client = createClient({
 export async function cmsFetch<T>(query: string, tags: string[], params: Record<string, unknown> = {}): Promise<T | null> {
   if (!isSanityConfigured()) return null;
   try {
-    return await client.fetch<T>(query, params, { next: { revalidate: 120, tags } });
+    return await client.fetch<T>(query, params, { next: { revalidate: 600, tags } });
   } catch (e) {
     console.error("[sanity] fetch failed:", e instanceof Error ? e.message : e);
     return null;

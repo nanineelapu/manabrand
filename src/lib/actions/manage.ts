@@ -16,9 +16,16 @@ import { notifyRestock, notifyReturnStatus, notifySellerApplied, notifySellerDec
 import type { SellerPermissions } from "@/types";
 import { clearDataCache } from "@/lib/data/cache";
 
+/** For admin / seller screens only (orders, payouts, customers, notifications…): refresh those screens, leave the shop cache alone. */
 const bust = (...paths: string[]) => {
-  clearDataCache();
   paths.forEach((p) => revalidatePath(p, "layout"));
+};
+/** For changes shoppers can see (products, prices, stock, categories, banners, coupons, settings, reviews, seller pages):
+ *  also drops the shared shop cache so the shop shows it at once. Every shop page regenerated afterwards is an ISR write on Vercel,
+ *  so use this only when the shop really changes. */
+const bustStore = (...paths: string[]) => {
+  clearDataCache();
+  bust(...paths);
 };
 
 /** The signed-in seller's store + what the admin allows them to do. Works even before the permissions column exists (defaults). */
@@ -38,7 +45,8 @@ export async function setOrderStatus(orderId: string, status: string, note?: str
     const { error } = await (await createClient()).rpc("set_order_status", { p_order: orderId, p_status: status, p_note: clampStr(note, 200) || null });
     if (error) throw new Error(error.message);
     void notifyOrderStatus(orderId, status);
-    bust("/admin", "/seller", "/account");
+    // only a cancellation puts stock back on the shelf; the other steps change nothing shoppers see
+    (status === "cancelled" ? bustStore : bust)("/admin", "/seller", "/account");
     return { ok: true };
   });
 }
@@ -247,7 +255,7 @@ export async function saveProduct(input: ProductInput): Promise<Result<{ id: str
     if (stale.length) await supabase.from("product_options").delete().in("id", stale);
 
     void notifyRestock(id!);
-    bust("/admin", "/seller", "/shop", "/product");
+    bustStore("/admin", "/seller", "/shop", "/product");
     return { ok: true, id: id! };
   });
 }
@@ -257,11 +265,11 @@ export async function removeProduct(id: string): Promise<Result<{ archived: bool
   return guarded(["admin", "seller"], async () => {
     const supabase = await createClient();
     const { error } = await supabase.from("products").delete().eq("id", id);
-    if (!error) { bust("/admin", "/seller", "/shop"); return { ok: true, archived: false }; }
+    if (!error) { bustStore("/admin", "/seller", "/shop"); return { ok: true, archived: false }; }
     if (/foreign key/i.test(error.message)) {
       const { error: e2 } = await supabase.from("products").update({ status: "draft" }).eq("id", id);
       if (e2) throw new Error(e2.message);
-      bust("/admin", "/seller", "/shop"); return { ok: true, archived: true };
+      bustStore("/admin", "/seller", "/shop"); return { ok: true, archived: true };
     }
     throw new Error(error.message);
   });
@@ -279,7 +287,7 @@ export async function setProductStatus(id: string, status: "active" | "draft"): 
     }
     const { error } = await supabase.from("products").update({ status: next }).eq("id", id);
     if (error) throw new Error(error.message);
-    bust("/admin", "/seller", "/shop");
+    bustStore("/admin", "/seller", "/shop");
     return { ok: true };
   });
 }
@@ -297,7 +305,7 @@ export async function addProductImages(productId: string, urls: string[], colorN
     const rows = urls.slice(0, 6).map((url, i) => ({ product_id: productId, url, sort: start + i, is_cover: start + i === 0, color_id: colorId }));
     const { error } = await supabase.from("product_images").insert(rows);
     if (error) throw new Error(error.message);
-    bust("/admin", "/seller", "/shop", "/product");
+    bustStore("/admin", "/seller", "/shop", "/product");
     return { ok: true };
   });
 }
@@ -305,7 +313,7 @@ export async function removeProductImage(imageId: string): Promise<Result> {
   return guarded(["admin", "seller"], async () => {
     const { error } = await (await createClient()).from("product_images").delete().eq("id", imageId);
     if (error) throw new Error(error.message);
-    bust("/admin", "/seller", "/product");
+    bustStore("/admin", "/seller", "/product");
     return { ok: true };
   });
 }
@@ -328,7 +336,7 @@ export async function updateInventory(updates: { productId: string; color: strin
     }
     // stock went up → email anyone who asked to be told when it is back
     new Set(updates.filter((u) => u.stock > 0 && isUuid(u.productId)).map((u) => u.productId)).forEach((id) => void notifyRestock(id));
-    bust("/seller", "/admin", "/shop");
+    bustStore("/seller", "/admin", "/shop");
     return { ok: true, updated: n };
   });
 }
@@ -342,7 +350,7 @@ export async function saveCategory(input: { id?: string; name: string; tagline: 
     const { error } = input.id && isUuid(input.id) ? await supabase.from("categories").update(row).eq("id", input.id)
                                                    : await supabase.from("categories").insert({ ...row, slug: input.group === "men" || input.group === "women" ? `${input.group}-${slugify(name)}` : slugify(name) });
     if (error) throw new Error(error.message);
-    bust("/admin", "/shop"); return { ok: true };
+    bustStore("/admin", "/shop"); return { ok: true };
   });
 }
 export async function addSubcategory(categoryId: string, name: string): Promise<Result> {
@@ -350,14 +358,14 @@ export async function addSubcategory(categoryId: string, name: string): Promise<
     const n = clampStr(name, 40); if (!n) return { ok: false, error: "Enter a name." };
     const { error } = await (await createClient()).from("subcategories").insert({ category_id: categoryId, name: n });
     if (error) throw new Error(error.message);
-    bust("/admin", "/shop"); return { ok: true };
+    bustStore("/admin", "/shop"); return { ok: true };
   });
 }
 export async function removeSubcategory(categoryId: string, name: string): Promise<Result> {
   return guarded(["admin"], async () => {
     const { error } = await (await createClient()).from("subcategories").delete().eq("category_id", categoryId).eq("name", name);
     if (error) throw new Error(error.message);
-    bust("/admin", "/shop"); return { ok: true };
+    bustStore("/admin", "/shop"); return { ok: true };
   });
 }
 
@@ -372,14 +380,14 @@ export async function saveCoupon(input: { id?: string; code: string; type: "perc
     const supabase = await createClient();
     const { error } = input.id && isUuid(input.id) ? await supabase.from("coupons").update(row).eq("id", input.id) : await supabase.from("coupons").insert(row);
     if (error) throw new Error(error.message);
-    bust("/admin", "/cart", "/checkout"); return { ok: true };
+    bustStore("/admin", "/cart", "/checkout"); return { ok: true };
   });
 }
 export async function setCouponStatus(id: string, status: "active" | "paused"): Promise<Result> {
   return guarded(["admin"], async () => {
     const { error } = await (await createClient()).from("coupons").update({ status }).eq("id", id);
     if (error) throw new Error(error.message);
-    bust("/admin"); return { ok: true };
+    bustStore("/admin"); return { ok: true };
   });
 }
 
@@ -391,14 +399,14 @@ export async function saveBanner(input: { id?: string; title: string; subtitle: 
     const supabase = await createClient();
     const { error } = input.id && isUuid(input.id) ? await supabase.from("banners").update(row).eq("id", input.id) : await supabase.from("banners").insert({ ...row, placement: input.placement ?? "home-hero" });
     if (error) throw new Error(error.message);
-    bust("/admin", "/"); return { ok: true };
+    bustStore("/admin", "/"); return { ok: true };
   });
 }
 export async function setBannerStatus(id: string, status: "live" | "draft"): Promise<Result> {
   return guarded(["admin"], async () => {
     const { error } = await (await createClient()).from("banners").update({ status }).eq("id", id);
     if (error) throw new Error(error.message);
-    bust("/admin", "/"); return { ok: true };
+    bustStore("/admin", "/"); return { ok: true };
   });
 }
 
@@ -430,7 +438,7 @@ export async function saveCollection(input: { id?: string; name: string; story: 
       const { error: iErr } = await supabase.from("collection_products").insert(ids.map((product_id, i) => ({ collection_id: id, product_id, sort: i })));
       if (iErr) throw new Error(iErr.message);
     }
-    bust("/admin", "/collections", "/");
+    bustStore("/admin", "/collections", "/");
     return { ok: true, id: id! };
   });
 }
@@ -439,7 +447,7 @@ export async function removeCollection(id: string): Promise<Result> {
     if (!isUuid(id)) return { ok: false, error: "Collection not found." };
     const { error } = await (await createClient()).from("collections").delete().eq("id", id);
     if (error) throw new Error(error.message);
-    bust("/admin", "/collections", "/");
+    bustStore("/admin", "/collections", "/");
     return { ok: true };
   });
 }
@@ -450,7 +458,7 @@ export async function moderateReview(id: string, action: "publish" | "remove"): 
     const supabase = await createClient();
     const { error } = action === "publish" ? await supabase.from("reviews").update({ status: "published" }).eq("id", id) : await supabase.from("reviews").delete().eq("id", id);
     if (error) throw new Error(error.message);
-    bust("/admin", "/product"); return { ok: true };
+    bustStore("/admin", "/product"); return { ok: true };
   });
 }
 /** Sellers reply publicly; verified here because the reply column can't be opened to direct writes. */
@@ -463,7 +471,7 @@ export async function replyToReview(reviewId: string, reply: string): Promise<Re
     if (owner !== actor.id) return { ok: false, error: "You can only reply to reviews of your own products." };
     const { error } = await createAdminClient().from("reviews").update({ seller_reply: text }).eq("id", reviewId);
     if (error) throw new Error(error.message);
-    bust("/seller", "/product"); return { ok: true };
+    bustStore("/seller", "/product"); return { ok: true };
   });
 }
 
@@ -486,7 +494,7 @@ export async function setSellerStatus(sellerId: string, status: "active" | "susp
     if (s.email) void notifySellerDecision({ store: s.name, owner: s.owner_name, email: s.email, status });
     if (s.owner_id) await createAdminClient().from("notifications").insert({ user_id: s.owner_id, audience: "seller", kind: "seller",
       title: status === "active" ? "Your store is approved 🎉" : `Your store was ${status}`, body: status === "active" ? "You can now list products." : "Contact support for details." });
-    bust("/admin", "/seller"); return { ok: true };
+    bustStore("/admin", "/seller"); return { ok: true };
   });
 }
 /** Admin: choose what this seller may do in their dashboard. */
@@ -531,7 +539,7 @@ export async function saveSetting(key: "shipping" | "payments" | "commission" | 
     const { error } = await (await createClient()).from("settings").upsert({ key, value }, { onConflict: "key" });
     if (error) throw new Error(error.message);
     // /account/* also reads the dealbox config (deal-box page + dashboard chip).
-    bust("/admin", "/cart", "/checkout", "/", "/account", "/account/deal-box", "/product"); return { ok: true };
+    bustStore("/admin", "/cart", "/checkout", "/", "/account", "/account/deal-box", "/product"); return { ok: true };
   });
 }
 export async function markNotificationsRead(): Promise<Result> {
@@ -555,7 +563,7 @@ export async function saveStoreProfile(input: { name: string; blurb: string; pho
     if (input.bannerUrl) patch.banner_url = input.bannerUrl;
     const { error } = await (await createClient()).from("sellers").update(patch).eq("owner_id", actor.id);
     if (error) throw new Error(error.message);
-    bust("/seller"); return { ok: true };
+    bustStore("/seller"); return { ok: true };
   });
 }
 export async function recordKycDocument(docType: "pan" | "gst" | "cancelled_cheque" | "address_proof", filePath: string): Promise<Result> {

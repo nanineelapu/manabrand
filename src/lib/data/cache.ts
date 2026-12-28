@@ -9,6 +9,15 @@ import { revalidatePath, revalidateTag, unstable_cache } from "next/cache";
  */
 const TAG = "mana-data";
 
+/**
+ * How long a cached storefront answer is trusted. Admin edits clear the cache at once (clearDataCache), so these are only a
+ * safety net — and they matter for cost: a page is re-generated (and re-stored on Vercel = an "ISR write") whenever the SHORTEST
+ * cache time it used runs out, so 30 s here meant every visited page was rewritten twice a minute.
+ * Stock shown on a page can be this stale; the database still checks real stock when an order is placed.
+ */
+export const STORE_FRESH_MS = 300_000;        // 5 min — products, prices, stock, coupons, home lists
+export const STORE_FRESH_LONG_MS = 600_000;   // 10 min — categories, collections, banners, settings
+
 export function cachedQuery<T>(key: string, ttlMs: number, fetcher: () => Promise<T>): Promise<T> {
   return unstable_cache(fetcher, ["mana-data", key], { revalidate: Math.max(1, Math.round(ttlMs / 1000)), tags: [TAG] })();
 }

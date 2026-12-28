@@ -10,8 +10,10 @@ import { ReviewsSection } from "@/components/store/reviews";
 import { getCategory, getProduct, getProductReviews, getPublicSellerById, getRelated, queryProducts, ratingBreakdown } from "@/lib/data";
 import { JsonLd, breadcrumbJsonLd, pageMeta, productJsonLd, productMeta } from "@/lib/seo";
 
+/** Only the best sellers are built at deploy time. Every other product page is built on its first visit and then cached.
+ *  (Building all of them on every deploy re-stored ~1 MB per product on Vercel each time — that was most of the ISR write quota.) */
 export async function generateStaticParams() {
-  try { return (await queryProducts({ pageSize: 500, variants: false })).items.map((p) => ({ slug: p.slug })); } catch { return []; }   // pages are then built on first visit
+  try { return (await queryProducts({ pageSize: 12, variants: false })).items.map((p) => ({ slug: p.slug })); } catch { return []; }
 }
 export async function generateMetadata({ params }: PageProps<"/product/[slug]">) {
   const p = await getProduct((await params).slug);

@@ -14,8 +14,8 @@ import { Toaster } from "@/components/ui/toaster";
 import { getPublicCoupons, getCategories, getShippingConfig, getSubcategoryMap, getTrendingSearches, getStoreProductsLite } from "@/lib/data";
 import { groupOf } from "@/lib/fashion";
 
-/** Public pages are cached and refreshed in the background every minute; admin edits refresh them at once (see clearDataCache). */
-export const revalidate = 60;
+/** Public pages are cached and refreshed in the background every 10 minutes (the data they read refreshes sooner, see STORE_FRESH_MS); admin edits refresh them at once (see clearDataCache). */
+export const revalidate = 600;
 
 export default async function StoreLayout({ children }: LayoutProps<"/">) {
   const [categories, trending, coupons, subs, lite, shipping, [site, navContent]] = await Promise.all([
