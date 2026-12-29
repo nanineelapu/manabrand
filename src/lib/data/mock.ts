@@ -5,6 +5,7 @@
  * signature, and no UI file changes.
  */
 import { DEFAULT_SHIPPING, type ShippingConfig } from "@/lib/delivery";
+import { DEFAULT_PROMO, type PromoConfig } from "@/lib/promo";
 import { normalizeDealBox } from "@/lib/magic-hours";
 import { HIDDEN_CATEGORY_SLUGS } from "@/lib/fashion";
 import type { Order, OrderStatus, Product } from "@/types";
@@ -193,6 +194,7 @@ export interface SettingsData {
   shipping: ShippingConfig;
   payments: Record<string, boolean>; commission: { default: number; women?: number; ethnic?: number; footwear?: number };
   business: { name: string; supportEmail: string; supportPhone: string; gstin?: string };
+  promo: PromoConfig;
 }
 export interface PromoRow { id: string; name: string; off: number; scope: string; ends: string; on: boolean; orders: number }
 export interface TicketRow { id: string; subject: string; status: string; at: string }
@@ -205,9 +207,11 @@ export const getWallet = async () => ({ balance: 500, history: [{ id: "w1", amou
 export const getWalletForCustomer = async (id: string) => (id ? getWallet() : getWallet());
 export const getDealBox = async () => normalizeDealBox(undefined);
 export const getShippingConfig = async (): Promise<ShippingConfig> => DEFAULT_SHIPPING;
+export const getPromoConfig = async (): Promise<PromoConfig | null> => DEFAULT_PROMO;
 export const getSettings = async (): Promise<SettingsData> => ({
   shipping: DEFAULT_SHIPPING, payments: { upi: true, card: true, netbanking: true, cod: true, wallet: false },
   commission: { default: 12, women: 12, ethnic: 10, footwear: 14 }, business: { name: "ManaBrand Pvt. Ltd.", supportEmail: "care@manabrand.co.in", supportPhone: "+91 831 765 8309", gstin: "27AABCM1234P1Z9" },
+  promo: DEFAULT_PROMO,
 });
 export const getSellerPromotions = async (): Promise<PromoRow[]> => [
   { id: "p1", name: "Festive cottons", off: 15, scope: "Everyday Cotton (5 products)", ends: "30 Nov", on: true, orders: 64 },

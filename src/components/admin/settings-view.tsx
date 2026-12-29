@@ -3,11 +3,13 @@
 import { useState } from "react";
 import { Panel } from "@/components/shared/blocks";
 import { Button } from "@/components/ui/button";
-import { Field, Input, Select, Switch } from "@/components/ui/form";
+import { Field, Input, Select, Switch, Textarea } from "@/components/ui/form";
 import { Plus, Trash2 } from "lucide-react";
 import { DELIVERY_PROMISE, ZONES, type DeliveryZone } from "@/lib/delivery";
 import { Tabs } from "@/components/ui/tabs";
 import { saveSetting } from "@/lib/actions/manage";
+import { PromoCard } from "@/components/store/promo-popup";
+import { PROMO_PRESETS, PROMO_THEMES, normalizePromo, type PromoConfig, type PromoFrequency, type PromoTheme } from "@/lib/promo";
 import { useAct } from "@/lib/actions/use-act";
 import type { SettingsData } from "@/lib/data";
 
@@ -32,6 +34,16 @@ export function SettingsView({ initial }: { initial: SettingsData }) {
     setErr((x) => ({ ...x, ship: "" }));
     act(() => saveSetting("shipping", { areas: areas.map((a) => ({ name: a.name.trim(), zone: a.zone, fee: Number(a.fee) })), otherFee: Number(other.otherFee || 0), codFee: Number(other.codFee || 0) }), { success: "Delivery areas updated", refresh: false });
   };
+  const [promo, setPromo] = useState<PromoConfig>(initial.promo);
+  const setP = (patch: Partial<PromoConfig>) => setPromo((p) => ({ ...p, ...patch }));
+  const savePromo = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (promo.enabled && !promo.big.trim() && !promo.title.trim()) { setErr((x) => ({ ...x, promo: "Add the big offer text or a headline" })); return; }
+    if (promo.startsOn && promo.endsOn && promo.endsOn < promo.startsOn) { setErr((x) => ({ ...x, promo: "The end date is before the start date" })); return; }
+    setErr((x) => ({ ...x, promo: "" }));
+    const clean = normalizePromo(promo)!;
+    act(() => saveSetting("promo", clean as unknown as Record<string, unknown>), { success: clean.enabled ? "Sale popup saved — it is live on the home page" : "Sale popup saved (switched off)", refresh: false, onOk: () => setPromo(clean) });
+  };
   const [commission, setCommission] = useState({
     default: String(initial.commission.default),
     women: String(initial.commission.women ?? 12),
@@ -50,7 +62,7 @@ export function SettingsView({ initial }: { initial: SettingsData }) {
 
   return (
     <>
-      <Tabs value={tab} onChange={setTab} className="mb-5" items={[{ value: "general", label: "General" }, { value: "payments", label: "Payments" }, { value: "shipping", label: "Shipping" }, { value: "commission", label: "Commission" }]} />
+      <Tabs value={tab} onChange={setTab} className="mb-5" items={[{ value: "general", label: "General" }, { value: "payments", label: "Payments" }, { value: "shipping", label: "Shipping" }, { value: "popup", label: "Sale popup" }, { value: "commission", label: "Commission" }]} />
 
       {tab === "general" && (
         <Panel title="Business profile"><form onSubmit={saveGeneral} noValidate className="max-w-2xl space-y-4">
@@ -103,6 +115,48 @@ export function SettingsView({ initial }: { initial: SettingsData }) {
             <Button type="submit">Save delivery areas</Button>
           </form>
         </Panel>
+      )}
+
+      {tab === "popup" && (
+        <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_400px]">
+          <Panel title="Home-page sale popup">
+            <form className="max-w-2xl space-y-5" onSubmit={savePromo} noValidate>
+              <p className="text-sm text-muted">A banner that opens a few seconds after the home page loads, with a button that takes shoppers to the offer. They can close it and carry on shopping. Change the wording here whenever the festival changes — New Year, Pongal, Diwali — no developer needed.</p>
+              <Row title="Show the popup" desc="Switch off to hide it from the home page."><Switch label="Show the sale popup" checked={promo.enabled} onChange={(v) => setP({ enabled: v })} /></Row>
+              <div>
+                <p className="mb-2 text-sm font-medium">Start from a ready-made offer</p>
+                <div className="flex flex-wrap gap-2">{PROMO_PRESETS.map((pr) => <Button key={pr.label} type="button" variant="outline" size="sm" onClick={() => setP(pr.values)}>{pr.label}</Button>)}</div>
+                <p className="mt-1.5 text-xs text-muted">Fills in the wording and colours below — you can edit anything afterwards.</p>
+              </div>
+              <Field label="Look" htmlFor="pp-theme"><Select id="pp-theme" value={promo.theme} onChange={(e) => setP({ theme: e.target.value as PromoTheme })}>{PROMO_THEMES.map((t) => <option key={t.value} value={t.value}>{t.emoji} {t.label}</option>)}</Select></Field>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <Field label="Small heading" htmlFor="pp-eyebrow" hint="e.g. New Year Sale"><Input id="pp-eyebrow" maxLength={40} value={promo.eyebrow} onChange={(e) => setP({ eyebrow: e.target.value })} /></Field>
+                <Field label="Big offer text" htmlFor="pp-big" hint="e.g. 50% OFF"><Input id="pp-big" maxLength={24} value={promo.big} onChange={(e) => setP({ big: e.target.value })} /></Field>
+              </div>
+              <Field label="Headline" htmlFor="pp-title"><Input id="pp-title" maxLength={90} value={promo.title} onChange={(e) => setP({ title: e.target.value })} /></Field>
+              <Field label="Message" htmlFor="pp-sub"><Textarea id="pp-sub" rows={3} maxLength={220} value={promo.subtitle} onChange={(e) => setP({ subtitle: e.target.value })} /></Field>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <Field label="Button text" htmlFor="pp-cta"><Input id="pp-cta" maxLength={32} value={promo.cta} onChange={(e) => setP({ cta: e.target.value })} /></Field>
+                <Field label="Button opens" htmlFor="pp-href" hint="/sale, /new, /women … or a full https:// link"><Input id="pp-href" value={promo.href} onChange={(e) => setP({ href: e.target.value })} /></Field>
+              </div>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <Field label="Opens after (seconds)" htmlFor="pp-delay" hint="After the home page loads."><Input id="pp-delay" inputMode="numeric" value={String(promo.delaySec)} onChange={(e) => setP({ delaySec: Number(e.target.value.replace(/\D/g, "").slice(0, 2) || 0) })} /></Field>
+                <Field label="How often" htmlFor="pp-freq"><Select id="pp-freq" value={promo.frequency} onChange={(e) => setP({ frequency: e.target.value as PromoFrequency })}><option value="session">Once per visit</option><option value="day">Once a day</option><option value="always">Every time the home page opens</option></Select></Field>
+              </div>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <Field label="Show from (optional)" htmlFor="pp-from"><Input id="pp-from" type="date" value={promo.startsOn} onChange={(e) => setP({ startsOn: e.target.value })} /></Field>
+                <Field label="Stop after (optional)" htmlFor="pp-to" hint="The popup hides itself after this day."><Input id="pp-to" type="date" value={promo.endsOn} onChange={(e) => setP({ endsOn: e.target.value })} /></Field>
+              </div>
+              {err.promo && <p role="alert" className="text-sm font-medium text-danger">{err.promo}</p>}
+              <Button type="submit">Save sale popup</Button>
+            </form>
+          </Panel>
+          <div className="lg:sticky lg:top-20">
+            <p className="mb-2 text-sm font-medium">Preview</p>
+            <div className="rounded-3xl bg-neutral-900/90 p-5"><PromoCard promo={promo} preview /></div>
+            {!promo.enabled && <p className="mt-2 text-xs text-muted">The popup is switched off, so shoppers won’t see it.</p>}
+          </div>
+        </div>
       )}
 
       {tab === "commission" && (

@@ -7,6 +7,7 @@
  *  - sb()   → client bound to the signed-in user's session; Row-Level Security decides what comes back
  */
 import { normalizeShipping } from "@/lib/delivery";
+import { normalizePromo, DEFAULT_PROMO } from "@/lib/promo";
 import { normalizeDealBox } from "@/lib/magic-hours";
 import { HIDDEN_CATEGORY_SLUGS } from "@/lib/fashion";
 import { mergePermissions } from "@/lib/permissions";
@@ -760,6 +761,13 @@ export async function getShippingConfig() {
     return normalizeShipping(row?.value);
   });
 }
+/** The home-page sale popup. Nothing saved yet (or the 0033 migration not applied) = no popup. */
+export async function getPromoConfig() {
+  return cachedQuery("promo", STORE_FRESH_LONG_MS, async () => {
+    const row = ok(await pub().from("settings").select("value").eq("key", "promo").maybeSingle()) as { value: unknown } | null;
+    return normalizePromo(row?.value);
+  });
+}
 export async function getSettings() {
   const rows = ok(await (await sb()).from("settings").select("key, value"), []) as { key: string; value: any }[];
   const m = Object.fromEntries(rows.map((r) => [r.key, r.value]));
@@ -768,6 +776,7 @@ export async function getSettings() {
     payments: { upi: true, card: true, netbanking: true, cod: true, wallet: false, ...(m.payments ?? {}) },
     commission: { default: 12, women: 12, ethnic: 10, footwear: 14, ...(m.commission ?? {}) },
     business: { name: "ManaBrand Pvt. Ltd.", supportEmail: "care@manabrand.co.in", supportPhone: "+91 831 765 8309", ...(m.business ?? {}) },
+    promo: normalizePromo(m.promo, { ...DEFAULT_PROMO, enabled: false })!,
   };
 }
 export async function getSellerPromotions() {

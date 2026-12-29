@@ -76,6 +76,7 @@ export const getSellerReviews = pick("getSellerReviews");
 export const getSettings = pick("getSettings");
 export const getDealBox = pick("getDealBox");
 export const getShippingConfig = pick("getShippingConfig");
+export const getPromoConfig = pick("getPromoConfig");
 export const getWallet = pick("getWallet");
 export const getWalletForCustomer = pick("getWalletForCustomer");
 export const getAddressesForCustomer = pick("getAddressesForCustomer");

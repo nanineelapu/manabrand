@@ -12,7 +12,8 @@ import { ProductImage } from "@/components/brand/product-image";
 import { SectionHeader } from "@/components/ui/display";
 import { ProductRail } from "@/components/store/product-card";
 import { getHomeContent, getSiteContent } from "@/lib/cms";
-import { getCategories, getDealBox, getNewArrivals, getTrending, queryProducts } from "@/lib/data";
+import { getCategories, getDealBox, getNewArrivals, getPromoConfig, getTrending, queryProducts } from "@/lib/data";
+import { PromoPopup } from "@/components/store/promo-popup";
 import { getDealBoxPass } from "@/lib/actions/store";
 import { GROUPS, groupOf } from "@/lib/fashion";
 
@@ -27,8 +28,8 @@ export async function generateMetadata() {
 export default async function HomePage() {
   // Keep each home rail short (4 cards) so the page feels snappy and the user doesn't have to
   // scroll through long rails to reach the next section. Full catalogues live behind "View all".
-  const [cats, trending, fresh, c, site, deal, pass] = await Promise.all([
-    getCategories(), getTrending(4), getNewArrivals(4), getHomeContent(), getSiteContent(), getDealBox(), getDealBoxPass(),
+  const [cats, trending, fresh, c, site, deal, pass, promo] = await Promise.all([
+    getCategories(), getTrending(4), getNewArrivals(4), getHomeContent(), getSiteContent(), getDealBox(), getDealBoxPass(), getPromoConfig(),
   ]);
   const picks = (deal.productIds.length ? (await queryProducts({ ids: deal.productIds, pageSize: 12 })).items : []).slice(0, 4);
   // Rating-sorted catalogue sample — feeds CuratedEditsGrid's edit tiles with real product photos.
@@ -42,6 +43,7 @@ export default async function HomePage() {
 
   return (
     <>
+      <PromoPopup promo={promo} />
       <EcommerceHero slides={c.slides} categories={cats} dealBox={deal} />
       <CuratedEditsGrid products={samples.items} tiles={c.editTiles} eyebrow={c.editsEyebrow} title={c.editsTitle} />
       <InstagramFollow href={site.instagram} />

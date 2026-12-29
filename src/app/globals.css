@@ -386,6 +386,9 @@ select, input, textarea { color-scheme: light; }
 /* wishlist: the heart pops, and a ring bursts out from it once, when it is saved */
 @keyframes heart-pop { 0% { transform: scale(0.4); } 45% { transform: scale(1.45); } 70% { transform: scale(0.92); } 100% { transform: scale(1); } }
 @keyframes heart-ring { 0% { transform: scale(0.5); opacity: 0.9; } 100% { transform: scale(2); opacity: 0; } }
+/* sale popup: the festival icons drift gently */
+@keyframes promo-float { 0%, 100% { transform: translateY(0) rotate(-6deg); } 50% { transform: translateY(-8px) rotate(6deg); } }
+.animate-promo-float { animation: promo-float 3.2s ease-in-out infinite; }
 .animate-heart-pop { animation: heart-pop 0.5s cubic-bezier(0.22, 1, 0.36, 1); }
 .animate-heart-ring { animation: heart-ring 0.55s ease-out forwards; }
 @media (prefers-reduced-motion: reduce) { .animate-heart-pop, .animate-heart-ring { animation: none; } }
