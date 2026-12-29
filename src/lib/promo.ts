@@ -17,7 +17,7 @@ export interface PromoConfig {
   subtitle: string;
   cta: string;
   href: string;
-  /** photo across the top of the popup (https URL, uploaded by the admin). Empty = real photos of the newest products. */
+  /** photo across the top of the popup (an https URL uploaded by the admin, or a /path from the site's own files). Empty = real photos of the newest products. */
   image: string;
   /** seconds after the home page loads before the popup opens */
   delaySec: number;
@@ -36,7 +36,7 @@ export const DEFAULT_PROMO: PromoConfig = {
   subtitle: "Start the year in style — up to 50% off on men’s and women’s fashion. Limited time only.",
   cta: "Click here to buy",
   href: "/sale",
-  image: "",
+  image: "/promo/new-year-sale.jpg",
   delaySec: 3,
   frequency: "session",
   startsOn: "",
@@ -70,7 +70,7 @@ export function normalizePromo(raw: unknown, missing: PromoConfig | null = null)
     cta: clip(r.cta, 32, "Shop now") || "Shop now",
     // only the shop's own pages or a full https link; anything else falls back to the sale page
     href: (href.startsWith("/") && !href.startsWith("//")) || /^https:\/\//i.test(href) ? href : "/sale",
-    image: /^https:\/\//i.test(image) ? image : "",
+    image: /^https:\/\//i.test(image) || (image.startsWith("/") && !image.startsWith("//")) ? image : "",
     delaySec: Number.isFinite(delay) ? Math.min(30, Math.max(0, Math.round(delay))) : 3,
     frequency: r.frequency === "day" || r.frequency === "always" ? r.frequency : "session",
     startsOn: day(r.startsOn),

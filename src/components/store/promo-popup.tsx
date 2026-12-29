@@ -21,7 +21,7 @@ export function PromoCard({ promo, photos = [], onClose, onNavigate, preview = f
         <div className={cn("relative grid h-[150px] bg-neutral-100 sm:h-[170px]", strip.length === 2 && "grid-cols-2", strip.length >= 3 && "grid-cols-3")}>
           {strip.map((src) => (
             <span key={src} className="relative block overflow-hidden">
-              <Image src={src} alt="" fill sizes="(min-width: 640px) 140px, 33vw" unoptimized={!isOptimisable(src)} className="object-cover object-top" />
+              <Image src={src} alt="" fill sizes="(min-width: 640px) 140px, 33vw" unoptimized={!isOptimisable(src)} className={cn("object-cover", promo.image ? "object-center" : "object-top")} />
             </span>
           ))}
         </div>
