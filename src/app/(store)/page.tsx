@@ -44,7 +44,7 @@ export default async function HomePage() {
   return (
     <>
       <PromoPopup promo={promo} />
-      <EcommerceHero slides={c.slides} categories={cats} dealBox={deal} />
+      <EcommerceHero slides={c.slides} categories={cats} dealBox={deal} categoryImages={catImg} />
       <CuratedEditsGrid products={samples.items} tiles={c.editTiles} eyebrow={c.editsEyebrow} title={c.editsTitle} />
       <InstagramFollow href={site.instagram} />
       <PopularCategories title={c.categoriesCardTitle} eyebrow={c.categoriesTitle} groups={groups} />

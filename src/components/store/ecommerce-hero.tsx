@@ -75,11 +75,13 @@ function SlideCaption({ s, k, active }: { s: HeroSlide; k: number; active: boole
 }
 
 export function EcommerceHero({
-  slides, categories, dealBox,
+  slides, categories, dealBox, categoryImages,
 }: {
   slides: HeroSlideData[];
   categories: Category[];
   dealBox: DealBoxConfig;
+  /** category slug → photo URL, set in Sanity (Home page → Category photos). A category not listed keeps its built-in photo. */
+  categoryImages?: Record<string, string>;
 }) {
   const n = slides.length;
   const [i, setI] = useState(0);
@@ -156,14 +158,14 @@ export function EcommerceHero({
       </div>
 
       {/* Shopping panel — pinned to the bottom of the hero, floats above the photo */}
-      <ShoppingPanel categories={categories} dealBox={dealBox} />
+      <ShoppingPanel categories={categories} dealBox={dealBox} categoryImages={categoryImages} />
     </section>
   );
 }
 
 type TabId = "all" | "men" | "women" | "footwear";
 
-function ShoppingPanel({ categories, dealBox }: { categories: Category[]; dealBox: DealBoxConfig }) {
+function ShoppingPanel({ categories, dealBox, categoryImages }: { categories: Category[]; dealBox: DealBoxConfig; categoryImages?: Record<string, string> }) {
   const [tab, setTab] = useState<TabId>("all");
 
   // In-place filtering: tapping MEN swaps the icon rail to men's categories, same for WOMEN.
@@ -214,7 +216,7 @@ function ShoppingPanel({ categories, dealBox }: { categories: Category[]; dealBo
                 <Link href={`/category/${c.slug}`} className="group inline-flex flex-col items-center gap-1.5">
                   <span className="relative grid size-[62px] place-items-center overflow-hidden rounded-full border border-black/5 bg-neutral-100 transition-transform duration-200 group-hover:scale-[1.04] sm:size-[74px]">
                     <span className="size-[88%] overflow-hidden rounded-full">
-                      <ProductImage photo={c.photo} seed={c.slug} sizes="74px" rounded={false} />
+                      <ProductImage photo={c.photo} seed={c.slug} src={categoryImages?.[c.slug]} sizes="74px" rounded={false} />
                     </span>
                     {c.soon && <span className="absolute inset-x-0 bottom-0 bg-black/70 py-0.5 text-[8px] font-bold uppercase tracking-[0.1em] text-white">Soon</span>}
                   </span>
