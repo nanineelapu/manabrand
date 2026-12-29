@@ -40,9 +40,9 @@ export function PopularCategories({ title, eyebrow, groups }: { title: string; e
   return (
     <section id="categories" aria-labelledby="pop-h" data-round className="scroll-mt-4 bg-white text-black">
       <div className="container-page py-12 md:py-16">
-        <SectionHeader id="pop-h" eyebrow={eyebrow} title={title} href="/shop" hrefLabel="Browse everything" />
+        <SectionHeader id="pop-h" eyebrow={eyebrow} title={title} href="/shop" hrefLabel="Browse everything" rule />
 
-        <div className="mt-8 space-y-10 md:mt-10 md:space-y-12">
+        <div className="mt-7 space-y-9 md:mt-9 md:space-y-12">
           {groups.map((g) => {
             const soon = g.tiles.length === 1 && g.tiles[0].soon ? g.tiles[0] : null;
             return (
@@ -61,9 +61,10 @@ export function PopularCategories({ title, eyebrow, groups }: { title: string; e
                   
                 ) : (
                   <>
-                    <div className="mb-4 flex items-end justify-between gap-4">
-                      <h3 className="text-xl font-black tracking-tight md:text-2xl">{g.title}</h3>
-                      {g.href && <Link href={g.href} className="text-sm font-semibold text-primary hover:underline">View all</Link>}
+                    <div className="mb-4 flex items-center gap-3 md:mb-5 md:gap-4">
+                      <h3 className="shrink-0 border-b-[3px] border-primary pb-1 text-xl font-black tracking-tight md:text-2xl">{g.title}</h3>
+                      <span aria-hidden className="h-px min-w-6 flex-1 bg-line-strong" />
+                      {g.href && <Link href={g.href} className="shrink-0 text-sm font-semibold text-primary hover:underline">View all</Link>}
                     </div>
                     <CategoryRail tiles={g.tiles} />
                   </>

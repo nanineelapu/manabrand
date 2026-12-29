@@ -31,10 +31,10 @@ export function Card({
  * ManaBrand logo mark beside it, an optional sub-line, and a "view all" pill on the right.
  */
 export function SectionHeader({
-  title, subtitle, href, hrefLabel = "View all", className, eyebrow, id,
-}: { title: string; subtitle?: string; href?: string; hrefLabel?: string; className?: string; eyebrow?: string; id?: string }) {
+  title, subtitle, href, hrefLabel = "View all", className, eyebrow, id, rule = false,
+}: { title: string; subtitle?: string; href?: string; hrefLabel?: string; className?: string; eyebrow?: string; id?: string; /** draw a hairline under the heading with a short accent underline, to separate it from the content */ rule?: boolean }) {
   return (
-    <div className={cn("flex items-end justify-between gap-4", className)}>
+    <div className={cn("relative flex items-end justify-between gap-4", rule && "border-b border-line pb-4 md:pb-5", className)}>
       <div className="min-w-0">
         {eyebrow && (
           <p className="mb-2 flex items-center gap-2.5 text-[10px] font-extrabold uppercase tracking-[0.35em] text-primary md:text-[11px]">
@@ -53,6 +53,7 @@ export function SectionHeader({
           <span className="grid size-9 place-items-center rounded-full border border-line-strong transition-colors group-hover:border-primary group-hover:bg-primary group-hover:text-white"><ArrowRight className="size-4" /><span className="sr-only sm:hidden">{hrefLabel}</span></span>
         </Link>
       )}
+      {rule && <span aria-hidden className="absolute -bottom-px left-0 h-[3px] w-16 rounded-full bg-primary md:w-24" />}
     </div>
   );
 }

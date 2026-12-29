@@ -50,7 +50,7 @@ export default async function HomePage() {
       <PopularCategories title={c.categoriesCardTitle} eyebrow={c.categoriesTitle} groups={groups} />
       <section aria-labelledby="tr-h" data-round className="lazy-paint bg-white">
         <div className="container-page py-12 md:py-16">
-          <SectionHeader id="tr-h" eyebrow="Handpicked" title={c.trendingTitle} href="/shop" />
+          <SectionHeader id="tr-h" eyebrow="Handpicked" title={c.trendingTitle} href="/shop" rule />
           <ProductRail products={trending} className="mt-7" />
         </div>
       </section>
@@ -58,7 +58,7 @@ export default async function HomePage() {
       {/* two collection cards — managed from Sanity → Home Page → Collection cards */}
       <section aria-labelledby="col-h" data-round className="lazy-paint bg-neutral-50">
         <div className="container-page py-12 md:py-16">
-          <SectionHeader id="col-h" eyebrow={c.promoEyebrow} title={c.promoTitle} href="/collections" hrefLabel="All collections" />
+          <SectionHeader id="col-h" eyebrow={c.promoEyebrow} title={c.promoTitle} href="/collections" hrefLabel="All collections" rule />
           <div className="rise mt-7 grid gap-4 md:grid-cols-2 md:gap-6">
             {c.promoCards.map((promo, i) => (
               <Link key={promo.title} href={promo.href} style={{ "--i": i } as React.CSSProperties} className="zoomable group relative isolate aspect-[16/10] overflow-hidden rounded-[28px] md:aspect-[16/9] md:rounded-[36px]">
@@ -79,7 +79,7 @@ export default async function HomePage() {
 
       <section aria-labelledby="new-h" data-round className="lazy-paint bg-white">
         <div className="container-page py-12 md:py-16">
-          <SectionHeader id="new-h" eyebrow="Just in" title={c.newArrivalsTitle} href="/new" />
+          <SectionHeader id="new-h" eyebrow="Just in" title={c.newArrivalsTitle} href="/new" rule />
           <ProductRail products={fresh} className="mt-7" />
         </div>
       </section>
