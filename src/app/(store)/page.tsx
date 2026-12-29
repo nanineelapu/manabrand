@@ -31,6 +31,8 @@ export default async function HomePage() {
   const [cats, trending, fresh, c, site, deal, pass, promo] = await Promise.all([
     getCategories(), getTrending(4), getNewArrivals(4), getHomeContent(), getSiteContent(), getDealBox(), getDealBoxPass(), getPromoConfig(),
   ]);
+  // real photos of the newest products, shown in the sale popup when the admin has not uploaded a popup photo
+  const popupPhotos = [...new Set([...fresh, ...trending].map((p) => p.colors[0]?.images?.[0] ?? p.images?.[0]).filter((u): u is string => !!u))].slice(0, 3);
   const picks = (deal.productIds.length ? (await queryProducts({ ids: deal.productIds, pageSize: 12 })).items : []).slice(0, 4);
   // Rating-sorted catalogue sample — feeds CuratedEditsGrid's edit tiles with real product photos.
   const samples = await queryProducts({ sort: "rating", pageSize: 120 });
@@ -43,7 +45,7 @@ export default async function HomePage() {
 
   return (
     <>
-      <PromoPopup promo={promo} />
+      <PromoPopup promo={promo} photos={popupPhotos} />
       <EcommerceHero slides={c.slides} categories={cats} dealBox={deal} categoryImages={catImg} />
       <CuratedEditsGrid products={samples.items} tiles={c.editTiles} eyebrow={c.editsEyebrow} title={c.editsTitle} />
       <InstagramFollow href={site.instagram} />

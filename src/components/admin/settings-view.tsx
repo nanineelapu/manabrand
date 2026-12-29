@@ -9,7 +9,10 @@ import { DELIVERY_PROMISE, ZONES, type DeliveryZone } from "@/lib/delivery";
 import { Tabs } from "@/components/ui/tabs";
 import { saveSetting } from "@/lib/actions/manage";
 import { PromoCard } from "@/components/store/promo-popup";
-import { PROMO_PRESETS, PROMO_THEMES, normalizePromo, type PromoConfig, type PromoFrequency, type PromoTheme } from "@/lib/promo";
+import { PROMO_PRESETS, normalizePromo, type PromoConfig, type PromoFrequency } from "@/lib/promo";
+import { fileExt, uploadPublicImage, validateImage } from "@/lib/supabase/client";
+import { isSupabaseConfigured } from "@/lib/supabase/env";
+import { toast } from "@/lib/stores";
 import { useAct } from "@/lib/actions/use-act";
 import type { SettingsData } from "@/lib/data";
 
@@ -36,6 +39,16 @@ export function SettingsView({ initial }: { initial: SettingsData }) {
   };
   const [promo, setPromo] = useState<PromoConfig>(initial.promo);
   const setP = (patch: Partial<PromoConfig>) => setPromo((p) => ({ ...p, ...patch }));
+  const [uploading, setUploading] = useState(false);
+  const pickPromoPhoto = async (file: File | undefined) => {
+    if (!file) return;
+    const bad = validateImage(file); if (bad) { toast.error(bad); return; }
+    if (!isSupabaseConfigured()) { toast.info("Photo uploads work once Supabase is connected"); return; }
+    setUploading(true);
+    try { setP({ image: await uploadPublicImage("banners", `popup/${crypto.randomUUID()}.${fileExt(file)}`, file) }); toast.success("Photo added — press Save sale popup to publish it"); }
+    catch (e) { toast.error(e instanceof Error ? e.message : "Upload failed"); }
+    finally { setUploading(false); }
+  };
   const savePromo = (e: React.FormEvent) => {
     e.preventDefault();
     if (promo.enabled && !promo.big.trim() && !promo.title.trim()) { setErr((x) => ({ ...x, promo: "Add the big offer text or a headline" })); return; }
@@ -128,7 +141,18 @@ export function SettingsView({ initial }: { initial: SettingsData }) {
                 <div className="flex flex-wrap gap-2">{PROMO_PRESETS.map((pr) => <Button key={pr.label} type="button" variant="outline" size="sm" onClick={() => setP(pr.values)}>{pr.label}</Button>)}</div>
                 <p className="mt-1.5 text-xs text-muted">Fills in the wording and colours below — you can edit anything afterwards.</p>
               </div>
-              <Field label="Look" htmlFor="pp-theme"><Select id="pp-theme" value={promo.theme} onChange={(e) => setP({ theme: e.target.value as PromoTheme })}>{PROMO_THEMES.map((t) => <option key={t.value} value={t.value}>{t.emoji} {t.label}</option>)}</Select></Field>
+              <div>
+                <p className="mb-2 text-sm font-medium">Photo across the top</p>
+                <div className="flex flex-wrap items-center gap-3">
+                  {promo.image ? <span role="img" aria-label="Popup photo" className="block h-16 w-32 rounded-md border border-line bg-cover bg-center" style={{ backgroundImage: `url(${JSON.stringify(promo.image)})` }} /> : <span className="grid h-16 w-32 place-items-center rounded-md border border-dashed border-line-strong px-2 text-center text-[11px] text-muted">Using photos of your newest products</span>}
+                  <label className="inline-flex h-10 cursor-pointer items-center rounded-full border border-line-strong px-4 text-sm font-semibold hover:bg-bg-subtle">
+                    {uploading ? "Uploading…" : promo.image ? "Change photo" : "Upload photo"}
+                    <input type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" disabled={uploading} onChange={(e) => { void pickPromoPhoto(e.target.files?.[0]); e.target.value = ""; }} />
+                  </label>
+                  {promo.image && <Button type="button" variant="ghost" size="sm" onClick={() => setP({ image: "" })}>Remove</Button>}
+                </div>
+                <p className="mt-1.5 text-xs text-muted">A wide photo works best (about 1200×500 px, JPG or PNG, under 5 MB). Only use photos you own or have a licence for — stock photos with a watermark must not be used. With no photo, the popup shows real photos of your newest products.</p>
+              </div>
               <div className="grid gap-4 sm:grid-cols-2">
                 <Field label="Small heading" htmlFor="pp-eyebrow" hint="e.g. New Year Sale"><Input id="pp-eyebrow" maxLength={40} value={promo.eyebrow} onChange={(e) => setP({ eyebrow: e.target.value })} /></Field>
                 <Field label="Big offer text" htmlFor="pp-big" hint="e.g. 50% OFF"><Input id="pp-big" maxLength={24} value={promo.big} onChange={(e) => setP({ big: e.target.value })} /></Field>
