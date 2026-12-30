@@ -6,6 +6,7 @@
  */
 import { DEFAULT_SHIPPING, type ShippingConfig } from "@/lib/delivery";
 import { DEFAULT_PROMO, type PromoConfig } from "@/lib/promo";
+import { isUnisexTags, unisexMirror } from "@/lib/unisex";
 import { normalizeDealBox } from "@/lib/magic-hours";
 import { HIDDEN_CATEGORY_SLUGS } from "@/lib/fashion";
 import type { Order, OrderStatus, Product } from "@/types";
@@ -42,8 +43,9 @@ const live = () => products.filter((p) => p.status === "active");
 export async function queryProducts(qy: ProductQuery = {}) {
   let list = live();
   if (qy.ids) list = list.filter((p) => qy.ids!.includes(p.id));
-  if (qy.category) list = list.filter((p) => p.categorySlug === qy.category);
-  if (qy.group) list = list.filter((p) => p.categorySlug.startsWith(`${qy.group}-`));
+  // a unisex product also belongs to the matching category on the other side, and to both the Men and Women pages
+  if (qy.category) list = list.filter((p) => p.categorySlug === qy.category || (isUnisexTags(p.tags) && unisexMirror(p.categorySlug) === qy.category));
+  if (qy.group) list = list.filter((p) => p.categorySlug.startsWith(`${qy.group}-`) || isUnisexTags(p.tags));
   if (qy.sub) list = list.filter((p) => p.subcategory.toLowerCase() === qy.sub!.toLowerCase());
   if (qy.collection) { const c = collections.find((x) => x.slug === qy.collection); list = list.filter((p) => c?.productIds.includes(p.id)); }
   if (qy.badge) list = list.filter((p) => p.badges.includes(qy.badge as never));
@@ -83,7 +85,7 @@ export async function queryProducts(qy: ProductQuery = {}) {
   return { items: sorted.slice((page - 1) * pageSize, page * pageSize), total, page, pages: Math.max(1, Math.ceil(total / pageSize)), facets };
 }
 
-export const getCategories = async () => categories.filter((c) => !HIDDEN_CATEGORY_SLUGS.has(c.slug));
+export const getCategories = async () => categories.filter((c) => !HIDDEN_CATEGORY_SLUGS.has(c.slug)).map((c) => ({ ...c, productCount: c.productCount + live().filter((p) => isUnisexTags(p.tags) && unisexMirror(p.categorySlug) === c.slug).length }));
 export const getCategory = async (slug: string) => (await getCategories()).find((c) => c.slug === slug);
 export const getSubcategories = async (slug: string) => subcategories[slug] ?? [];
 export const getProduct = async (slug: string) => products.find((p) => p.slug === slug);
@@ -249,6 +251,7 @@ export async function getStoreProductsLite() {
     category: p.categorySlug,
     sub: p.subcategory,
     rating: p.rating,
+    unisex: isUnisexTags(p.tags),
   }));
 }
 

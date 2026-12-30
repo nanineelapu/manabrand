@@ -70,7 +70,7 @@ export function ProductForm({
   const [v, setV] = useState({
     name: product?.name ?? "", cat: product?.categorySlug ?? "", sub: product?.subcategory ?? "", description: product?.description ?? "", seoTitle: product?.seoTitle ?? "", seoDescription: product?.seoDescription ?? "", fabric: product?.fabric ?? "",
     price: product?.price?.toString() ?? "", mrp: product?.mrp?.toString() ?? "", gst: "5", live: product ? product.status === "active" : false,
-    seller: product?.sellerId ?? sellers?.[0]?.id ?? "", featured: product?.badges.includes("bestseller") ?? false,
+    seller: product?.sellerId ?? sellers?.[0]?.id ?? "", featured: product?.badges.includes("bestseller") ?? false, unisex: product?.tags?.includes("unisex") ?? false,
   });
   const swatches = getSwatches(v.cat, categories);
   const [colors, setColors] = useState<ProductColor[]>(product?.colors ?? [swatches[0]]);
@@ -188,7 +188,7 @@ export function ProductForm({
       const res = await saveProduct({
         id: product?.id, name: v.name, categorySlug: v.cat, subcategory: v.sub || undefined, description: v.description, seoTitle: v.seoTitle, seoDescription: v.seoDescription, material: v.fabric, price, mrp,
         optionLabel: product?.optionLabel && product.sizes.length && sizes.every((s) => product.sizes.includes(s)) ? product.optionLabel : labelFor(sizes),
-        colors, options: colors.flatMap((c) => sizes.map((sz) => ({ color: c.name, value: sz, stock: Number(stock[c.name]?.[sz]) || 0 }))), publish, sellerId: role === "admin" ? v.seller : sellerId, featured: role === "admin" ? v.featured : undefined,
+        colors, options: colors.flatMap((c) => sizes.map((sz) => ({ color: c.name, value: sz, stock: Number(stock[c.name]?.[sz]) || 0 }))), publish, sellerId: role === "admin" ? v.seller : sellerId, featured: role === "admin" ? v.featured : undefined, unisex: role === "admin" ? v.unisex : undefined,
       });
       if (!res.ok) { toast.error(res.error ?? "Couldn’t save the product"); setSaving(false); return; }
       // photos go straight from the browser to Storage (folder = owning store), then get attached to the product
@@ -527,6 +527,7 @@ export function ProductForm({
             <div className="grid gap-4 sm:grid-cols-2">
               <Field label="Seller" htmlFor="sl"><Select id="sl" value={v.seller} onChange={(e) => set("seller", e.target.value)}>{sellers.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}</Select></Field>
               <div className="flex items-center justify-between rounded-ctl border border-line px-4 py-3"><div><p className="text-sm font-medium">Feature on homepage</p><p className="text-xs text-muted">Adds the Bestseller badge</p></div><Switch label="Feature" checked={v.featured} onChange={(b) => set("featured", b)} /></div>
+              <div className="flex items-center justify-between rounded-ctl border border-line px-4 py-3"><div><p className="text-sm font-medium">Unisex — show in Men and Women</p><p className="text-xs text-muted">Also appears in the matching Women / Men category (e.g. men’s jeans show under women’s jeans)</p></div><Switch label="Unisex" checked={v.unisex} onChange={(b) => set("unisex", b)} /></div>
             </div>
           </Panel>
         )}

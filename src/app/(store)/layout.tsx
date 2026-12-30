@@ -13,6 +13,7 @@ import { DeferredOverlays } from "@/components/store/deferred-overlays";
 import { Toaster } from "@/components/ui/toaster";
 import { getPublicCoupons, getCategories, getShippingConfig, getSubcategoryMap, getTrendingSearches, getStoreProductsLite } from "@/lib/data";
 import { groupOf } from "@/lib/fashion";
+import { unisexMirror } from "@/lib/unisex";
 
 /** Public pages are cached and refreshed in the background every 10 minutes (the data they read refreshes sooner, see STORE_FRESH_MS); admin edits refresh them at once (see clearDataCache). */
 export const revalidate = 600;
@@ -29,7 +30,8 @@ export default async function StoreLayout({ children }: LayoutProps<"/">) {
   ]);
   // the menu only lists Men / Women categories and sub-categories that have at least one live product
   const live = new Map<string, Set<string>>();
-  for (const p of lite) { if (!live.has(p.category)) live.set(p.category, new Set()); live.get(p.category)!.add(p.sub); }
+  const mark = (cat: string, sub: string) => { if (!live.has(cat)) live.set(cat, new Set()); live.get(cat)!.add(sub); };
+  for (const p of lite) { mark(p.category, p.sub); const m = p.unisex ? unisexMirror(p.category) : undefined; if (m) mark(m, p.sub); }   // a unisex product also fills the matching category on the other side
   const navCategories = categories.filter((c) => !groupOf(c.slug) || live.has(c.slug));
   const navSubs = Object.fromEntries(Object.entries(subs).map(([slug, list]) => [slug, list.filter((label) => live.get(slug)?.has(label))]));
   const headerItems = resolveHeader(navContent, navCategories, navSubs);

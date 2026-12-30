@@ -8,6 +8,7 @@
  */
 import { normalizeShipping } from "@/lib/delivery";
 import { normalizePromo, DEFAULT_PROMO } from "@/lib/promo";
+import { UNISEX_TAG, isUnisexTags, unisexMirror } from "@/lib/unisex";
 import { normalizeDealBox } from "@/lib/magic-hours";
 import { HIDDEN_CATEGORY_SLUGS } from "@/lib/fashion";
 import { mergePermissions } from "@/lib/permissions";
@@ -179,13 +180,22 @@ async function queryProductsRaw(qy: ProductQuery = {}) {
   if (qy.category && !catId) return empty;
   let subId: string | undefined;
   if (qy.sub && catId) subId = (ok(await db.from("subcategories").select("id").eq("category_id", catId).ilike("name", qy.sub).maybeSingle()) as any)?.id;
+  // unisex products also belong to the matching category on the other side (men's jeans ↔ women's jeans)
+  const mirrorSlug = qy.category ? unisexMirror(qy.category) : undefined;
+  const mirrorId = mirrorSlug ? await categoryId(mirrorSlug) : undefined;
+  let mirrorSubId: string | undefined;
+  if (qy.sub && mirrorId) mirrorSubId = (ok(await db.from("subcategories").select("id").eq("category_id", mirrorId).ilike("name", qy.sub).maybeSingle()) as any)?.id;
 
   const terms = (qy.q ?? "").toLowerCase().split(/\s+/).filter(Boolean).slice(0, 5);
   const base = (q: any) => {
     q = q.eq("status", "active");
-    if (catId) q = q.eq("category_id", catId);
-    if (groupIds) q = q.in("category_id", groupIds);
-    if (subId) q = q.eq("subcategory_id", subId);
+    if (catId && mirrorId && (!qy.sub || mirrorSubId)) {
+      q = q.or(`and(category_id.eq.${catId}${subId ? `,subcategory_id.eq.${subId}` : ""}),and(category_id.eq.${mirrorId}${mirrorSubId ? `,subcategory_id.eq.${mirrorSubId}` : ""},tags.cs.{${UNISEX_TAG}})`);
+    } else {
+      if (catId) q = q.eq("category_id", catId);
+      if (subId) q = q.eq("subcategory_id", subId);
+    }
+    if (groupIds) q = q.or(`category_id.in.(${groupIds.join(",")}),tags.cs.{${UNISEX_TAG}}`);
     if (qy.badge) q = q.contains("badges", [qy.badge]);
     for (const t of terms) { const s = t.replace(/[%,()]/g, ""); q = q.or(`name.ilike.%${s}%,description.ilike.%${s}%,tags.cs.{${s}}`); }
     return q;
@@ -253,10 +263,17 @@ export async function getCategories(): Promise<Category[]> {
     const db = pub();
     const [cats, counts] = await Promise.all([
       db.from("categories").select("*").order("sort"),
-      db.from("products").select("category_id").eq("status", "active"),
+      db.from("products").select("category_id, tags").eq("status", "active"),
     ]);
     const n: Record<string, number> = {};
-    (counts.data ?? []).forEach((p: any) => { n[p.category_id] = (n[p.category_id] ?? 0) + 1; });
+    const idOf = new Map<string, string>(ok(cats, []).map((c: any) => [c.slug, c.id]));
+    const slugOf = new Map<string, string>(ok(cats, []).map((c: any) => [c.id, c.slug]));
+    (counts.data ?? []).forEach((p: any) => {
+      n[p.category_id] = (n[p.category_id] ?? 0) + 1;
+      // a unisex product also counts in the matching category on the other side
+      const m = isUnisexTags(p.tags) ? idOf.get(unisexMirror(slugOf.get(p.category_id) ?? "") ?? "") : undefined;
+      if (m) n[m] = (n[m] ?? 0) + 1;
+    });
     return ok(cats, []).filter((c: any) => !HIDDEN_CATEGORY_SLUGS.has(c.slug)).map((c: any) => ({ id: c.id, slug: c.slug, name: c.name, tagline: c.tagline, tone: ["#e7efe9", "#9ec3b0"] as [string, string], photo: c.photo_kind as PhotoKind, productCount: n[c.id] ?? 0 }));
   });
 }
@@ -385,7 +402,7 @@ export async function getStoreProductsLite() {
       await db
         .from("products")
         .select(`
-          id, slug, name, price, mrp, photo_kind, seller_id, rating_avg, option_label,
+          id, slug, name, price, mrp, photo_kind, seller_id, rating_avg, option_label, tags,
           categories(slug), subcategories(name), sellers(name),
           product_colors(id, name, hex, sort, price, mrp, title),
           product_options(value, stock, sort, color_id),
@@ -423,6 +440,7 @@ export async function getStoreProductsLite() {
         category: r.categories?.slug ?? "",
         sub: r.subcategories?.name ?? "",
         rating: Number(r.rating_avg ?? 0),
+        ...(isUnisexTags(r.tags) ? { unisex: true } : {}),
       };
     });
   });

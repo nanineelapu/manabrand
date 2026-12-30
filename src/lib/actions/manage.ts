@@ -12,6 +12,7 @@ import { sendEmail, SUPPORT_EMAIL } from "@/lib/email/send";
 import { adminMessageEmail } from "@/lib/email/templates";
 import { normalizeShipping } from "@/lib/delivery";
 import { normalizePromo } from "@/lib/promo";
+import { UNISEX_TAG } from "@/lib/unisex";
 import { siteUrl } from "@/lib/supabase/env";
 import { notifyRestock, notifyReturnStatus, notifySellerApplied, notifySellerDecision, notifyOrderStatus } from "@/lib/email/notify";
 import type { SellerPermissions } from "@/types";
@@ -163,7 +164,7 @@ export interface ProductInput {
   price: number; mrp: number; optionLabel: string; colors: { name: string; hex: string; price?: number; mrp?: number; title?: string; listed?: boolean }[];
   /** one entry per colour + size: how many units of that size exist in that colour */
   options: { color: string; value: string; stock: number }[];
-  publish: boolean; sellerId?: string; featured?: boolean; seoTitle?: string; seoDescription?: string;
+  publish: boolean; sellerId?: string; featured?: boolean; unisex?: boolean; seoTitle?: string; seoDescription?: string;
 }
 
 export async function saveProduct(input: ProductInput): Promise<Result<{ id: string }>> {
@@ -208,12 +209,20 @@ export async function saveProduct(input: ProductInput): Promise<Result<{ id: str
       ...(isAdmin && input.featured !== undefined ? { badges: input.featured ? ["bestseller"] : [] } : {}),
     };
 
+    // "Unisex" (admin only) is the tag "unisex" on the product: it then shows in the Men and the Women section
+    let tagsPatch: { tags: string[] } | Record<string, never> = {};
+    if (isAdmin && input.unisex !== undefined && input.id && isUuid(input.id)) {
+      const { data: cur } = await supabase.from("products").select("tags").eq("id", input.id).maybeSingle();
+      const rest = ((cur as { tags: string[] | null } | null)?.tags ?? []).filter((t) => t !== UNISEX_TAG);
+      tagsPatch = { tags: input.unisex ? [...rest, UNISEX_TAG] : rest };
+    }
+
     let id = input.id;
     if (id && isUuid(id)) {
-      const { error } = await supabase.from("products").update({ ...fields, ...(isAdmin ? { seller_id: sellerId } : {}) }).eq("id", id);
+      const { error } = await supabase.from("products").update({ ...fields, ...tagsPatch, ...(isAdmin ? { seller_id: sellerId } : {}) }).eq("id", id);
       if (error) throw new Error(error.message);
     } else {
-      const { data, error } = await supabase.from("products").insert({ ...fields, seller_id: sellerId, slug: `${slugify(name)}-${Math.random().toString(36).slice(2, 6)}`, tags: [input.categorySlug, (input.subcategory ?? "").toLowerCase()].filter(Boolean) }).select("id").single();
+      const { data, error } = await supabase.from("products").insert({ ...fields, seller_id: sellerId, slug: `${slugify(name)}-${Math.random().toString(36).slice(2, 6)}`, tags: [input.categorySlug, (input.subcategory ?? "").toLowerCase(), ...(isAdmin && input.unisex ? [UNISEX_TAG] : [])].filter(Boolean) }).select("id").single();
       if (error) throw new Error(error.message);
       id = (data as { id: string }).id;
     }
