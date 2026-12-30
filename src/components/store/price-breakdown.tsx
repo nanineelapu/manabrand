@@ -80,8 +80,8 @@ export function PriceBreakdown({ cod, wallet = 0, changeArea, className }: { cod
       {cod && codFee > 0 && <div className={row}><dt className="text-muted">Cash on delivery fee</dt><dd className="tabular">{formatINR(codFee)}</dd></div>}
       {changeArea && <DeliveryAreaSheet open={pick} onClose={() => setPick(false)} />}
       {wallet > 0 && <div className={row}><dt className="text-muted">Wallet credit</dt><dd className="tabular text-success">− {formatINR(wallet)}</dd></div>}
-      <div className="flex items-baseline justify-between border-t border-line pt-3.5">
-        <dt className="text-[15px] font-semibold">Total</dt><dd className="text-xl font-semibold tabular">{formatINR(total)}</dd>
+      <div className="flex items-baseline justify-between border-t-2 border-neutral-950 pt-3.5">
+        <dt className="text-base font-extrabold">Total</dt><dd className="text-2xl font-extrabold tabular">{formatINR(total)}</dd>
       </div>
       {cart.savings + cart.discount + wallet > 0 && <p className="rounded-ctl bg-success-bg px-3 py-2 text-center text-[13px] font-medium text-success">You’re saving {formatINR(cart.savings + cart.discount + wallet)} on this order 🎉</p>}
     </dl>

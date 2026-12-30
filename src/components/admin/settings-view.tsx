@@ -4,8 +4,7 @@ import { useState } from "react";
 import { Panel } from "@/components/shared/blocks";
 import { Button } from "@/components/ui/button";
 import { Field, Input, Select, Switch, Textarea } from "@/components/ui/form";
-import { Plus, Trash2 } from "lucide-react";
-import { DELIVERY_PROMISE, ZONES, type DeliveryZone } from "@/lib/delivery";
+import { DELIVERY_PROMISE, localArea } from "@/lib/delivery";
 import { Tabs } from "@/components/ui/tabs";
 import { saveSetting } from "@/lib/actions/manage";
 import { PromoCard } from "@/components/store/promo-popup";
@@ -26,16 +25,13 @@ export function SettingsView({ initial }: { initial: SettingsData }) {
   const [tab, setTab] = useState("general");
   const [g, setG] = useState({ name: initial.business.name, email: initial.business.supportEmail, phone: initial.business.supportPhone, gstin: initial.business.gstin ?? "" });
   const [pay, setPay] = useState({ upi: true, card: true, netbanking: true, cod: true, wallet: false, ...initial.payments });
-  const [areas, setAreas] = useState(() => initial.shipping.areas.map((a) => ({ name: a.name, zone: a.zone as DeliveryZone, fee: String(a.fee) })));
-  const [other, setOther] = useState({ otherFee: String(initial.shipping.otherFee), codFee: String(initial.shipping.codFee) });
-  const setArea = (i: number, patch: Partial<{ name: string; zone: DeliveryZone; fee: string }>) => setAreas((l) => l.map((a, j) => (j === i ? { ...a, ...patch } : a)));
+  const local = localArea(initial.shipping);
+  const [fees, setFees] = useState({ localFee: String(local.fee), otherFee: String(initial.shipping.otherFee), codFee: String(initial.shipping.codFee) });
   const saveShipping = (e: React.FormEvent) => {
     e.preventDefault();
-    const names = areas.map((a) => a.name.trim().toLowerCase());
-    if (areas.some((a) => !a.name.trim() || a.fee === "")) { setErr((x) => ({ ...x, ship: "Every area needs a name and a delivery fee" })); return; }
-    if (new Set(names).size !== names.length) { setErr((x) => ({ ...x, ship: "Two areas have the same name" })); return; }
+    if (fees.localFee === "" || fees.otherFee === "") { setErr((x) => ({ ...x, ship: "Enter a delivery fee for both" })); return; }
     setErr((x) => ({ ...x, ship: "" }));
-    act(() => saveSetting("shipping", { areas: areas.map((a) => ({ name: a.name.trim(), zone: a.zone, fee: Number(a.fee) })), otherFee: Number(other.otherFee || 0), codFee: Number(other.codFee || 0) }), { success: "Delivery areas updated", refresh: false });
+    act(() => saveSetting("shipping", { areas: [{ name: local.name, zone: "town", fee: Number(fees.localFee) }], otherFee: Number(fees.otherFee), codFee: Number(fees.codFee || 0) }), { success: "Delivery charges updated", refresh: false });
   };
   const [promo, setPromo] = useState<PromoConfig>(initial.promo);
   const setP = (patch: Partial<PromoConfig>) => setPromo((p) => ({ ...p, ...patch }));
@@ -95,37 +91,16 @@ export function SettingsView({ initial }: { initial: SettingsData }) {
       )}
 
       {tab === "shipping" && (
-        <Panel title="Delivery areas">
-          <form className="max-w-3xl space-y-5" onSubmit={saveShipping}>
-            <p className="text-sm text-muted">Every order is delivered {DELIVERY_PROMISE}. The delivery charge depends on the area the customer picks in their address — Ichapuram town, a nearby village, or another town. The charge is added at checkout and decided on the server, so it can’t be changed from the browser. Deal Box members always get free delivery, whatever the area.</p>
-            {ZONES.map((z) => {
-              const rows = areas.map((a, i) => ({ a, i })).filter(({ a }) => a.zone === z.zone);
-              return (
-                <div key={z.zone}>
-                  <div className="mb-2 flex items-end justify-between gap-3">
-                    <div><p className="text-sm font-semibold">{z.label}</p><p className="text-xs text-muted">{z.hint}</p></div>
-                    <Button type="button" variant="outline" size="sm" onClick={() => setAreas((l) => [...l, { name: "", zone: z.zone, fee: z.zone === "town" ? "29" : "49" }])}><Plus className="size-4" /> Add</Button>
-                  </div>
-                  {rows.length === 0 && <p className="rounded-xl bg-bg-subtle px-3 py-2.5 text-xs text-muted">No areas here yet.</p>}
-                  <ul className="space-y-2">
-                    {rows.map(({ a, i }) => (
-                      <li key={i} className="grid grid-cols-[1fr_110px_auto] items-center gap-2 sm:grid-cols-[1fr_150px_110px_auto]">
-                        <Input aria-label="Area name" placeholder="Area / village name" value={a.name} onChange={(e) => setArea(i, { name: e.target.value })} />
-                        <Select aria-label="Group" className="hidden sm:block" value={a.zone} onChange={(e) => setArea(i, { zone: e.target.value as DeliveryZone })}>{ZONES.map((o) => <option key={o.zone} value={o.zone}>{o.label}</option>)}</Select>
-                        <Input aria-label="Delivery fee (₹)" inputMode="numeric" leading="₹" value={a.fee} onChange={(e) => setArea(i, { fee: e.target.value.replace(/\D/g, "").slice(0, 4) })} />
-                        <button type="button" aria-label={`Remove ${a.name || "area"}`} onClick={() => setAreas((l) => l.filter((_, j) => j !== i))} className="grid size-10 place-items-center rounded-full text-muted hover:bg-danger-bg hover:text-danger"><Trash2 className="size-4" /></button>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              );
-            })}
-            <div className="grid gap-4 border-t border-line pt-5 sm:grid-cols-2">
-              <Field label="Any other place (₹)" htmlFor="h2" hint="Charged when a customer types a village that is not in the list above."><Input id="h2" inputMode="numeric" value={other.otherFee} onChange={(e) => setOther({ ...other, otherFee: e.target.value.replace(/\D/g, "").slice(0, 4) })} /></Field>
-              <Field label="Cash on delivery fee (₹)" htmlFor="h4" hint="0 = no extra charge for cash on delivery."><Input id="h4" inputMode="numeric" value={other.codFee} onChange={(e) => setOther({ ...other, codFee: e.target.value.replace(/\D/g, "").slice(0, 4) })} /></Field>
+        <Panel title="Delivery charges">
+          <form className="max-w-2xl space-y-5" onSubmit={saveShipping}>
+            <p className="text-sm text-muted">Every order is delivered {DELIVERY_PROMISE}. There are two prices: one for {local.name}, and one for every other city or village. Customers pick one at checkout; for another place they type its name and the charge is added automatically. It is decided on the server, so it can’t be changed from the browser. Deal Box members always get free delivery.</p>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <Field label={`${local.name} (₹)`} htmlFor="h1" hint="Delivery inside the town."><Input id="h1" inputMode="numeric" leading="₹" value={fees.localFee} onChange={(e) => setFees({ ...fees, localFee: e.target.value.replace(/\D/g, "").slice(0, 4) })} /></Field>
+              <Field label="Other city / village (₹)" htmlFor="h2" hint="Any place outside the town — the customer types the name."><Input id="h2" inputMode="numeric" leading="₹" value={fees.otherFee} onChange={(e) => setFees({ ...fees, otherFee: e.target.value.replace(/\D/g, "").slice(0, 4) })} /></Field>
             </div>
+            <Field label="Cash on delivery fee (₹)" htmlFor="h4" hint="0 = no extra charge for cash on delivery."><Input id="h4" inputMode="numeric" leading="₹" className="sm:max-w-[200px]" value={fees.codFee} onChange={(e) => setFees({ ...fees, codFee: e.target.value.replace(/\D/g, "").slice(0, 4) })} /></Field>
             {err.ship && <p role="alert" className="text-sm font-medium text-danger">{err.ship}</p>}
-            <Button type="submit">Save delivery areas</Button>
+            <Button type="submit">Save delivery charges</Button>
           </form>
         </Panel>
       )}

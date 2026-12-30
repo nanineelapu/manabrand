@@ -2,7 +2,7 @@ import { CmsPageView, cmsMetadata } from "@/components/store/cms-page";
 import { getCmsPage } from "@/lib/cms";
 import { InfoPage } from "@/components/store/info-page";
 import { getShippingConfig } from "@/lib/data";
-import { ZONES, feeSummary } from "@/lib/delivery";
+import { feeSummary, localArea } from "@/lib/delivery";
 
 /** A page with this address in the CMS replaces the built-in text below. */
 export async function generateMetadata() {
@@ -19,8 +19,8 @@ export default async function ShippingDeliveryPage() {
       <section><h2>Delivery within 24 hours</h2>
         <ul><li>Every order is delivered within 24 hours of being placed.</li><li>The delivery charge depends on your area: {feeSummary(ship)}. It is shown at checkout before you pay.</li><li>Cash on delivery is available.</li><li>You’ll get tracking updates by SMS, email and on your order page.</li></ul></section>
       <section><h2>Delivery charges by area</h2>
-        {ZONES.map((z) => { const rows = ship.areas.filter((a) => a.zone === z.zone); return rows.length ? <p key={z.zone}><b>{z.label}:</b> {rows.map((a) => `${a.name} ₹${a.fee}`).join(" · ")}</p> : null; })}
-        <p>Any other place: ₹{ship.otherFee}.{ship.codFee > 0 ? ` Cash on delivery adds ₹${ship.codFee}.` : ""}</p>
+        <p><b>{localArea(ship).name}:</b> ₹{localArea(ship).fee}</p>
+        <p><b>Any other city or village:</b> ₹{ship.otherFee} — just type its name in your address and the charge is added automatically.{ship.codFee > 0 ? ` Cash on delivery adds ₹${ship.codFee}.` : ""}</p>
         <p><b>Deal Box members get free delivery</b> on every order, to every area.</p></section>
       <section><h2>Cancelling an order</h2><p>Changed your mind? You can cancel an order from My orders until it has been packed. Because nothing has been delivered yet, wallet money you used goes straight back to your wallet, and any online payment is returned to the way you paid.</p></section>
       <section><h2>Exchanges only — no refunds</h2>

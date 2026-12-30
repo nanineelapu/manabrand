@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { Check, Clock, MapPin } from "lucide-react";
 import { Sheet } from "@/components/ui/sheet";
 import { getDealBoxPass } from "@/lib/actions/store";
-import { DELIVERY_PROMISE, OTHER_AREA, ZONES, deliveryFee, findArea } from "@/lib/delivery";
+import { DELIVERY_PROMISE, OTHER_AREA, deliveryFee, findArea, localArea } from "@/lib/delivery";
 import { useDeliveryArea } from "@/lib/stores";
 import { useMounted } from "@/lib/stores/hydrate";
 import { cn, formatINR } from "@/lib/utils";
@@ -44,26 +44,11 @@ export function DeliveryAreaSheet({ open, onClose }: { open: boolean; onClose: (
   return (
     <Sheet open={open} onClose={onClose} side="dialog" title="Where should we deliver?" description={`Delivery is ${DELIVERY_PROMISE}. The charge depends on your area.`}>
       {member && <p className="mb-3 rounded-xl bg-success-bg px-3.5 py-2.5 text-[13px] font-semibold text-success">Deal Box member: delivery is free to every area. The charges below are for non-members.</p>}
-      <div className="max-h-[60dvh] space-y-5 overflow-y-auto pr-1">
-        {ZONES.map((z) => {
-          const rows = shipping.areas.filter((a) => a.zone === z.zone);
-          if (!rows.length) return null;
-          return (
-            <div key={z.zone}>
-              <p className="text-[13px] font-bold">{z.label}</p>
-              <p className="mb-2 text-xs text-muted">{z.hint}</p>
-              <ul className="space-y-1.5">
-                {rows.map((a) => <AreaRow key={a.name} name={a.name} fee={a.fee} on={a.name === area} onPick={() => choose(a.name)} />)}
-              </ul>
-            </div>
-          );
-        })}
-        <div>
-          <p className="text-[13px] font-bold">Somewhere else</p>
-          <p className="mb-2 text-xs text-muted">Not in the list? Pick this and type your village in the address.</p>
-          <ul><AreaRow name={OTHER_AREA} fee={shipping.otherFee} on={area === OTHER_AREA} onPick={() => choose(OTHER_AREA)} /></ul>
-        </div>
-      </div>
+      <ul className="space-y-2">
+        <AreaRow name={localArea(shipping).name} fee={localArea(shipping).fee} on={area === localArea(shipping).name} onPick={() => choose(localArea(shipping).name)} />
+        <AreaRow name={OTHER_AREA} fee={shipping.otherFee} on={area === OTHER_AREA} onPick={() => choose(OTHER_AREA)} />
+      </ul>
+      <p className="mt-3 text-xs font-medium text-muted">Choosing another city or village? Type its name in your address — the charge shown here is added automatically.</p>
     </Sheet>
   );
 }

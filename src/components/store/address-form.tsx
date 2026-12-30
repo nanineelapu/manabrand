@@ -2,8 +2,8 @@
 
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { Checkbox, Field, Input, Select } from "@/components/ui/form";
-import { DELIVERY_PROMISE, OTHER_AREA, ZONES, areaOfAddress, deliveryFee } from "@/lib/delivery";
+import { Checkbox, Field, Input } from "@/components/ui/form";
+import { DELIVERY_PROMISE, OTHER_AREA, areaOfAddress, deliveryFee, localArea } from "@/lib/delivery";
 import { AREA, OUT_OF_AREA, inServiceArea } from "@/lib/locale";
 import { formatINR } from "@/lib/utils";
 import { useDelivery } from "./delivery-area";
@@ -31,17 +31,18 @@ export function AddressForm({
   const { shipping } = useStoreData();
   const { member } = useDelivery();
   const [a, setA] = useState<Partial<Address>>({ label: "Home", isDefault: false, pincode: AREA.pincode, ...initial });
-  // the delivery area decides the delivery fee; "Other place" lets the shopper type a village that is not listed
+  // two prices: Ichapuram, or any other city / village (the shopper types which one)
+  const local = localArea(shipping).name;
   const startArea = areaOfAddress(shipping, { area: initial?.area, city: initial?.city ?? AREA.town });
   const [areaSel, setAreaSel] = useState(startArea);
   const [other, setOther] = useState(startArea === OTHER_AREA ? initial?.city ?? "" : "");
-  const cityOf = () => (areaSel === OTHER_AREA ? other.trim() : areaSel);
+  const cityOf = () => (areaSel === OTHER_AREA ? other.trim() : local);
   const [errors, setErrors] = useState<Errors>({});
   const [saving, setSaving] = useState(false);
   const set = <K extends keyof Address>(k: K, v: Address[K]) => { setA((p) => ({ ...p, [k]: v })); setErrors((e) => ({ ...e, [k]: undefined })); };
 
   return (
-    <form noValidate className="space-y-4" onSubmit={async (e) => {
+    <form noValidate className="checkout-bold space-y-4" onSubmit={async (e) => {
       e.preventDefault();
       if (saving) return; // Prevent multiple clicks / double submission
       const errs = validateAddress({ ...a, city: cityOf() }); setErrors(errs);
@@ -56,7 +57,7 @@ export function AddressForm({
           line1: a.line1!.trim(),
           line2: a.line2?.trim(),
           city: cityOf(),
-          area: areaSel,
+          area: areaSel === OTHER_AREA ? OTHER_AREA : local,
           state: AREA.state,
           pincode: a.pincode!,
           isDefault: !!a.isDefault,
@@ -71,19 +72,26 @@ export function AddressForm({
       </div>
       <Field label="Flat, house no., building" htmlFor="ad-l1" error={errors.line1}><Input id="ad-l1" autoComplete="address-line1" value={a.line1 ?? ""} disabled={saving} onChange={(e) => set("line1", e.target.value)} invalid={!!errors.line1} /></Field>
       <Field label="Area, street, landmark" htmlFor="ad-l2" optional hint="Village, ward or a landmark helps us find you."><Input id="ad-l2" autoComplete="address-line2" value={a.line2 ?? ""} disabled={saving} onChange={(e) => set("line2", e.target.value)} /></Field>
-      <div className="grid gap-4 sm:grid-cols-2">
-        <Field label="Pincode" htmlFor="ad-pin" error={errors.pincode}><Input id="ad-pin" inputMode="numeric" maxLength={6} autoComplete="postal-code" value={a.pincode ?? ""} disabled={saving} onChange={(e) => set("pincode", e.target.value.replace(/\D/g, ""))} invalid={!!errors.pincode} /></Field>
-        <Field label="Delivery area" htmlFor="ad-area" error={errors.city}>
-          <Select id="ad-area" value={areaSel} disabled={saving} onChange={(e) => { setAreaSel(e.target.value); setErrors((x) => ({ ...x, city: undefined })); }} invalid={!!errors.city && areaSel !== OTHER_AREA}>
-            {ZONES.map((z) => { const rows = shipping.areas.filter((r) => r.zone === z.zone); return rows.length ? <optgroup key={z.zone} label={z.label}>{rows.map((r) => <option key={r.name} value={r.name}>{r.name} — {formatINR(r.fee)}</option>)}</optgroup> : null; })}
-            <option value={OTHER_AREA}>{OTHER_AREA} (type below) — {formatINR(shipping.otherFee)}</option>
-          </Select>
-        </Field>
-      </div>
+      <Field label="Pincode" htmlFor="ad-pin" error={errors.pincode}><Input id="ad-pin" inputMode="numeric" maxLength={6} autoComplete="postal-code" value={a.pincode ?? ""} disabled={saving} onChange={(e) => set("pincode", e.target.value.replace(/\D/g, ""))} invalid={!!errors.pincode} /></Field>
+      <fieldset disabled={saving}>
+        <legend className="mb-2 text-[13px] font-bold">Deliver to</legend>
+        <div className="grid grid-cols-2 gap-3">
+          {([[local, local, deliveryFee(shipping, local)], [OTHER_AREA, "Other city / village", shipping.otherFee]] as const).map(([val, label, fee]) => (
+            <button type="button" key={val} aria-pressed={areaSel === val} onClick={() => { setAreaSel(val); setErrors((x) => ({ ...x, city: undefined })); }}
+              className={cn("rounded-xl border-2 px-3.5 py-3 text-left transition-colors disabled:opacity-50", areaSel === val ? "border-neutral-950 bg-neutral-50" : "border-line-strong bg-card hover:border-neutral-500")}>
+              <span className="block text-[15px] font-extrabold leading-tight">{label}</span>
+              <span className="mt-1 block text-sm font-bold text-fg/80">{member ? "Free · Deal Box" : formatINR(fee)}</span>
+            </button>
+          ))}
+        </div>
+      </fieldset>
       {areaSel === OTHER_AREA && (
-        <Field label="Your town / village" htmlFor="ad-city" error={errors.city}><Input id="ad-city" autoComplete="address-level2" value={other} disabled={saving} onChange={(e) => { setOther(e.target.value); setErrors((x) => ({ ...x, city: undefined })); }} invalid={!!errors.city} /></Field>
+        <Field label="Your city / village" htmlFor="ad-city" error={errors.city} hint="Type the name — the delivery charge is added automatically.">
+          <Input id="ad-city" autoComplete="address-level2" placeholder="e.g. Sompeta" value={other} disabled={saving}
+            onChange={(e) => { const v = e.target.value; setOther(v); setErrors((x) => ({ ...x, city: undefined })); if (v.trim().toLowerCase() === local.toLowerCase()) { setAreaSel(local); setOther(""); } }} invalid={!!errors.city} />
+        </Field>
       )}
-      <p className="-mt-1 rounded-xl bg-bg-subtle px-3.5 py-2.5 text-[13px] font-medium text-fg">Delivery to {areaSel === OTHER_AREA ? (other.trim() || "your place") : areaSel}: <b>{member ? "Free (Deal Box)" : formatINR(deliveryFee(shipping, areaSel))}</b> · {DELIVERY_PROMISE} · Srikakulam district, {AREA.state}</p>
+      <p className="-mt-1 rounded-xl border-2 border-line bg-bg-subtle px-3.5 py-2.5 text-[13px] font-semibold text-fg">Delivery to {areaSel === OTHER_AREA ? (other.trim() || "your place") : local}: <b>{member ? "Free (Deal Box)" : formatINR(deliveryFee(shipping, areaSel))}</b> · {DELIVERY_PROMISE} · Srikakulam district, {AREA.state}</p>
       <fieldset disabled={saving}>
         <legend className="mb-2 text-[13px] font-medium">Address type</legend>
         <div className="flex gap-2">

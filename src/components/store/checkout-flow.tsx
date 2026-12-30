@@ -154,13 +154,13 @@ function CheckoutSteps({ addresses: initial, onlinePayments = true, gateway = fa
   const panel = (i: number, title: string, summary: React.ReactNode, body: React.ReactNode) => {
     const open = step === i, done = step > i;
     return (
-      <section className={cn("rounded-3xl border bg-card shadow-card transition-colors", open ? "border-primary/30" : "border-line")} aria-labelledby={`st-${i}`}>
+      <section className={cn("rounded-3xl border-2 bg-card shadow-card transition-colors", open ? "border-neutral-950" : "border-line-strong")} aria-labelledby={`st-${i}`}>
         <header className="flex items-center gap-3 p-4 md:p-5">
-          <span className={cn("grid size-7 shrink-0 place-items-center rounded-full text-xs font-semibold", done ? "bg-success text-white" : open ? "bg-primary text-primary-fg" : "bg-bg-subtle text-muted")}>{done ? <Check className="size-3.5" strokeWidth={3} /> : i + 1}</span>
-          <div className="min-w-0 flex-1"><h2 id={`st-${i}`} className="text-[15px] font-semibold">{title}</h2>{done && <div className="truncate text-[13px] text-muted">{summary}</div>}</div>
-          {done && <button onClick={() => setStep(i)} className="text-sm font-medium underline underline-offset-4">Change</button>}
+          <span className={cn("grid size-8 shrink-0 place-items-center rounded-full text-sm font-extrabold", done ? "bg-success text-white" : open ? "bg-primary text-primary-fg" : "bg-bg-subtle text-muted")}>{done ? <Check className="size-3.5" strokeWidth={3} /> : i + 1}</span>
+          <div className="min-w-0 flex-1"><h2 id={`st-${i}`} className="text-base font-extrabold md:text-[17px]">{title}</h2>{done && <div className="truncate text-[13px] font-medium text-muted">{summary}</div>}</div>
+          {done && <button onClick={() => setStep(i)} className="text-sm font-bold underline underline-offset-4">Change</button>}
         </header>
-        {open && <div className="border-t border-line p-4 pt-5 md:p-5 md:pt-6">{body}</div>}
+        {open && <div className="border-t-2 border-line p-4 pt-5 md:p-5 md:pt-6">{body}</div>}
       </section>
     );
   };
@@ -179,16 +179,16 @@ function CheckoutSteps({ addresses: initial, onlinePayments = true, gateway = fa
       : <Button size="lg" loading={placing} onClick={place} className="flex-1 rounded-full"><Lock className="size-4" /> {finalTotal === 0 ? "Place order" : `Pay ${formatINR(finalTotal)}`}</Button>;
 
   return (
-    <div className="container-page pb-32 pt-4 md:pb-12 md:pt-8">
+    <div className="checkout-bold container-page pb-32 pt-4 md:pb-12 md:pt-8">
       <div className="mb-5 flex items-center justify-between gap-4">
-        <h1 className="font-display text-[28px] font-semibold tracking-tight md:text-4xl">Checkout</h1>
-        <span className="inline-flex items-center gap-1.5 text-xs font-medium text-muted"><Lock className="size-3.5" /> Secure</span>
+        <h1 className="font-display text-[30px] font-extrabold tracking-tight md:text-4xl">Checkout</h1>
+        <span className="inline-flex items-center gap-1.5 rounded-full border-2 border-line-strong px-3 py-1 text-xs font-bold text-fg"><Lock className="size-3.5" /> Secure</span>
       </div>
       <Stepper steps={STEPS} current={step} className="mb-6 max-w-xl" />
 
       {/* on phones, once you have left the summary step it stays one tap away */}
       {step > SUMMARY && (
-        <details open={summaryOpen} onToggle={(e) => setSummaryOpen((e.target as HTMLDetailsElement).open)} className="mb-5 rounded-2xl border border-line bg-card lg:hidden">
+        <details open={summaryOpen} onToggle={(e) => setSummaryOpen((e.target as HTMLDetailsElement).open)} className="mb-5 rounded-2xl border-2 border-line-strong bg-card lg:hidden">
           <summary className="flex min-h-14 cursor-pointer items-center justify-between px-4 text-sm font-medium"><span>Order summary · {cart.count} {cart.count === 1 ? "item" : "items"}</span><span className="flex items-center gap-2 font-semibold tabular">{formatINR(finalTotal)}<ChevronDown className="size-4 text-muted" /></span></summary>
           <div className="space-y-4 border-t border-line p-4">
             <SummaryItems lines={cart.lines} />
@@ -228,15 +228,15 @@ function CheckoutSteps({ addresses: initial, onlinePayments = true, gateway = fa
               </ul>
 
               <div>
-                <h3 className="mb-2.5 text-sm font-semibold">Coupon</h3>
+                <h3 className="mb-2.5 text-sm font-extrabold">Coupon</h3>
                 <CouponBox />
                 {cart.couponError && <p className="mt-2 text-xs text-danger">{cart.couponError}</p>}
               </div>
 
               <WalletCard balance={walletBalance} itemsValue={itemsValue} canUse={canUseWallet} on={useWallet} onChange={setUseWallet} />
 
-              <div className="rounded-2xl bg-bg-subtle p-4">
-                <h3 className="mb-3 text-sm font-semibold">Price details</h3>
+              <div className="rounded-2xl border-2 border-line bg-bg-subtle p-4">
+                <h3 className="mb-3 text-sm font-extrabold">Price details</h3>
                 <PriceBreakdown wallet={walletUse} />
                 {codSetting > 0 && <p className="mt-3 text-xs text-muted">Cash on delivery adds a ₹{codSetting} handling fee — you will see it when you choose how to pay.</p>}
               </div>
@@ -251,16 +251,16 @@ function CheckoutSteps({ addresses: initial, onlinePayments = true, gateway = fa
               {addrs.length === 0 && <p className="rounded-2xl bg-bg-subtle px-4 py-3 text-[13px] text-muted">You have no saved address yet — add where we should deliver.</p>}
               {addrs.map((a) => (
                 <Radio key={a.id} name="address" value={a.id} checked={addrId === a.id} onChange={setAddrId} className="items-start">
-                  <div className="flex items-center gap-2"><span className="text-sm font-semibold">{a.name}</span><span className="rounded-full bg-bg-subtle px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-muted">{a.label}</span></div>
+                  <div className="flex items-center gap-2"><span className="text-sm font-extrabold">{a.name}</span><span className="rounded-full border-2 border-line px-2 py-0.5 text-[11px] font-bold uppercase tracking-wide text-fg">{a.label}</span></div>
                   <p className="mt-1 text-[13px] leading-relaxed text-muted">{a.line1}{a.line2 ? `, ${a.line2}` : ""}, {a.city}, {a.state} – {a.pincode}</p>
                   <p className="mt-0.5 text-[13px] text-muted">Mobile: {a.phone}</p>
                 </Radio>
               ))}
-              <button onClick={() => setAdding(true)} className="flex h-12 w-full items-center justify-center gap-2 rounded-full border border-dashed border-line-strong text-sm font-medium hover:bg-bg-subtle"><Plus className="size-4" /> Add a new address</button>
+              <button onClick={() => setAdding(true)} className="flex h-12 w-full items-center justify-center gap-2 rounded-full border-2 border-dashed border-line-strong text-sm font-bold hover:bg-bg-subtle"><Plus className="size-4" /> Add a new address</button>
 
-              <div className="flex items-center justify-between gap-3 rounded-2xl border border-line-strong bg-card p-3.5">
-                <div><span className="flex items-center gap-2 text-sm font-semibold"><Truck className="size-4" /> Delivery to {deliveryArea} · {DELIVERY_PROMISE}</span><p className="mt-0.5 text-[13px] text-muted">Delivery within 24 hours of your order. The charge depends on your area — it changes if you pick an address in another area.</p></div>
-                <span className="text-sm font-semibold text-success">{cart.shipping === 0 ? "Free" : formatINR(cart.shipping)}</span>
+              <div className="flex items-center justify-between gap-3 rounded-2xl border-2 border-line-strong bg-card p-3.5">
+                <div><span className="flex items-center gap-2 text-sm font-extrabold"><Truck className="size-4" /> Delivery to {deliveryArea} · {DELIVERY_PROMISE}</span><p className="mt-0.5 text-[13px] text-muted">Delivery within 24 hours of your order. The charge depends on your area — it changes if you pick an address in another area.</p></div>
+                <span className="text-sm font-extrabold text-success">{cart.shipping === 0 ? "Free" : formatINR(cart.shipping)}</span>
               </div>
               <Button size="lg" full disabled={!addr} onClick={toPayment} className="hidden rounded-full lg:inline-flex">Continue to payment</Button>
             </div>
@@ -274,7 +274,7 @@ function CheckoutSteps({ addresses: initial, onlinePayments = true, gateway = fa
               {payOptions.filter((o) => onlinePayments || o.id === "cod").map((o) => (
                 <div key={o.id}>
                   <Radio name="pay" value={o.id} checked={pay === o.id} onChange={(v) => { setPay(v as Pay); setErrs({}); }}>
-                    <div className="flex items-center gap-3"><span className="text-muted">{o.icon}</span><span><span className="block text-sm font-semibold">{o.label}</span><span className="block text-xs text-muted">{o.sub}</span></span></div>
+                    <div className="flex items-center gap-3"><span className="text-muted">{o.icon}</span><span><span className="block text-sm font-extrabold">{o.label}</span><span className="block text-xs font-medium text-muted">{o.sub}</span></span></div>
                   </Radio>
                   {!gateway && pay === o.id && o.id === "upi" && (
                     <div className=" mt-2 rounded-2xl bg-bg-subtle p-4"><Field label="UPI ID" htmlFor="vpa" error={errs.vpa}><Input id="vpa" autoCapitalize="none" placeholder="yourname@okhdfc" value={f.vpa} onChange={(e) => setField("vpa", e.target.value)} invalid={!!errs.vpa} /></Field></div>
@@ -302,8 +302,8 @@ function CheckoutSteps({ addresses: initial, onlinePayments = true, gateway = fa
 
         {/* desktop: what you are buying stays in view the whole way */}
         <aside className="hidden lg:block">
-          <div className="sticky top-24 space-y-4 rounded-3xl border border-line bg-card p-5 shadow-card">
-            <h2 className="text-[15px] font-semibold">Your order</h2>
+          <div className="sticky top-24 space-y-4 rounded-3xl border-2 border-line-strong bg-card p-5 shadow-card">
+            <h2 className="border-b-2 border-neutral-950 pb-2.5 text-base font-extrabold">Your order</h2>
             <SummaryItems lines={cart.lines} />
             <PriceBreakdown cod={codFee > 0} wallet={walletUse} className="border-t border-line pt-4" />
             {addr && step > SUMMARY && <p className="flex gap-2 rounded-xl bg-bg-subtle p-3 text-xs text-muted"><MapPin className="mt-0.5 size-4 shrink-0" /> Delivering to {addr.name}, {addr.city} {addr.pincode}</p>}
@@ -312,9 +312,9 @@ function CheckoutSteps({ addresses: initial, onlinePayments = true, gateway = fa
       </div>
 
       {/* phones: the total and the next action are always in reach */}
-      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-card/97 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur lg:hidden">
+      <div className="fixed inset-x-0 bottom-0 z-40 border-t-2 border-line-strong bg-card/97 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur lg:hidden">
         <div className="mx-auto flex max-w-md items-center gap-4">
-          <div className="min-w-0"><p className="text-xs text-muted">{walletUse > 0 ? "To pay (wallet applied)" : "To pay"}</p><p className="text-xl font-semibold leading-tight tabular">{formatINR(finalTotal)}</p></div>
+          <div className="min-w-0"><p className="text-xs font-bold text-muted">{walletUse > 0 ? "To pay (wallet applied)" : "To pay"}</p><p className="text-xl font-extrabold leading-tight tabular">{formatINR(finalTotal)}</p></div>
           {mobileAction}
         </div>
       </div>

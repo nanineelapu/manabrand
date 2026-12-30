@@ -584,3 +584,17 @@ html::-webkit-scrollbar, body::-webkit-scrollbar, *::-webkit-scrollbar { display
 .marquee:hover .marquee-track, .marquee:focus-within .marquee-track { animation-play-state: paused; }
 @keyframes marquee-scroll { from { transform: translateX(0); } to { transform: translateX(-50%); } }
 @media (prefers-reduced-motion: reduce) { .marquee-track { animation: none; } }
+
+/* Checkout: bolder type and firmer borders, so nothing looks faint. Scoped to the checkout page only (class on its root). */
+.checkout-bold {
+  --muted: #3a3a40;
+  --subtle: #55555c;
+  --line: rgb(10 10 10 / 0.22);
+  --line-strong: rgb(10 10 10 / 0.42);
+}
+.checkout-bold .font-medium { font-weight: 600; }
+.checkout-bold .font-semibold { font-weight: 700; }
+.checkout-bold dd { font-weight: 600; }
+.checkout-bold label, .checkout-bold legend { font-weight: 700; }
+.checkout-bold input, .checkout-bold select, .checkout-bold textarea { font-weight: 500; border-width: 1.5px; }
+.checkout-bold .text-xs { font-size: 0.8125rem; line-height: 1.2rem; }
