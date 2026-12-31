@@ -2,7 +2,8 @@
 
 import { downloadCsv } from "@/lib/csv";
 import { useMemo, useState } from "react";
-import { Download, SearchX } from "lucide-react";
+import { Download, SearchX, Trash2 } from "lucide-react";
+import { DeleteOrderDialog } from "@/components/admin/delete-order";
 import { ListToolbar, useListFilter } from "@/components/shared/list-toolbar";
 import { DataTable } from "@/components/shared/data-table";
 import { StatusBadge } from "@/components/shared/status";
@@ -23,8 +24,11 @@ const groups: Record<string, (o: Order) => boolean> = {
 };
 const methodLabel = { upi: "UPI", card: "Card", cod: "COD", netbanking: "Net banking", wallet: "Wallet" };
 
-export function OrdersList({ orders, base = "/admin", showCustomer = true }: { orders: Order[]; base?: string; showCustomer?: boolean }) {
+export function OrdersList({ orders: initial, base = "/admin", showCustomer = true, canDelete = false }: { orders: Order[]; base?: string; showCustomer?: boolean; /** admin only: a delete button on every row */ canDelete?: boolean }) {
   const f = useListFilter();
+  const [gone, setGone] = useState<string[]>([]);
+  const [toDelete, setToDelete] = useState<Order | null>(null);
+  const orders = useMemo(() => initial.filter((o) => !gone.includes(o.id)), [initial, gone]);
   const [sort, setSort] = useState("new");
   const rows = useMemo(() => {
     const t = f.q.trim().toLowerCase();
@@ -43,7 +47,9 @@ export function OrdersList({ orders, base = "/admin", showCustomer = true }: { o
         <Select aria-label="Sort orders" value={sort} onChange={(e) => setSort(e.target.value)} className="h-10 w-auto min-w-40"><option value="new">Newest first</option><option value="high">Value: high → low</option><option value="low">Value: low → high</option></Select>
         <Button variant="outline" size="sm" className="h-10" onClick={() => { downloadCsv(`orders-${new Date().toISOString().slice(0, 10)}`, [["Order", "Date", "Customer", "Items", "Total (INR)", "Payment", "Payment status", "Status", "City", "Pincode"], ...rows.map((o) => [o.number, o.createdAt.slice(0, 10), o.customerName, o.items.map((i) => `${i.name} x${i.qty}`).join("; "), o.total, o.payment.method, o.payment.status, o.status, o.address.city, o.address.pincode])]); toast.success(`Exported ${rows.length} orders`); }}><Download className="size-4" /> Export</Button>
       </>} />
+      {toDelete && <DeleteOrderDialog order={toDelete} open onClose={() => setToDelete(null)} onDeleted={() => { setGone((g) => [...g, toDelete.id]); setToDelete(null); }} />}
       <DataTable rows={rows} rowKey={(o) => o.id} rowHref={(o) => `${base}/orders/${o.id}`}
+        actions={canDelete ? (o) => <Button variant="ghost" size="sm" aria-label={`Delete order ${o.number}`} className="text-danger hover:bg-danger-bg" onClick={() => setToDelete(o)}><Trash2 className="size-4" /><span className="sm:sr-only">Delete</span></Button> : undefined}
         empty={<EmptyState icon={<SearchX />} title="No orders found" body="Try a different search or status." />}
         columns={[
           { key: "n", header: "Order", cell: (o) => <span className="font-semibold">{o.number}</span>, mobile: "title" },

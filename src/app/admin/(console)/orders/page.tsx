@@ -10,7 +10,7 @@ export default async function AdminOrdersPage() {
   return (
     <>
       <PageHeader title="Orders" subtitle={`${orders.length} orders across all sellers`} />
-      <Suspense><OrdersList orders={orders} /></Suspense>
+      <Suspense><OrdersList orders={orders} canDelete /></Suspense>
     </>
   );
 }

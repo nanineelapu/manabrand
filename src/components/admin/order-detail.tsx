@@ -2,7 +2,9 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { CreditCard, MapPin, MessageCircle, Printer, Truck, User } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { CreditCard, MapPin, MessageCircle, Printer, Trash2, Truck, User } from "lucide-react";
+import { DeleteOrderDialog } from "@/components/admin/delete-order";
 import { orderUpdateLink } from "@/lib/whatsapp";
 import { OrderTimeline, Panel } from "@/components/shared/blocks";
 import { StatusBadge } from "@/components/shared/status";
@@ -26,6 +28,8 @@ const methodLabel = { upi: "UPI", card: "Card", cod: "Cash on delivery", netbank
 /** Shared by admin and seller order screens. */
 export function OrderManager({ order, base, role }: { order: Order; base: string; role: "admin" | "seller" }) {
   const [o, setO] = useState(order);
+  const router = useRouter();
+  const [deleting, setDeleting] = useState(false);
   const [note, setNote] = useState("");
   const { act } = useAct();
   const [force, setForce] = useState<OrderStatus | "">("");
@@ -109,6 +113,13 @@ export function OrderManager({ order, base, role }: { order: Order; base: string
           <Panel title="Payment"><dl className="-my-2.5 divide-y divide-line"><DetailRow label="Method"><span className="inline-flex items-center gap-1.5"><CreditCard className="size-4 text-muted" />{methodLabel[o.payment.method]}</span></DetailRow><DetailRow label="Status"><StatusBadge status={o.payment.status} /></DetailRow>{role === "admin" && <DetailRow label="Customer"><User className="inline size-4 text-muted" /> {o.customerId.toUpperCase()}</DetailRow>}</dl></Panel>
         </div>
       </div>
+      {role === "admin" && (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-card border-2 border-danger/30 bg-danger-bg/40 p-4">
+          <div><p className="text-sm font-bold text-danger">Delete this order</p><p className="text-xs text-muted">Removes it from the database for good.</p></div>
+          <Button variant="outline" size="sm" className="border-danger/50 text-danger hover:bg-danger-bg" onClick={() => setDeleting(true)}><Trash2 className="size-4" /> Delete order</Button>
+        </div>
+      )}
+      <DeleteOrderDialog order={o} open={deleting} onClose={() => setDeleting(false)} onDeleted={() => router.replace(`${base}/orders`)} />
       <BackLink href={`${base}/orders`} label="Back to orders" remember className="inline-block text-sm text-muted hover:text-fg" />
     </div>
   );

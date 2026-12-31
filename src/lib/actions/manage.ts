@@ -17,6 +17,7 @@ import { siteUrl } from "@/lib/supabase/env";
 import { notifyRestock, notifyReturnStatus, notifySellerApplied, notifySellerDecision, notifyOrderStatus } from "@/lib/email/notify";
 import type { SellerPermissions } from "@/types";
 import { clearDataCache } from "@/lib/data/cache";
+import { cancelOrder } from "./store";
 
 /** For admin / seller screens only (orders, payouts, customers, notifications…): refresh those screens, leave the shop cache alone. */
 const bust = (...paths: string[]) => {
@@ -73,6 +74,27 @@ export async function setShipment(orderId: string, courier: string, tracking: st
     const { error } = await db.from("orders").update({ courier: clampStr(courier, 60) || "ManaBrand Delivery", awb: clampStr(tracking, 60) || null }).eq("id", orderId);
     if (error) throw new Error(error.message);
     bust("/admin", "/seller", "/account"); return { ok: true };
+  });
+}
+/**
+ * Admin: delete an order for good — the order, its items, timeline, notes and any exchange requests are removed from the database.
+ * An order that is still in progress is CANCELLED first (so stock goes back on the shelf and wallet money / an online payment is returned),
+ * then deleted. What was deleted is written to the audit log. Wallet history and reviews stay; they just no longer point at the order.
+ */
+export async function deleteOrder(orderId: string): Promise<Result> {
+  return guarded(["admin"], async (actor) => {
+    if (!isUuid(orderId)) return { ok: false, error: "Order not found." };
+    const db = createAdminClient();
+    const { data: o } = await db.from("orders").select("id, number, status, total, payment_method, payment_status, user_id, created_at").eq("id", orderId).maybeSingle();
+    if (!o) return { ok: false, error: "This order was already deleted." };
+    if (["placed", "confirmed", "packed", "shipped", "out_for_delivery"].includes(o.status)) {
+      const c = await cancelOrder(orderId, "Order removed by ManaBrand");
+      if (!c.ok) return { ok: false, error: `This order is still in progress and could not be cancelled first (${c.error ?? "unknown error"}). Cancel it, then delete it.` };
+    }
+    const { error } = await db.from("orders").delete().eq("id", orderId);
+    if (error) throw new Error(error.message);
+    await db.from("audit_log").insert({ actor_id: actor.id, action: "order.delete", entity: "order", entity_id: orderId, diff: { number: o.number, status: o.status, total: o.total, payment: `${o.payment_method} / ${o.payment_status}`, customer: o.user_id, placed: o.created_at } });
+    bustStore("/admin", "/seller", "/account"); return { ok: true };
   });
 }
 /** Admin: add (positive) or take away (negative) wallet money for a customer, with a note. Never below zero. */
