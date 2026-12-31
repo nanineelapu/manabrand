@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { CheckCircle2, Landmark, Percent, Store, Truck } from "lucide-react";
+import { CheckCircle2, Landmark, MessageCircle, Store, Truck } from "lucide-react";
 import { Logo } from "@/components/brand/logo";
 import { Stepper } from "@/components/shared/blocks";
 import { Button } from "@/components/ui/button";
@@ -10,6 +10,7 @@ import { Checkbox, Field, Input, Textarea } from "@/components/ui/form";
 import { registerSeller } from "@/lib/actions/manage";
 import { passwordError } from "@/lib/auth/validation";
 import { toast } from "@/lib/stores";
+import { SUPPORT_WHATSAPP, waLink } from "@/lib/whatsapp";
 import { cn } from "@/lib/utils";
 
 /** What kind of business the seller runs. Picked at signup so the admin can route approvals and open the right category.
@@ -109,8 +110,12 @@ export function RegisterWizard() {
             <p className="mb-2 text-[12px] text-muted">Pick one or more. Clothing is live today; the others open as more sellers join — pick &ldquo;Other&rdquo; if your category isn&rsquo;t listed.</p>
             <div className="flex flex-wrap gap-2">{cats.map((c) => <button type="button" key={c} aria-pressed={selCats.includes(c)} onClick={() => { setSelCats((l) => (l.includes(c) ? l.filter((x) => x !== c) : [...l, c])); setErrs((e) => ({ ...e, cats: "" })); }} className={cn("h-11 rounded-full border px-5 text-sm font-medium", selCats.includes(c) ? "border-primary bg-primary text-primary-fg" : "border-line-strong bg-card hover:bg-bg-subtle")}>{c}</button>)}</div>
           </fieldset>
-          <div className="mt-2 grid grid-cols-3 gap-2.5 text-center text-xs">
-            {[[Percent, "12% fee", "only on sales"], [Truck, "Free pickup", "from your door"], [Landmark, "T+2 payouts", "to your bank"]].map(([I, t, d]) => { const Icon = I as typeof Percent; return <div key={t as string} className="rounded-card bg-gold-100 p-3"><Icon className="mx-auto size-5 text-gold-500" /><p className="mt-1.5 font-semibold">{t as string}</p><p className="text-muted">{d as string}</p></div>; })}
+          <div className="mt-2 grid grid-cols-2 gap-2.5 text-center text-xs">
+            {[[Truck, "Free pickup", "from your door"], [Landmark, "T+2 payouts", "to your bank"]].map(([I, t, d]) => { const Icon = I as typeof Truck; return <div key={t as string} className="rounded-card bg-gold-100 p-3"><Icon className="mx-auto size-5 text-gold-500" /><p className="mt-1.5 font-semibold">{t as string}</p><p className="text-muted">{d as string}</p></div>; })}
+          </div>
+          <div className="flex flex-col items-start justify-between gap-3 border-2 border-line bg-card p-4 sm:flex-row sm:items-center">
+            <div><p className="text-sm font-extrabold">For more details, contact the admin</p><p className="mt-0.5 text-[13px] font-medium text-muted">Fees, payouts and how selling works — ask on WhatsApp: <b className="text-fg">+91 83176 58309</b></p></div>
+            <Button href={waLink(SUPPORT_WHATSAPP, "Hi ManaBrand! I would like to sell on ManaBrand and have a few questions.")} target="_blank" rel="noopener noreferrer" size="md" className="shrink-0 rounded-full"><MessageCircle className="size-4" /> WhatsApp the admin</Button>
           </div>
         </>}
 
