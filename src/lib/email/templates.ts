@@ -23,8 +23,8 @@ function layout(o: { title: string; preheader: string; body: string; siteUrl: st
 <div style="display:none;max-height:0;overflow:hidden;opacity:0">${esc(o.preheader)}</div>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${BRAND.bg};padding:24px 12px"><tr><td align="center">
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px">
-    <tr><td style="background:${BRAND.ink};border-radius:16px 16px 0 0;padding:22px 28px">
-      <a href="${esc(o.siteUrl)}" style="text-decoration:none"><span style="font-size:22px;font-weight:900;letter-spacing:-0.5px;color:#fff">Mana</span><span style="font-size:22px;font-weight:900;letter-spacing:-0.5px;color:${BRAND.pink}">Brand</span></a>
+    <tr><td style="background:${BRAND.ink};border-radius:16px 16px 0 0;padding:16px 28px">
+      <a href="${esc(o.siteUrl)}" style="text-decoration:none"><img src="${esc(o.siteUrl)}/email-logo.png" width="56" height="70" alt="ManaBrand" style="display:block;border:0;outline:none;width:56px;height:70px;font-size:22px;font-weight:900;color:#ffffff"></a>
     </td></tr>
     <tr><td style="background:#fff;padding:32px 28px;border-radius:0 0 16px 16px;font-size:16px;font-weight:500;line-height:1.65">${o.body}</td></tr>
     <tr><td style="padding:20px 8px;font-size:13px;font-weight:600;line-height:1.65;color:${BRAND.muted};font-weight:600;text-align:center">
@@ -36,6 +36,8 @@ function layout(o: { title: string; preheader: string; body: string; siteUrl: st
 </td></tr></table></body></html>`;
 }
 
+/** "Hi Nani, " + a sentence that starts with a capital → "Hi Nani, your order…". */
+const lower = (t: string) => t.charAt(0).toLowerCase() + t.slice(1);
 const mail = (subject: string, html: string): Mail => ({ subject, html, text: strip(html) });
 const h = (t: string) => `<h1 style="margin:0 0 14px;font-size:26px;font-weight:900;letter-spacing:-0.4px;line-height:1.25;color:${BRAND.ink}">${t}</h1>`;
 const p = (t: string) => `<p style="margin:0 0 14px;font-weight:500;color:${BRAND.ink}">${t}</p>`;
@@ -100,7 +102,7 @@ export const orderStatusEmail = (o: { name: string; number: string; status: stri
   return mail(`Order ${o.number} ${c.subject}`, layout({
     title: `Order ${o.number} ${c.subject}`, preheader: `Order ${o.number} ${c.subject}.`, siteUrl: o.siteUrl,
     reason: "You are receiving this because of an order on ManaBrand.",
-    body: h(c.head) + p(`Hi ${esc(o.name.split(" ")[0])}, ${c.body}`) + p(`Order number: <b>${esc(o.number)}</b>`) + track + button(`${o.siteUrl}/account/orders`, "View order"),
+    body: h(c.head) + p(`Hi ${esc(o.name.split(" ")[0])}, ${lower(c.body)}`) + p(`Order number: <b>${esc(o.number)}</b>`) + track + button(`${o.siteUrl}/account/orders`, "View order"),
   }));
 };
 
@@ -114,7 +116,7 @@ export const returnUpdateEmail = (o: { name: string; number: string; status: str
   const t = RETURN_COPY[o.status]; if (!t) return null;
   return mail(`Update on your exchange for order ${o.number}`, layout({
     title: "Exchange update", preheader: t, siteUrl: o.siteUrl, reason: "You are receiving this because you asked for an exchange on ManaBrand.",
-    body: h("An update on your exchange") + p(`Hi ${esc(o.name.split(" ")[0])}, ${t}`) + p(`Order number: <b>${esc(o.number)}</b>`) + button(`${o.siteUrl}/account/orders`, "See your orders"),
+    body: h("An update on your exchange") + p(`Hi ${esc(o.name.split(" ")[0])}, ${lower(t)}`) + p(`Order number: <b>${esc(o.number)}</b>`) + button(`${o.siteUrl}/account/orders`, "See your orders"),
   }));
 };
 
