@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import { FallbackImage as Image } from "@/components/brand/fallback-image";
 
 /** Hero slide 0 — ManaBrand logo animation, lighter than the old HeroBrandFlow.
  *  - one centred logo with a GPU-only breathe animation

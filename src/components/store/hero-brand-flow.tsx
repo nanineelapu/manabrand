@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import { FallbackImage as Image } from "@/components/brand/fallback-image";
 import { useEffect, useRef } from "react";
 
 /**

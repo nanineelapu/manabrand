@@ -2,17 +2,21 @@ import Image from "next/image";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
 
-/** The official ManaBrand logo (public/logo.png, transparent PNG, 819×1024). */
+/**
+ * The official ManaBrand logo. The full file (public/logo.png, 819×1024) is heavy, so small and large copies are used (…-200.png, …-480.png) and
+ * shown as they are: the logo never goes through Vercel's image optimizer, so it can't break when that allowance runs out.
+ */
 const HEIGHT = { xs: 36, sm: 44, md: 56, lg: 96, xl: 140, "2xl": 224, "3xl": 288 } as const;
 const HCLASS = { xs: "h-9", sm: "h-11", md: "h-14", lg: "h-24", xl: "h-36", "2xl": "h-56", "3xl": "h-72" } as const;
 export type LogoSize = keyof typeof HEIGHT;
 
 export function LogoImage({ size = "md", className, priority, invert }: { size?: LogoSize; className?: string; priority?: boolean; invert?: boolean }) {
   const h = HEIGHT[size];
-  const src = invert ? "/logo-dark.png" : "/logo.png";
+  const big = h > 100;   // 200 px tall copy for small logos, 480 px tall for the big ones (splash screen, login)
+  const src = `${invert ? "/logo-dark" : "/logo"}-${big ? 480 : 200}.png`;
   return (
-    <Image src={src} alt="ManaBrand" width={819} height={1024} priority={priority}
-      sizes={`${Math.round(h * 0.8)}px`} className={cn("w-auto select-none object-contain", HCLASS[size], className)} />
+    <Image src={src} alt="ManaBrand" width={big ? 384 : 160} height={big ? 480 : 200} priority={priority} unoptimized
+      className={cn("w-auto select-none object-contain", HCLASS[size], className)} />
   );
 }
 

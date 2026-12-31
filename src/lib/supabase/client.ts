@@ -31,13 +31,34 @@ async function withRetry<T>(fn: () => Promise<T>, attempts = 3, delayMs = 800): 
   throw new Error("Upload failed after retries.");
 }
 
+/**
+ * Phone photos are 3-8 MB and 4000+ px wide. Before uploading, scale a big photo down to 1600 px on its longest side and re-compress it
+ * (same file type, so the file name stays right). The shop never shows it larger than that, and every shopper downloads far less.
+ * If anything about this fails, or the result is not smaller, the original is uploaded unchanged.
+ */
+export async function shrinkImage(file: File, maxEdge = 1600, quality = 0.82): Promise<File> {
+  try {
+    if (typeof createImageBitmap !== "function" || !["image/jpeg", "image/webp", "image/png"].includes(file.type)) return file;
+    if (file.size < 250 * 1024) return file;   // already small
+    const bmp = await createImageBitmap(file);
+    const scale = Math.min(1, maxEdge / Math.max(bmp.width, bmp.height));
+    const w = Math.round(bmp.width * scale), h = Math.round(bmp.height * scale);
+    const canvas = document.createElement("canvas"); canvas.width = w; canvas.height = h;
+    const ctx = canvas.getContext("2d"); if (!ctx) return file;
+    ctx.drawImage(bmp, 0, 0, w, h); bmp.close?.();
+    const blob = await new Promise<Blob | null>((res) => canvas.toBlob(res, file.type, quality));
+    return blob && blob.size < file.size ? new File([blob], file.name, { type: file.type, lastModified: Date.now() }) : file;
+  } catch { return file; }
+}
+
 /** Uploads to a public bucket and returns the public URL. `path` MUST start with the seller's id folder. */
 export async function uploadPublicImage(bucket: "product-images" | "seller-assets" | "banners", path: string, file: File): Promise<string> {
   if (!isSupabaseConfigured()) throw new Error("Storage is not connected.");
   const bad = validateImage(file); if (bad) throw new Error(bad);
   const supabase = browserClient();
+  const small = await shrinkImage(file);
   return withRetry(async () => {
-    const { error } = await supabase.storage.from(bucket).upload(path, file, { contentType: file.type, upsert: true });
+    const { error } = await supabase.storage.from(bucket).upload(path, small, { contentType: small.type, upsert: true });
     if (error) throw new Error(error.message);
     return supabase.storage.from(bucket).getPublicUrl(path).data.publicUrl;
   });

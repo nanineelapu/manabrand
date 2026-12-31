@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import Image from "next/image";
+import { FallbackImage as Image } from "@/components/brand/fallback-image";
 import Link from "next/link";
 import { ArrowRight, X } from "lucide-react";
 import { isOptimisable } from "@/components/brand/product-image";

@@ -13,11 +13,10 @@ const nextConfig: NextConfig = {
       { protocol: "https", hostname: "**.supabase.co" },   // uploaded product / banner photos
       { protocol: "https", hostname: "cdn.sanity.io" },
     ],
-    // Every different size AND format of a photo is one billed "transformation" (and one cache write) on Vercel, so keep the lists short:
-    // WebP only (AVIF would double them) and four page widths / four small sizes instead of the default eight / eight.
-    formats: ["image/webp"],
-    deviceSizes: [640, 828, 1080, 1200],
-    imageSizes: [96, 160, 256, 384],
+    // AVIF + WebP and Next's default sizes. Do NOT change these casually: every photo version Vercel has already made is stored under these
+    // exact settings, and once the monthly free image allowance is used up Vercel refuses to make new versions (402), which breaks the pictures.
+    // (FallbackImage shows the original photo if that ever happens.)
+    formats: ["image/avif", "image/webp"],
     minimumCacheTTL: 60 * 60 * 24 * 30,   // an optimised photo is reused for 30 days
   },
   // NOTE: `cacheComponents` / `partialPrefetching` (enabled by the scaffold) are

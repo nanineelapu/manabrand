@@ -1,4 +1,4 @@
-import Image from "next/image";
+import { FallbackImage as Image } from "@/components/brand/fallback-image";
 import { photoUrl, type PhotoKind } from "@/lib/images";
 import { cn } from "@/lib/utils";
 

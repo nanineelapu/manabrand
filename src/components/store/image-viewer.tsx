@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal, flushSync } from "react-dom";
-import Image from "next/image";
+import { FallbackImage as Image } from "@/components/brand/fallback-image";
 import { ChevronLeft, ChevronRight, Minus, Plus, X } from "lucide-react";
 import { isOptimisable } from "@/components/brand/product-image";
 import { cn } from "@/lib/utils";
