@@ -222,9 +222,11 @@ async function queryProductsRaw(qy: ProductQuery = {}) {
   }
   main = main.range((page - 1) * pageSize, page * pageSize - 1);
 
+  // "load more as you scroll" only needs the next products, not the filter menus or the grand total, so it skips that extra work (facets: false)
+  const wantFacets = qy.facets !== false;
   const [{ data, count, error }, facetRes] = await Promise.all([
     main,
-    base(db.from("products").select("seller_id, price, option_label, product_options(value), product_colors(name, hex)")).limit(1000),
+    wantFacets ? base(db.from("products").select("seller_id, price, option_label, product_options(value), product_colors(name, hex)")).limit(1000) : Promise.resolve({ data: [] as any[] }),
   ]);
   if (error) throw new Error(error.message);
   const f = (facetRes.data ?? []) as any[];
@@ -239,7 +241,7 @@ async function queryProductsRaw(qy: ProductQuery = {}) {
     const { data: anyListed } = await db.from("product_colors").select("id").eq("listed", true).limit(1);
     if (anyListed?.length) {
       items = items.flatMap((p) => [p, ...variantCards(p)]);
-      const all = ok(await narrow(base(db.from("products").select("id, product_colors(id, sort, listed), product_options(color_id, stock)"))).limit(1000), []) as any[];
+      const all = wantFacets ? (ok(await narrow(base(db.from("products").select("id, product_colors(id, sort, listed), product_options(color_id, stock)"))).limit(1000), []) as any[]) : [];
       total += all.reduce((n, r) => {
         const cols = [...(r.product_colors ?? [])].sort(byOrder).slice(1).filter((c: any) => c.listed);
         return n + cols.filter((c: any) => (r.product_options ?? []).some((o: any) => o.color_id === c.id && o.stock > 0)).length;

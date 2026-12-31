@@ -36,6 +36,8 @@ export interface ProductQuery {
   collection?: string; badge?: string; page?: number; pageSize?: number; ids?: string[];
   /** false = one card per product (no extra cards for variants switched on for the shop listing) */
   variants?: boolean;
+  /** false = skip the filter-menu data and the grand total (used when loading the next batch of a long list) */
+  facets?: boolean;
 }
 
 const live = () => products.filter((p) => p.status === "active");

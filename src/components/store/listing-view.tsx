@@ -5,9 +5,10 @@ import { Breadcrumb, EmptyState, Pagination } from "@/components/ui/display";
 import { Button } from "@/components/ui/button";
 import { ActiveFilters, FilterSheetButton, FilterSidebar, SortSelect } from "@/components/store/filters";
 import { ProductGrid } from "@/components/store/product-card";
+import { MoreProducts } from "@/components/store/more-products";
 import { SORTS, queryProducts, type ProductQuery } from "@/lib/data";
 
-/** Shared listing shell: header → toolbar (sort/filter) → chips → sidebar + grid → pagination. */
+/** Shared listing shell: header → toolbar (sort/filter) → chips → sidebar + grid. More products load on the same page as you scroll (no page numbers). */
 export async function ListingView({
   title, subtitle, query, basePath, crumbs, subs, hero, searchParams, hideSubFilter,
 }: {
@@ -66,7 +67,15 @@ export async function ListingView({
             <EmptyState icon={<SearchX />} title="No products match" body="Try removing a filter or two to see more."
               action={<Button href={basePath} variant="outline">Clear filters</Button>} />
           )}
-          <Pagination page={page} pages={pages} hrefFor={hrefFor} className="mt-10" />
+          {items.length > 0 && (
+            <>
+              {/* the rest of the products load below as the shopper scrolls; `key` restarts it whenever a filter / sort / search changes */}
+              <MoreProducts key={`${basePath}?${JSON.stringify(searchParams)}`} query={{ ...query, page: undefined, pageSize: undefined }} nextPage={page + 1} pages={pages} total={total}
+                className="lg:grid-cols-3 xl:grid-cols-3 2xl:grid-cols-4" />
+              {/* without JavaScript (and for search engines) the plain page numbers are still there */}
+              <noscript><Pagination page={page} pages={pages} hrefFor={hrefFor} className="mt-10" /></noscript>
+            </>
+          )}
         </div>
       </div>
     </div>
