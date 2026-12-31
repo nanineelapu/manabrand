@@ -110,14 +110,16 @@ export async function deleteOrder(orderId: string): Promise<Result> {
     const db = createAdminClient();
     const { data: o } = await db.from("orders").select("id, number, status, total, payment_method, payment_status, user_id, created_at").eq("id", orderId).maybeSingle();
     if (!o) return { ok: false, error: "This order was already deleted." };
-    if (["placed", "confirmed", "packed", "shipped", "out_for_delivery"].includes(o.status)) {
+    const wasActive = ["placed", "confirmed", "packed", "shipped", "out_for_delivery"].includes(o.status);
+    if (wasActive) {
       const c = await cancelOrder(orderId, "Order removed by ManaBrand");
       if (!c.ok) return { ok: false, error: `This order is still in progress and could not be cancelled first (${c.error ?? "unknown error"}). Cancel it, then delete it.` };
     }
     const { error } = await db.from("orders").delete().eq("id", orderId);
     if (error) throw new Error(error.message);
     await db.from("audit_log").insert({ actor_id: actor.id, action: "order.delete", entity: "order", entity_id: orderId, diff: { number: o.number, status: o.status, total: o.total, payment: `${o.payment_method} / ${o.payment_status}`, customer: o.user_id, placed: o.created_at } });
-    bustStore("/admin", "/seller", "/account"); return { ok: true };
+    // only an order that was still open put stock back on the shelf; deleting a finished one changes nothing shoppers see
+    (wasActive ? bustStore : bust)("/admin", "/seller", "/account"); return { ok: true };
   });
 }
 /** Admin: add (positive) or take away (negative) wallet money for a customer, with a note. Never below zero. */

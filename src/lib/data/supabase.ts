@@ -148,7 +148,7 @@ export async function getSellerNames(): Promise<Record<string, string>> {
 }
 
 async function categoryId(slug: string) {
-  const id = await cachedQuery(`catid:${slug}`, 300_000, async () => ((ok(await pub().from("categories").select("id").eq("slug", slug).maybeSingle()) as any)?.id ?? null) as string | null);
+  const id = await cachedQuery(`catid:${slug}`, STORE_FRESH_LONG_MS, async () => ((ok(await pub().from("categories").select("id").eq("slug", slug).maybeSingle()) as any)?.id ?? null) as string | null);
   return id ?? undefined;
 }
 

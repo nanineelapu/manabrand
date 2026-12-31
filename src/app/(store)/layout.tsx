@@ -15,8 +15,12 @@ import { getPublicCoupons, getCategories, getShippingConfig, getSubcategoryMap, 
 import { groupOf } from "@/lib/fashion";
 import { unisexMirror } from "@/lib/unisex";
 
-/** Public pages are cached and refreshed in the background every 10 minutes (the data they read refreshes sooner, see STORE_FRESH_MS); admin edits refresh them at once (see clearDataCache). */
-export const revalidate = 600;
+/**
+ * Public pages are cached and refreshed in the background at most once an hour. Every refresh is a billed "ISR write" on Vercel and these pages are heavy,
+ * so a short time here ran the free allowance out. Admin edits still show at once (see clearDataCache); only changes that bypass the admin
+ * (for example the stock going down when a customer orders) can take up to an hour to show on a page. Checkout always checks the real stock.
+ */
+export const revalidate = 3600;
 
 export default async function StoreLayout({ children }: LayoutProps<"/">) {
   const [categories, trending, coupons, subs, lite, shipping, [site, navContent]] = await Promise.all([
