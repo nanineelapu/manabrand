@@ -31,7 +31,7 @@ export function MobileTabBar() {
   const mounted = useMounted();
   const lines = useCart((s) => s.lines);
   const bag = useBagCount();
-  const { byId, coupons } = useStoreData();
+  const { byId, coupons, loaded } = useStoreData();
   const wish = useWishlist((s) => s.ids.length);
   const app = useInstallApp();
   const [help, setHelp] = useState(false);
@@ -41,7 +41,7 @@ export function MobileTabBar() {
   if (hideOn.some((r) => r.test(pathname))) return null;
   const current = tabs.findIndex((t) => t.match(pathname));
 
-  const subtotal = bag > 0 ? priceCart(lines, byId, coupons, null).subtotal : 0;
+  const subtotal = bag > 0 && loaded ? priceCart(lines, byId, coupons, null).subtotal : 0;
 
   return (
     <>
@@ -56,7 +56,7 @@ export function MobileTabBar() {
         </span>
         <span className="min-w-0 flex-1 leading-tight">
           <span className="block truncate text-[13px] font-bold text-neutral-900">{bag} {bag === 1 ? "item" : "items"} in bag</span>
-          <span className="block text-[11px] font-medium text-neutral-500 tabular">{formatINR(subtotal)}</span>
+          <span className="block text-[11px] font-medium text-neutral-500 tabular">{loaded ? formatINR(subtotal) : "…"}</span>
         </span>
         <span className="inline-flex shrink-0 items-center gap-0.5 rounded-full bg-primary px-3 py-1.5 text-[12px] font-bold text-white">View <ChevronRight className="size-3.5" /></span>
       </Link>

@@ -52,7 +52,7 @@ export default async function StoreLayout({ children }: LayoutProps<"/">) {
 
   return (
     <div data-surface="store" className="flex min-h-dvh flex-col overflow-x-clip bg-bg text-fg">
-      <StoreDataProvider products={lite} coupons={couponLite} shipping={shipping}>
+      <StoreDataProvider coupons={couponLite} shipping={shipping}>
         <RouteProgress />
         <RegisterServiceWorker />
         <Preloader />

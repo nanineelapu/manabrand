@@ -9,11 +9,12 @@ import { toast } from "@/lib/stores";
 import { cn, formatINR } from "@/lib/utils";
 import { DeliveryAreaSheet, useDealBoxMember, useDelivery } from "./delivery-area";
 import { useLinesSource } from "./checkout-lines";
-import { useStoreData } from "./store-data";
+import { useEnsureProducts, useStoreData } from "./store-data";
 
 export function useCartPricing() {
   const { lines, coupon } = useLinesSource();
   const { byId, coupons } = useStoreData();
+  useEnsureProducts();   // the bag is priced from the product list, which loads the first time it is needed
   const isMember = useDealBoxMember();
   const { fee } = useDelivery();   // delivery depends on the area the order goes to
   return priceCart(lines, byId, coupons, coupon, isMember, fee);

@@ -13,19 +13,21 @@ import { stockIssue } from "@/lib/cart";
 import { variantName } from "@/lib/variant";
 import { walletToUse } from "@/lib/wallet";
 import { CouponBox, PriceBreakdown, useCartPricing } from "./price-breakdown";
+import { useStoreData } from "./store-data";
 import { WalletCard } from "./wallet-card";
 import { Skeleton } from "@/components/ui/display";
 
 export function CartView({ isGuest = false, walletBalance = 0 }: { isGuest?: boolean; walletBalance?: number }) {
   const mounted = useMounted();
   const cart = useCartPricing();
+  const { loaded } = useStoreData();
   // a line that cannot be fulfilled (sold out, or more than what is left) blocks checkout until fixed
   const blocked = cart.lines.some((l) => stockIssue(l)?.blocking);
   const itemsValue = Math.max(0, cart.subtotal - cart.discount);   // the wallet tier follows what you buy, not delivery fees
   const { setQty, remove } = useCart();
   const wish = useWishlist();
 
-  if (!mounted) return <div className="container-page space-y-4 py-8"><Skeleton className="h-8 w-40" /><Skeleton className="h-32" /><Skeleton className="h-32" /></div>;
+  if (!mounted || !loaded) return <div className="container-page space-y-4 py-8"><Skeleton className="h-8 w-40" /><Skeleton className="h-32" /><Skeleton className="h-32" /></div>;
 
   if (cart.count === 0) {
     return (

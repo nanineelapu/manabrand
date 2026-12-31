@@ -25,6 +25,7 @@ import { useDelivery } from "./delivery-area";
 import { BuyNowScope, useLinesSource } from "./checkout-lines";
 import { startRouteProgress } from "@/components/ui/route-progress";
 import { CouponBox, PriceBreakdown, useCartPricing } from "./price-breakdown";
+import { useStoreData } from "./store-data";
 import { WalletCard } from "./wallet-card";
 
 type Pay = "upi" | "card" | "cod" | "netbanking";
@@ -46,6 +47,7 @@ function CheckoutSteps({ addresses: initial, onlinePayments = true, gateway = fa
   const router = useRouter();
   const mounted = useMounted();
   const cart = useCartPricing();
+  const { loaded } = useStoreData();
   const { shipping, area: deliveryArea, setArea, codFee: codSetting } = useDelivery();
   const { clear, setQty, remove, coupon: couponCode } = useLinesSource();
 
@@ -74,7 +76,7 @@ function CheckoutSteps({ addresses: initial, onlinePayments = true, gateway = fa
   const chosenArea = chosen ? areaOfAddress(shipping, chosen) : null;
   useEffect(() => { if (chosenArea) setArea(chosenArea); }, [chosenArea, setArea]);
 
-  if (!mounted) return <div className="container-page space-y-4 py-8"><Skeleton className="h-8 w-48" /><Skeleton className="h-40" /><Skeleton className="h-40" /></div>;
+  if (!mounted || !loaded) return <div className="container-page space-y-4 py-8"><Skeleton className="h-8 w-48" /><Skeleton className="h-40" /><Skeleton className="h-40" /></div>;
   if (cart.count === 0) {
     return <div className="container-page py-16"><EmptyState icon={<ShoppingBag />} title="Nothing to check out" body="Your bag is empty." action={<Button href="/shop">Continue shopping</Button>} /></div>;
   }

@@ -14,7 +14,8 @@ export function SearchOverlay({ trending }: { trending: string[] }) {
   const setOpen = useUi((s) => s.setSearch);
   const [q, setQ] = useState("");
   const router = useRouter();
-  const { products } = useStoreData();
+  const { products, ensure } = useStoreData();
+  useEffect(() => { if (open) ensure(); }, [open, ensure]);   // the product list is only downloaded the first time search is opened
   const recent = useRecentSearches();
   const input = useRef<HTMLInputElement>(null);
 

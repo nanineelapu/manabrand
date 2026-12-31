@@ -11,7 +11,7 @@ import { toast, useCart, useWishlist } from "@/lib/stores";
 import { useMounted } from "@/lib/stores/hydrate";
 import { cn } from "@/lib/utils";
 import { colorUnits, firstInStockColor, unitsOf } from "@/lib/stock";
-import { useStoreData, type ProductLite } from "./store-data";
+import { useEnsureProducts, useStoreData, type ProductLite } from "./store-data";
 
 function MoveToBag({ p, onClose }: { p: ProductLite; onClose: () => void }) {
   const [size, setSize] = useState<string | null>(p.sizes.length === 1 ? p.sizes[0] : null);
@@ -44,9 +44,10 @@ export function WishlistView() {
   const ids = useWishlist((s) => s.ids);
   const toggle = useWishlist((s) => s.toggle);
   const { byId } = useStoreData();
+  const loaded = useEnsureProducts();
   const [moving, setMoving] = useState<ProductLite | null>(null);
 
-  if (!mounted) return <div className="container-page grid grid-cols-2 gap-4 py-8 md:grid-cols-4">{Array.from({ length: 4 }, (_, i) => <Skeleton key={i} className="aspect-[3/4]" />)}</div>;
+  if (!mounted || !loaded) return <div className="container-page grid grid-cols-2 gap-4 py-8 md:grid-cols-4">{Array.from({ length: 4 }, (_, i) => <Skeleton key={i} className="aspect-[3/4]" />)}</div>;
   const items = ids.map((id) => byId.get(id)).filter(Boolean) as ProductLite[];
 
   return (

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { ShoppingBag, Trash2 } from "lucide-react";
 import { ProductImage } from "@/components/brand/product-image";
 import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/display";
 import { QuantityStepper } from "@/components/ui/form";
 import { Sheet } from "@/components/ui/sheet";
 import { priceCart } from "@/lib/cart";
@@ -45,8 +46,9 @@ export function MiniCart() {
   const open = useUi((s) => s.cartOpen);
   const setOpen = useUi((s) => s.setCart);
   const { lines } = useCart();
-  const { byId, coupons } = useStoreData();
+  const { byId, coupons, loaded } = useStoreData();
   const cart = priceCart(lines, byId, coupons, null);
+  const waiting = !loaded && lines.length > 0;   // the product list is still arriving
   const close = () => setOpen(false);
 
   return (
@@ -63,7 +65,9 @@ export function MiniCart() {
           </div>
         </div>
       )}>
-      {cart.count === 0 ? (
+      {waiting ? (
+        <div className="space-y-4 py-2"><Skeleton className="h-24" /><Skeleton className="h-24" /></div>
+      ) : cart.count === 0 ? (
         <div className="flex flex-col items-center py-14 text-center">
           <span className="mb-4 grid size-16 place-items-center rounded-full bg-bg-subtle"><ShoppingBag className="size-7 text-muted" /></span>
           <h3 className="font-display text-xl font-semibold">Your bag is empty</h3>
