@@ -63,7 +63,7 @@ export function Avatar({ name, size = 36, className, tone }: { name: string; siz
   const hues = ["#cc4a33", "#e09a1f", "#2f7d5b", "#2f6fa3", "#8b6bb0", "#b13a26"];
   const bg = tone ?? hues[(name.charCodeAt(0) + name.length) % hues.length];
   return (
-    <span aria-hidden className={cn("inline-grid shrink-0 place-items-center rounded-full font-semibold text-white", className)}
+    <span aria-hidden data-keep-round className={cn("inline-grid shrink-0 place-items-center rounded-full font-semibold text-white", className)}
       style={{ width: size, height: size, background: bg, fontSize: size * 0.38 }}>
       {initials(name)}
     </span>

@@ -168,9 +168,12 @@
   --rail-fg: #d5e2dc;
   --rail-muted: #7f948b;
   --rail-active: rgb(255 255 255 / 0.09);
-  --r-ctl: 10px;
-  --r-card: 16px;
+  --r-ctl: 0px;
+  --r-card: 0px;
 }
+/* The admin panel is square-cornered: every box, button, tab, badge, field and popup. Only switches and initials avatars stay round (data-keep-round). */
+[data-surface="admin"] *, [data-surface="admin"] *::before, [data-surface="admin"] *::after { border-radius: 0 !important; }
+[data-surface="admin"] [data-keep-round], [data-surface="admin"] [data-keep-round] *, [data-surface="admin"] [data-keep-round]::before, [data-surface="admin"] [data-keep-round]::after { border-radius: 9999px !important; }
 
 /* ---- Surface: SELLER — warm amber glass --------------------------------- */
 [data-surface="seller"] {
