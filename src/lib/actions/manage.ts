@@ -77,6 +77,29 @@ export async function setShipment(orderId: string, courier: string, tracking: st
   });
 }
 /**
+ * Cash on delivery: the cash has been handed over (or not). Marks the order paid / pending. Delivering a COD order marks it paid on its own;
+ * this switch is for when the cash is collected at another time, or to undo a mistake. Only cash-on-delivery orders, and never a cancelled one.
+ */
+export async function setCodCollected(orderId: string, collected: boolean): Promise<Result> {
+  return guarded(["admin", "seller"], async (actor) => {
+    if (!isUuid(orderId)) return { ok: false, error: "Order not found." };
+    const db = createAdminClient();
+    if (actor.role === "seller") {
+      const me = await mySeller(await createClient(), actor.id);
+      const { data } = me ? await db.from("order_items").select("id").eq("order_id", orderId).eq("seller_id", me.id).limit(1) : { data: [] };
+      if (!data?.length) return { ok: false, error: "You can only update orders that include your products." };
+    }
+    const { data: o } = await db.from("orders").select("id, status, payment_method").eq("id", orderId).maybeSingle();
+    if (!o) return { ok: false, error: "Order not found." };
+    if (o.payment_method !== "cod") return { ok: false, error: "This is not a cash-on-delivery order." };
+    if (o.status === "cancelled") return { ok: false, error: "This order is cancelled." };
+    const { error } = await db.from("orders").update({ payment_status: collected ? "paid" : "pending" }).eq("id", orderId);
+    if (error) throw new Error(error.message);
+    await db.from("order_events").insert({ order_id: orderId, status: o.status, note: collected ? "Cash on delivery: cash collected" : "Cash on delivery: marked as not collected" });
+    bust("/admin", "/seller", "/account"); return { ok: true };
+  });
+}
+/**
  * Admin: delete an order for good — the order, its items, timeline, notes and any exchange requests are removed from the database.
  * An order that is still in progress is CANCELLED first (so stock goes back on the shelf and wallet money / an online payment is returned),
  * then deleted. What was deleted is written to the audit log. Wallet history and reviews stay; they just no longer point at the order.

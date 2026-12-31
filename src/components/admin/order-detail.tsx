@@ -9,10 +9,11 @@ import { orderUpdateLink } from "@/lib/whatsapp";
 import { OrderTimeline, Panel } from "@/components/shared/blocks";
 import { StatusBadge } from "@/components/shared/status";
 import { ProductImage } from "@/components/brand/product-image";
-import { Avatar, DetailRow } from "@/components/ui/display";
+import { Avatar, Badge, DetailRow } from "@/components/ui/display";
 import { Button } from "@/components/ui/button";
-import { Field, Input, Select, Textarea } from "@/components/ui/form";
-import { addOrderNote, setOrderStatus, setShipment } from "@/lib/actions/manage";
+import { Field, Input, Select, Switch, Textarea } from "@/components/ui/form";
+import { addOrderNote, setCodCollected, setOrderStatus, setShipment } from "@/lib/actions/manage";
+import { codState } from "@/lib/payment-label";
 import { cancelOrder } from "@/lib/actions/store";
 import { useAct } from "@/lib/actions/use-act";
 import { BackLink } from "@/components/shared/list-memory";
@@ -39,6 +40,7 @@ export function OrderManager({ order, base, role }: { order: Order; base: string
   const applyLocal = (to: OrderStatus, msg: string) => {
     setO((p) => ({
       ...p, status: to,
+      payment: to === "delivered" && p.payment.method === "cod" ? { ...p.payment, status: "paid" } : p.payment,   // delivering a cash-on-delivery order marks the cash as collected
       timeline: [...p.timeline, { status: to, at: new Date().toISOString(), note: msg || `Updated by ${role}` }],
       courier: to === "shipped" && !p.courier ? "ManaBrand Delivery" : p.courier,
     }));
@@ -110,7 +112,14 @@ export function OrderManager({ order, base, role }: { order: Order; base: string
             <div className="flex items-center gap-3"><Avatar name={o.customerName} size={42} /><div className="min-w-0"><Link href={`/admin/customers/${o.customerId}`} className={role === "admin" ? "text-sm font-semibold hover:underline" : "pointer-events-none text-sm font-semibold"}>{o.customerName}</Link><p className="text-xs text-muted">{o.address.phone}</p></div></div>
             <p className="mt-4 flex gap-2 text-[13px] leading-relaxed text-muted"><MapPin className="mt-0.5 size-4 shrink-0" />{o.address.line1}, {o.address.city}, {o.address.state} – {o.address.pincode}</p>
           </Panel>
-          <Panel title="Payment"><dl className="-my-2.5 divide-y divide-line"><DetailRow label="Method"><span className="inline-flex items-center gap-1.5"><CreditCard className="size-4 text-muted" />{methodLabel[o.payment.method]}</span></DetailRow><DetailRow label="Status"><StatusBadge status={o.payment.status} /></DetailRow>{role === "admin" && <DetailRow label="Customer"><User className="inline size-4 text-muted" /> {o.customerId.toUpperCase()}</DetailRow>}</dl></Panel>
+          <Panel title="Payment"><dl className="-my-2.5 divide-y divide-line"><DetailRow label="Method"><span className="inline-flex items-center gap-1.5"><CreditCard className="size-4 text-muted" />{methodLabel[o.payment.method]}</span></DetailRow><DetailRow label="Status">{(() => { const c = codState(o); return c ? <Badge tone={c.tone} dot>{c.label}</Badge> : <StatusBadge status={o.payment.status} />; })()}</DetailRow>{role === "admin" && <DetailRow label="Customer"><User className="inline size-4 text-muted" /> {o.customerId.toUpperCase()}</DetailRow>}</dl>
+            {o.payment.method === "cod" && o.status !== "cancelled" && (
+              <div className="mt-4 flex items-center justify-between gap-3 border-2 border-line px-3.5 py-3">
+                <div className="min-w-0"><p className="text-sm font-bold">Cash collected</p><p className="text-xs text-muted">Switch on once the customer has paid the delivery person. It also turns on by itself when the order is marked delivered.</p></div>
+                <Switch label="Cash collected" checked={o.payment.status === "paid"} onChange={(v) => act(() => setCodCollected(o.id, v), { success: v ? "Cash collected — payment marked as paid" : "Marked as not collected", refresh: false, onOk: () => setO((p) => ({ ...p, payment: { ...p.payment, status: v ? "paid" : "pending" } })), onDemo: () => setO((p) => ({ ...p, payment: { ...p.payment, status: v ? "paid" : "pending" } })) })} />
+              </div>
+            )}
+          </Panel>
         </div>
       </div>
       {role === "admin" && (

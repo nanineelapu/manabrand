@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { announceNewOrder, notifyContact, notifyNewsletter, notifyOrderPlaced, notifyOrderStatus } from "@/lib/email/notify";
 import { createRzpOrder, onlinePaymentsLive, verifyCheckoutSignature } from "@/lib/payments/razorpay";
+import { recordPaidMethod } from "@/lib/payments/method";
 import { abandonUnpaidOrder } from "@/lib/payments/abandon";
 import { refundOrderIfPaid } from "@/lib/payments/refund";
 import { supabaseUrl } from "@/lib/supabase/env";
@@ -298,6 +299,7 @@ export async function confirmPayment(input: { orderId: string; rzpOrderId: strin
     if (!o || o.user_id !== actor.id || o.payment_ref !== input.rzpOrderId) return { ok: false, error: "This payment doesn’t match your order." };
     const { error } = await db.rpc("confirm_payment", { p_order: o.id, p_ref: input.paymentId });
     if (error) throw new Error(error.message);
+    await recordPaidMethod(db, o.id, input.paymentId);   // UPI / card / net banking — whatever the shopper really used
     await announceNewOrder(o.id);    // admin + sellers hear about the order only now that it is paid
     await notifyOrderPlaced(o.id);   // the payment is in → now (and only now) the shopper gets "order confirmed"
     revalidatePath("/account/orders"); revalidatePath("/admin/orders");

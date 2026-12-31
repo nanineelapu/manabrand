@@ -165,10 +165,16 @@ function CheckoutSteps({ addresses: initial, onlinePayments = true, gateway = fa
     );
   };
 
+  // With a payment gateway the shopper picks UPI / card / bank inside the payment window, so here it is one choice: "Pay online".
+  // (The order records what they really used once the payment goes through.)
   const payOptions: { id: Pay; label: string; sub: string; icon: React.ReactNode }[] = [
-    { id: "upi", label: "UPI", sub: "GPay, PhonePe, Paytm & more", icon: <Smartphone className="size-5" /> },
-    { id: "card", label: "Credit / Debit card", sub: "Visa, Mastercard, RuPay", icon: <CreditCard className="size-5" /> },
-    { id: "netbanking", label: "Net banking", sub: "All major banks", icon: <Building2 className="size-5" /> },
+    ...(gateway
+      ? [{ id: "upi" as Pay, label: "Pay online", sub: "UPI, debit / credit card, net banking — you choose on the next screen", icon: <CreditCard className="size-5" /> }]
+      : [
+          { id: "upi" as Pay, label: "UPI", sub: "GPay, PhonePe, Paytm & more", icon: <Smartphone className="size-5" /> },
+          { id: "card" as Pay, label: "Credit / Debit card", sub: "Visa, Mastercard, RuPay", icon: <CreditCard className="size-5" /> },
+          { id: "netbanking" as Pay, label: "Net banking", sub: "All major banks", icon: <Building2 className="size-5" /> },
+        ]),
     { id: "cod", label: "Cash on delivery", sub: codSetting > 0 ? `₹${codSetting} handling fee` : "Pay when your order arrives", icon: <Banknote className="size-5" /> },
   ];
 

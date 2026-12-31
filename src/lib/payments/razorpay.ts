@@ -28,6 +28,20 @@ async function post<T>(path: string, body: Record<string, unknown>): Promise<{ o
   }
 }
 
+/**
+ * How a captured payment was really made, as one of our payment methods (upi / card / netbanking / wallet).
+ * The shopper picks "pay online" at checkout and chooses UPI, card or bank inside Razorpay's window, so only Razorpay knows.
+ * Returns null when it can't be found out (the order simply keeps the method it was placed with).
+ */
+export async function fetchRzpPaymentMethod(paymentId: string): Promise<"upi" | "card" | "netbanking" | "wallet" | null> {
+  try {
+    const res = await fetch(`${API}/payments/${encodeURIComponent(paymentId)}`, { headers: { Authorization: basic() }, signal: AbortSignal.timeout(10000), cache: "no-store" });
+    if (!res.ok) return null;
+    const m = ((await res.json()) as { method?: string }).method;
+    return m === "upi" ? "upi" : m === "card" || m === "emi" ? "card" : m === "netbanking" ? "netbanking" : m === "wallet" ? "wallet" : null;
+  } catch { return null; }
+}
+
 /** Create the Razorpay order that the checkout window pays against. Amounts are in paise. */
 export async function createRzpOrder(o: { amountInr: number; receipt: string; notes?: Record<string, string> }) {
   return post<{ id: string; amount: number }>("/orders", { amount: Math.round(o.amountInr * 100), currency: "INR", receipt: o.receipt, notes: o.notes });

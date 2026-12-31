@@ -7,6 +7,8 @@ import { DeleteOrderDialog } from "@/components/admin/delete-order";
 import { ListToolbar, useListFilter } from "@/components/shared/list-toolbar";
 import { DataTable } from "@/components/shared/data-table";
 import { StatusBadge } from "@/components/shared/status";
+import { Badge } from "@/components/ui/display";
+import { codState } from "@/lib/payment-label";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/display";
 import { Select } from "@/components/ui/form";
@@ -23,6 +25,7 @@ const groups: Record<string, (o: Order) => boolean> = {
   closed: (o) => ["cancelled", "returned"].includes(o.status),
 };
 const methodLabel = { upi: "UPI", card: "Card", cod: "COD", netbanking: "Net banking", wallet: "Wallet" };
+const payCell = (o: Order) => { const c = codState(o); return <span className="flex flex-wrap items-center gap-2 text-[13px] font-medium">{methodLabel[o.payment.method]} {c ? <Badge tone={c.tone} dot>{c.label}</Badge> : <StatusBadge status={o.payment.status} />}</span>; };
 
 export function OrdersList({ orders: initial, base = "/admin", showCustomer = true, canDelete = false }: { orders: Order[]; base?: string; showCustomer?: boolean; /** admin only: a delete button on every row */ canDelete?: boolean }) {
   const f = useListFilter();
@@ -56,7 +59,7 @@ export function OrdersList({ orders: initial, base = "/admin", showCustomer = tr
           ...(showCustomer ? [{ key: "c", header: "Customer", cell: (o: Order) => o.customerName, mobile: "sub" as const }] : []),
           { key: "s", header: "Status", cell: (o) => <StatusBadge status={o.status} />, mobile: "right" },
           { key: "i", header: "Items", cell: (o) => <span className="text-muted">{o.items.reduce((a, b) => a + b.qty, 0)} · {o.items[0].name.slice(0, 24)}{o.items[0].name.length > 24 ? "…" : ""}</span>, mobile: "hide" },
-          { key: "p", header: "Payment", cell: (o) => <span className="flex items-center gap-2 text-[13px]">{methodLabel[o.payment.method]} <StatusBadge status={o.payment.status} /></span>, mobile: "row" },
+          { key: "p", header: "Payment", cell: payCell, mobile: "row" },
           { key: "d", header: "Date", cell: (o) => <span className="text-muted">{formatDateTime(o.createdAt)}</span>, mobile: "row" },
           { key: "t", header: "Total", cell: (o) => <span className="font-semibold tabular">{formatINR(o.total)}</span>, align: "right", mobile: "row" },
         ]} />
