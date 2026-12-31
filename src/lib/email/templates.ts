@@ -4,7 +4,8 @@
  */
 export interface Mail { subject: string; html: string; text: string }
 
-const BRAND = { pink: "#e0247a", ink: "#0b0b0d", muted: "#6b6b73", line: "#ececf0", bg: "#f5f5f7" };
+// Bold, easy-to-read look: dark secondary text (never light grey), firm divider lines.
+const BRAND = { pink: "#e0247a", ink: "#0b0b0d", muted: "#3f3f48", line: "#cfcfd8", bg: "#f2f2f5" };
 const SUPPORT = { email: "care@manabrand.co.in", phone: "+91 831 765 8309", hours: "Mon–Sat, 9am–8pm" };
 
 /** Escape anything a customer typed before it goes into HTML. */
@@ -13,7 +14,7 @@ const inr = (n: number) => `₹${new Intl.NumberFormat("en-IN").format(Math.roun
 const strip = (html: string) => html.replace(/<style[\s\S]*?<\/style>/g, "").replace(/<br\s*\/?>|<\/p>|<\/tr>|<\/h\d>/g, "\n").replace(/<[^>]+>/g, "").replace(/&amp;/g, "&").replace(/&#39;/g, "'").replace(/[ \t]+\n/g, "\n").replace(/\n{3,}/g, "\n\n").trim();
 
 const button = (href: string, label: string) =>
-  `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:24px 0 4px"><tr><td style="background:${BRAND.pink};border-radius:10px"><a href="${esc(href)}" style="display:inline-block;padding:13px 26px;color:#fff;font-weight:700;font-size:15px;text-decoration:none">${esc(label)}</a></td></tr></table>`;
+  `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:24px 0 4px"><tr><td style="background:${BRAND.pink};border-radius:10px"><a href="${esc(href)}" style="display:inline-block;padding:15px 34px;color:#fff;font-weight:800;font-size:16px;letter-spacing:0.2px;text-decoration:none">${esc(label)}</a></td></tr></table>`;
 
 /** The shared shell: black header, white card, small footer. `preheader` is the grey preview text in the inbox list. */
 function layout(o: { title: string; preheader: string; body: string; siteUrl: string; reason?: string }): string {
@@ -25,9 +26,9 @@ function layout(o: { title: string; preheader: string; body: string; siteUrl: st
     <tr><td style="background:${BRAND.ink};border-radius:16px 16px 0 0;padding:22px 28px">
       <a href="${esc(o.siteUrl)}" style="text-decoration:none"><span style="font-size:22px;font-weight:900;letter-spacing:-0.5px;color:#fff">Mana</span><span style="font-size:22px;font-weight:900;letter-spacing:-0.5px;color:${BRAND.pink}">Brand</span></a>
     </td></tr>
-    <tr><td style="background:#fff;padding:30px 28px;border-radius:0 0 16px 16px;font-size:15px;line-height:1.6">${o.body}</td></tr>
-    <tr><td style="padding:18px 8px;font-size:12px;line-height:1.6;color:${BRAND.muted};text-align:center">
-      Questions? Write to <a href="mailto:${SUPPORT.email}" style="color:${BRAND.muted}">${SUPPORT.email}</a> or call ${SUPPORT.phone} (${SUPPORT.hours}).<br>
+    <tr><td style="background:#fff;padding:32px 28px;border-radius:0 0 16px 16px;font-size:16px;font-weight:500;line-height:1.65">${o.body}</td></tr>
+    <tr><td style="padding:20px 8px;font-size:13px;font-weight:600;line-height:1.65;color:${BRAND.muted};font-weight:600;text-align:center">
+      Questions? Write to <a href="mailto:${SUPPORT.email}" style="color:${BRAND.muted};font-weight:600">${SUPPORT.email}</a> or call ${SUPPORT.phone} (${SUPPORT.hours}).<br>
       ManaBrand · Ichapuram, Srikakulam, Andhra Pradesh 532312<br>
       ${o.reason ? esc(o.reason) + "<br>" : ""}We will never ask for your PIN or password by email.
     </td></tr>
@@ -36,15 +37,15 @@ function layout(o: { title: string; preheader: string; body: string; siteUrl: st
 }
 
 const mail = (subject: string, html: string): Mail => ({ subject, html, text: strip(html) });
-const h = (t: string) => `<h1 style="margin:0 0 12px;font-size:22px;line-height:1.3">${t}</h1>`;
-const p = (t: string) => `<p style="margin:0 0 14px">${t}</p>`;
+const h = (t: string) => `<h1 style="margin:0 0 14px;font-size:26px;font-weight:900;letter-spacing:-0.4px;line-height:1.25;color:${BRAND.ink}">${t}</h1>`;
+const p = (t: string) => `<p style="margin:0 0 14px;font-weight:500;color:${BRAND.ink}">${t}</p>`;
 
 /* ------------------------------------------------------------------ customers */
 export const welcomeEmail = (name: string, siteUrl: string): Mail => mail("Welcome to ManaBrand", layout({
   title: "Welcome to ManaBrand", preheader: "Your account is ready — start shopping local fashion.", siteUrl,
   body: h(`Welcome, ${esc(name.split(" ")[0])} 👋`) + p("Your ManaBrand account is ready. Sign in any time with your <b>mobile number and 4-digit PIN</b>.") +
     p("Order updates and receipts will come to this email address.") +
-    `<div style="margin:6px 0 14px;padding:14px 16px;border:2px dashed ${BRAND.pink};border-radius:12px;text-align:center"><div style="font-size:13px;color:${BRAND.muted}">A welcome gift is waiting in your wallet</div><div style="font-size:26px;font-weight:900;color:${BRAND.pink}">₹500</div><div style="font-size:13px;color:${BRAND.muted}">Applied automatically on orders above ₹999 at checkout.</div></div>` +
+    `<div style="margin:6px 0 14px;padding:14px 16px;border:2px dashed ${BRAND.pink};border-radius:12px;text-align:center"><div style="font-size:13px;color:${BRAND.muted};font-weight:600">A welcome gift is waiting in your wallet</div><div style="font-size:26px;font-weight:900;color:${BRAND.pink}">₹500</div><div style="font-size:13px;color:${BRAND.muted};font-weight:600">Applied automatically on orders above ₹999 at checkout.</div></div>` +
     button(`${siteUrl}/shop`, "Start shopping"),
 }));
 
@@ -57,8 +58,8 @@ export interface OrderMail {
 const PAY: Record<string, string> = { cod: "Cash on delivery", upi: "UPI", card: "Card", netbanking: "Net banking", wallet: "Wallet" };
 
 export const orderConfirmedEmail = (o: OrderMail): Mail => {
-  const rows = o.items.map((i) => `<tr><td style="padding:10px 0;border-bottom:1px solid ${BRAND.line}"><b>${esc(i.name)}</b><br><span style="color:${BRAND.muted};font-size:13px">${[i.color, i.size && `Size ${i.size}`, `Qty ${i.qty}`].filter(Boolean).map(esc).join(" · ")}</span></td><td align="right" style="padding:10px 0;border-bottom:1px solid ${BRAND.line};white-space:nowrap">${inr(i.price * i.qty)}</td></tr>`).join("");
-  const line = (l: string, v: string, bold = false) => `<tr><td style="padding:3px 0;${bold ? "font-weight:800;font-size:16px" : "color:" + BRAND.muted}">${l}</td><td align="right" style="padding:3px 0;${bold ? "font-weight:800;font-size:16px" : ""}">${v}</td></tr>`;
+  const rows = o.items.map((i) => `<tr><td style="padding:10px 0;border-bottom:1px solid ${BRAND.line}"><b>${esc(i.name)}</b><br><span style="color:${BRAND.muted};font-weight:600;font-size:13px">${[i.color, i.size && `Size ${i.size}`, `Qty ${i.qty}`].filter(Boolean).map(esc).join(" · ")}</span></td><td align="right" style="padding:10px 0;border-bottom:1px solid ${BRAND.line};white-space:nowrap">${inr(i.price * i.qty)}</td></tr>`).join("");
+  const line = (l: string, v: string, bold = false) => `<tr><td style="padding:3px 0;${bold ? "font-weight:800;font-size:16px" : "font-weight:600;color:" + BRAND.muted}">${l}</td><td align="right" style="padding:3px 0;${bold ? "font-weight:800;font-size:16px" : ""}">${v}</td></tr>`;
   const a = o.address;
   const addr = a ? [a.name, a.line1, a.line2, [a.city, a.state].filter(Boolean).join(", "), a.pincode, a.phone && `Phone: ${a.phone}`].filter(Boolean).map(esc).join("<br>") : "";
   return mail(`Order ${o.number} confirmed`, layout({
@@ -79,7 +80,7 @@ export const paymentNotCompletedEmail = (o: { name: string; number: string; tota
   body: h("Your payment didn’t go through") +
     p(`Hi ${esc(o.name.split(" ")[0])}, the payment of <b>${inr(o.total)}</b> for <b>${esc(o.number)}</b> was not completed, so we have <b>not placed</b> this order.`) +
     p("Your items are still saved in your bag — you can try again whenever you’re ready.") +
-    p(`<span style="color:${BRAND.muted};font-size:13px">If any amount was deducted from your account, it is reversed automatically by your bank, usually within 5–7 working days. You do not need to do anything.</span>`) +
+    p(`<span style="color:${BRAND.muted};font-weight:600;font-size:13px">If any amount was deducted from your account, it is reversed automatically by your bank, usually within 5–7 working days. You do not need to do anything.</span>`) +
     button(`${o.siteUrl}/cart`, "Try again"),
 }));
 
@@ -121,7 +122,7 @@ export const newsletterWelcomeEmail = (siteUrl: string): Mail => mail("You’re 
   title: "Welcome to the ManaBrand list", preheader: "Use WELCOME10 for 10% off your first order.", siteUrl,
   reason: "You are receiving this because you joined the ManaBrand list.",
   body: h("You’re on the list 💌") + p("Thanks for joining. Here is your welcome offer:") +
-    `<div style="margin:6px 0 14px;padding:16px;border:2px dashed ${BRAND.pink};border-radius:12px;text-align:center"><div style="font-size:13px;color:${BRAND.muted}">10% off your first order</div><div style="font-size:26px;font-weight:900;letter-spacing:3px;color:${BRAND.pink}">WELCOME10</div></div>` +
+    `<div style="margin:6px 0 14px;padding:16px;border:2px dashed ${BRAND.pink};border-radius:12px;text-align:center"><div style="font-size:13px;color:${BRAND.muted};font-weight:600">10% off your first order</div><div style="font-size:26px;font-weight:900;letter-spacing:3px;color:${BRAND.pink}">WELCOME10</div></div>` +
     p("We will only email you about new arrivals and the occasional offer.") + button(`${siteUrl}/shop`, "Shop now"),
 }));
 
@@ -140,7 +141,7 @@ export const contactInboxEmail = (o: { name: string; email: string; phone?: stri
   body: h("New message from the contact form") +
     p(`<b>${esc(o.name)}</b> &lt;${esc(o.email)}&gt;${o.phone ? `<br>Phone: ${esc(o.phone)}` : ""}${o.order ? `<br>Order: ${esc(o.order)}` : ""}<br>Topic: ${esc(o.topic)}`) +
     `<div style="padding:14px 16px;background:${BRAND.bg};border-radius:10px">${esc(o.message).replace(/\n/g, "<br>")}</div>` +
-    p(`<span style="color:${BRAND.muted};font-size:13px">Press Reply to answer ${esc(o.name)} directly.</span>`),
+    p(`<span style="color:${BRAND.muted};font-weight:600;font-size:13px">Press Reply to answer ${esc(o.name)} directly.</span>`),
 }));
 
 /** A personal message written by the ManaBrand team in the admin panel. */
@@ -201,8 +202,8 @@ export const dealBoxPassEmail = (o: { name: string; planLabel: string; amount: n
         <div style="font-size:12px;font-weight:700;letter-spacing:2px;color:${BRAND.pink};text-transform:uppercase">Your pass</div>
         <div style="margin-top:6px;font-size:24px;font-weight:900;color:${BRAND.ink}">${esc(o.planLabel)}</div>
         <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:12px">
-          <tr><td style="color:${BRAND.muted};font-size:13px;padding:4px 0">Active until</td><td align="right" style="font-weight:700;padding:4px 0">${esc(until)}</td></tr>
-          <tr><td style="color:${BRAND.muted};font-size:13px;padding:4px 0">Paid</td><td align="right" style="font-weight:700;padding:4px 0">${inr(o.amount)}</td></tr>
+          <tr><td style="color:${BRAND.muted};font-weight:600;font-size:13px;padding:4px 0">Active until</td><td align="right" style="font-weight:700;padding:4px 0">${esc(until)}</td></tr>
+          <tr><td style="color:${BRAND.muted};font-weight:600;font-size:13px;padding:4px 0">Paid</td><td align="right" style="font-weight:700;padding:4px 0">${inr(o.amount)}</td></tr>
         </table>
       </div>` +
       `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:6px 0 14px">
@@ -227,7 +228,7 @@ export const referralRewardEmail = (o: { referrer: string; referredName: string;
   reason: "You are receiving this because a friend signed up with your ManaBrand referral link.",
   body: h("Your friend joined ManaBrand 🎉") +
     p(`Hi ${esc(o.referrer.split(" ")[0])}, <b>${esc(o.referredName.split(" ")[0])}</b> just signed up using your referral link — and <b style="color:${BRAND.pink}">${inr(o.amount)}</b> has been added to your ManaBrand wallet.`) +
-    `<div style="margin:6px 0 14px;padding:14px 16px;border:2px dashed ${BRAND.pink};border-radius:12px;text-align:center"><div style="font-size:13px;color:${BRAND.muted}">Added to your wallet</div><div style="font-size:26px;font-weight:900;color:${BRAND.pink}">${inr(o.amount)}</div><div style="font-size:13px;color:${BRAND.muted}">Use it on any order of ₹999 or more.</div></div>` +
+    `<div style="margin:6px 0 14px;padding:14px 16px;border:2px dashed ${BRAND.pink};border-radius:12px;text-align:center"><div style="font-size:13px;color:${BRAND.muted};font-weight:600">Added to your wallet</div><div style="font-size:26px;font-weight:900;color:${BRAND.pink}">${inr(o.amount)}</div><div style="font-size:13px;color:${BRAND.muted};font-weight:600">Use it on any order of ₹999 or more.</div></div>` +
     p("Keep sharing your link — each friend who signs up puts another ₹50 in your wallet.") +
     button(`${o.siteUrl}/account/refer`, "Share your link"),
 }));
