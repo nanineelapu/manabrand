@@ -4,24 +4,44 @@ import { useEffect, useState } from "react";
 import { Check, Clock, MapPin } from "lucide-react";
 import { Sheet } from "@/components/ui/sheet";
 import { getDealBoxPass } from "@/lib/actions/store";
+import { hasLoginCookie } from "@/lib/supabase/has-login";
+import type { DealPlan } from "@/lib/magic-hours";
 import { DELIVERY_PROMISE, OTHER_AREA, deliveryFee, findArea, localArea } from "@/lib/delivery";
 import { useDeliveryArea } from "@/lib/stores";
 import { useMounted } from "@/lib/stores/hydrate";
 import { cn, formatINR } from "@/lib/utils";
 import { useStoreData } from "./store-data";
 
-/** Module-level cache: one Deal Box membership check per page load, shared by every component that shows a delivery price. */
-let memberCache: boolean | null = null;
-export function useDealBoxMember() {
-  const [isMember, setIsMember] = useState(memberCache ?? false);
+export interface DealBoxPassInfo { active: boolean; plan: DealPlan | null; expiresAt: string | null }
+const NO_PASS: DealBoxPassInfo = { active: false, plan: null, expiresAt: null };
+
+/** Module-level cache: one Deal Box pass check per page load, shared by every component that needs it (delivery price, the Deal Box section). */
+let passCache: DealBoxPassInfo | null = null;
+let passAsk: Promise<void> | null = null;   // a request already on its way: every component on the page waits for the same one
+const passListeners = new Set<(p: DealBoxPassInfo) => void>();
+/** Tell every component about a pass that was just bought, without another server call. */
+export function rememberDealBoxPass(p: DealBoxPassInfo) { passCache = p; passListeners.forEach((l) => l(p)); }
+
+/**
+ * The shopper's Deal Box pass. Only a logged-in browser asks the server; an anonymous visitor (most traffic) gets "no pass" without any request.
+ * (That request used to run on EVERY page view for everybody, and it kept the home page from being saved and reused.)
+ */
+export function useDealBoxPass(): DealBoxPassInfo {
+  const [pass, setPass] = useState<DealBoxPassInfo | null>(passCache);
   useEffect(() => {
-    if (memberCache !== null) return;
-    let cancelled = false;
-    getDealBoxPass().then((r) => { if (!cancelled) { memberCache = r.active; setIsMember(r.active); } }).catch(() => {});
-    return () => { cancelled = true; };
+    passListeners.add(setPass);
+    if (!passCache || (passCache === NO_PASS && hasLoginCookie())) {   // not asked yet, or they logged in since the last answer
+      if (!hasLoginCookie()) passCache = NO_PASS;
+      else {
+        passAsk ??= getDealBoxPass().then((r) => { passCache = r; passListeners.forEach((l) => l(r)); }).catch(() => {}).finally(() => { passAsk = null; });
+      }
+    }
+    return () => { passListeners.delete(setPass); };
   }, []);
-  return isMember;
+  return pass ?? NO_PASS;
 }
+
+export function useDealBoxMember() { return useDealBoxPass().active; }
 
 /** Where the shopper is ordering to and what delivery there costs. Until the page has mounted it shows the default (Ichapuram) so server and browser markup match. */
 export function useDelivery() {

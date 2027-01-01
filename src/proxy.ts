@@ -3,6 +3,13 @@ import { NextResponse, type NextRequest } from "next/server";
 import { SESSION_COOKIE_OPTIONS } from "@/lib/supabase/cookies";
 import { isSupabaseConfigured, supabaseAnonKey, supabaseUrl } from "@/lib/supabase/env";
 
+/**
+ * Public product lists. They are the same for every visitor, but they read the filters in the address, so Next builds them again on every single visit.
+ * Telling Vercel's network it may keep a copy for 2 minutes (and refresh it quietly in the background) means a popular list is built about once
+ * per 2 minutes instead of once per visitor. Product pages are not listed here — they are already saved and reused. Only for visitors who are not logged in.
+ */
+const SHARED_LISTS = /^\/(shop|new|sale|men|women)\/?$|^\/(category|collections|sellers)\/[^/]+\/?$/;
+
 /** /r/CODE referral code, 4-16 URL-safe characters (matches the shape minted for profiles.referral_code). */
 const REFERRAL_PATH = /^\/r\/([A-Za-z0-9]{4,16})\/?$/;
 
@@ -32,7 +39,11 @@ export async function proxy(request: NextRequest) {
   const guarded = inArea("/admin") || inArea("/seller") || inArea("/account") || path === "/checkout" || path === "/reset-pin" || path === "/login" || path === "/register";
   const hasLogin = request.cookies.getAll().some((c) => c.name.startsWith("sb-") && c.name.includes("-auth-token"));
   // an anonymous visitor on a public page has nothing to check or refresh: skip Supabase completely (this is most traffic)
-  if (!guarded && !hasLogin) return NextResponse.next();
+  if (!guarded && !hasLogin) {
+    const res = NextResponse.next();
+    if (SHARED_LISTS.test(path)) res.headers.set("Cache-Control", "public, s-maxage=120, stale-while-revalidate=600");
+    return res;
+  }
 
   let response = NextResponse.next({ request });
   const supabase = createServerClient(supabaseUrl, supabaseAnonKey, {

@@ -6,6 +6,7 @@ import { ArrowRight, Check, Clock, Crown, Gift, Lock, Shield, Truck, X } from "l
 import { SectionHeader } from "@/components/ui/display";
 import { clock, magicLabel, magicState, PLAN_LABEL, type DealBoxConfig, type DealPlan } from "@/lib/magic-hours";
 import { ProductRail } from "@/components/store/product-card";
+import { rememberDealBoxPass, useDealBoxPass } from "./delivery-area";
 import { confirmDealBoxPayment, startDealBoxPayment } from "@/lib/actions/store";
 import { finishRouteProgress, startRouteProgress } from "@/components/ui/route-progress";
 import { toast } from "@/lib/stores";
@@ -80,11 +81,14 @@ function PlanCard({ plan, price, perMonth, best, busy, onPay }: { plan: DealPlan
 }
 
 /** Members-only pass: white section, three short perks, three pricing cards that go straight to Razorpay. */
-export function ManaDealBox({ config, picks = [], activePass = null }: { config: DealBoxConfig; picks?: Product[]; activePass?: { plan: DealPlan; expiresAt: string } | null }) {
+export function ManaDealBox({ config, picks = [] }: { config: DealBoxConfig; picks?: Product[] }) {
   const label = magicLabel(config);
+  // the shopper's own pass is looked up in the browser (and only for a logged-in shopper), so this section is the same for everyone and the home page can be saved and reused
+  const live = useDealBoxPass();
+  const [done, setDone] = useState<{ plan: DealPlan; expiresAt: string } | null>(null);
+  const activePass = done ?? (live.active && live.plan && live.expiresAt ? { plan: live.plan, expiresAt: live.expiresAt } : null);
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState<DealPlan | null>(null);
-  const [done, setDone] = useState<{ plan: DealPlan; expiresAt: string } | null>(null);
   const [notAuth, setNotAuth] = useState(false);
   // daysLeft is read from the clock via useSyncExternalStore so Date.now() never runs during render;
   // one tick a day is enough so we don't subscribe to anything.
@@ -135,7 +139,7 @@ export function ManaDealBox({ config, picks = [], activePass = null }: { config:
             startRouteProgress();   // pink bar while the server verifies + grants the pass
             const confirm = await confirmDealBoxPayment({ plan: start.plan, rzpOrderId: r.razorpay_order_id, paymentId: r.razorpay_payment_id, signature: r.razorpay_signature });
             finishRouteProgress();
-            if (confirm.ok) { setDone({ plan: confirm.plan, expiresAt: confirm.expiresAt }); setOpen(true); }
+            if (confirm.ok) { rememberDealBoxPass({ active: true, plan: confirm.plan, expiresAt: confirm.expiresAt }); setDone({ plan: confirm.plan, expiresAt: confirm.expiresAt }); setOpen(true); }
             else toast.error(confirm.error);
             resolve();
           },

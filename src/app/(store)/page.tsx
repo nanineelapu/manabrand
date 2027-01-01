@@ -14,7 +14,6 @@ import { ProductRail } from "@/components/store/product-card";
 import { getHomeContent, getSiteContent } from "@/lib/cms";
 import { getCategories, getDealBox, getNewArrivals, getPromoConfig, getTrending, queryProducts } from "@/lib/data";
 import { PromoPopup } from "@/components/store/promo-popup";
-import { getDealBoxPass } from "@/lib/actions/store";
 import { GROUPS, groupOf } from "@/lib/fashion";
 
 /** Home page metadata. Uses the hand-built SEO title that gives Google the "BRAND | Men's & Women's Fashion, Sarees..." look. */
@@ -28,8 +27,8 @@ export async function generateMetadata() {
 export default async function HomePage() {
   // Keep each home rail short (4 cards) so the page feels snappy and the user doesn't have to
   // scroll through long rails to reach the next section. Full catalogues live behind "View all".
-  const [cats, trending, fresh, c, site, deal, pass, promo] = await Promise.all([
-    getCategories(), getTrending(4), getNewArrivals(4), getHomeContent(), getSiteContent(), getDealBox(), getDealBoxPass(), getPromoConfig(),
+  const [cats, trending, fresh, c, site, deal, promo] = await Promise.all([
+    getCategories(), getTrending(4), getNewArrivals(4), getHomeContent(), getSiteContent(), getDealBox(), getPromoConfig(),
   ]);
   // real photos of the newest products, shown in the sale popup when the admin has not uploaded a popup photo
   const popupPhotos = [...new Set([...fresh, ...trending].map((p) => p.colors[0]?.images?.[0] ?? p.images?.[0]).filter((u): u is string => !!u))].slice(0, 3);
@@ -88,7 +87,7 @@ export default async function HomePage() {
 
       {/* Mana Deal Box: Exclusive VIP membership club */}
       <div className="lazy-paint">
-        <ManaDealBox config={deal} picks={picks} activePass={pass.active ? { plan: pass.plan!, expiresAt: pass.expiresAt! } : null} />
+        <ManaDealBox config={deal} picks={picks} />
       </div>
 
       {/* sits right above the big "Find your next look" card (rendered by the layout) */}
