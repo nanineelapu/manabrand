@@ -601,3 +601,6 @@ html::-webkit-scrollbar, body::-webkit-scrollbar, *::-webkit-scrollbar { display
 .checkout-bold label, .checkout-bold legend { font-weight: 700; }
 .checkout-bold input, .checkout-bold select, .checkout-bold textarea { font-weight: 500; border-width: 1.5px; }
 .checkout-bold .text-xs { font-size: 0.8125rem; line-height: 1.2rem; }
+
+/* Small section labels ("SHOP BY CATEGORY", "MEMBERS ONLY · 24/7" …): black, extra bold, with a white outline around the letters so they stay readable on any background. */
+.eyebrow-outline { color: #0a0a0a; font-weight: 900; -webkit-text-stroke: 4px #fff; paint-order: stroke fill; }

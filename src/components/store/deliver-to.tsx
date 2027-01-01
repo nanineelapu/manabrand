@@ -12,10 +12,10 @@ export function DeliverTo() {
   return (
     <>
       <button type="button" onClick={() => setOpen(true)} aria-label="Change delivery area"
-        className="mx-auto mt-1.5 flex w-full max-w-[1380px] items-center gap-1.5 px-1.5 text-left text-[13px] text-fg lg:hidden">
-        <MapPin className="size-4 shrink-0 text-accent" />
-        <span className="truncate">Deliver to <b className="font-semibold">{area}</b> · {member ? "Free delivery" : formatINR(fee)} · 24 hrs</span>
-        <ChevronDown className="size-4 shrink-0 text-muted" />
+        className="mx-auto mt-1.5 flex w-full max-w-[1380px] items-center gap-1.5 px-1.5 text-left text-[15px] lg:hidden">
+        <MapPin className="size-5 shrink-0 text-accent drop-shadow-[0_0_2px_#fff]" />
+        <span className="eyebrow-outline truncate [-webkit-text-stroke:5px_#fff]">Deliver to <b className="font-black">{area}</b> · {member ? "Free delivery" : formatINR(fee)} · 24 hrs</span>
+        <ChevronDown className="size-5 shrink-0 text-black drop-shadow-[0_0_2px_#fff]" />
       </button>
       <DeliveryAreaSheet open={open} onClose={() => setOpen(false)} />
     </>

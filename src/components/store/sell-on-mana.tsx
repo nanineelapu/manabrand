@@ -37,14 +37,15 @@ export function SellOnMana({ eyebrow, title, titleHighlight, description }: { ey
   return (
     <section aria-labelledby="sell-h" data-round className="bg-white text-black">
       <div className="container-page py-14 md:py-20">
-        <div className="grid items-start gap-6 md:grid-cols-[1.1fr_1fr] md:items-center md:gap-14">
+        {/* min-w-0 on both columns: without it the scrolling perks strip stretched the single phone column wider than the screen and pushed the text off the right edge */}
+        <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-6 md:grid-cols-[1.1fr_1fr] md:items-center md:gap-14">
           {/* left: the pitch */}
-          <div>
-            <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.3em] text-primary">{ey}</p>
+          <div className="min-w-0">
+            <p className="eyebrow-outline font-mono text-[14px] uppercase tracking-[0.2em] md:text-[15px]">{ey}</p>
             <h2 id="sell-h" className="mt-3 font-display text-[36px] font-extrabold leading-[1.05] tracking-tight md:text-5xl">
               {th && t.includes(th) ? <>{t.split(th)[0]}<span className="text-primary">{th}</span>{t.split(th).slice(1).join(th)}</> : t}
             </h2>
-            <p className="mt-4 max-w-xl text-[15px] leading-relaxed text-black/65 md:text-base">
+            <p className="mt-4 max-w-xl text-[16px] font-medium leading-relaxed text-black/75 md:text-[17px]">
               {desc}
             </p>
 
@@ -66,23 +67,23 @@ export function SellOnMana({ eyebrow, title, titleHighlight, description }: { ey
             {/* "What can you sell?" — clothing is the current flagship; the rest is coming on as sellers join.
                 Rendered as a fixed 2-col grid so chips wrap neatly on phones instead of overflowing sideways. */}
             <div className="mt-7">
-              <p className="mb-3 flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.18em] text-black/50"><Sparkles className="size-3.5 text-primary" /> What can you sell?</p>
+              <p className="eyebrow-outline mb-3 flex items-center gap-2 text-[14px] uppercase tracking-[0.16em] md:text-[15px]"><Sparkles className="size-4 text-primary" /> What can you sell?</p>
               <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-4">
                 {CATEGORIES.map((c) => (
                   <li key={c.label}>
                     <span className={c.flagship
-                      ? "flex h-9 w-full items-center justify-center gap-1.5 rounded-full bg-primary px-2 text-[12px] font-bold text-white"
-                      : "flex h-9 w-full items-center justify-center rounded-full border border-black/15 bg-neutral-50 px-2 text-[12px] font-semibold text-black/75"}>
+                      ? "flex h-10 w-full items-center justify-center gap-1.5 rounded-full bg-primary px-2 text-[13px] font-extrabold text-white"
+                      : "flex h-10 w-full items-center justify-center rounded-full border-2 border-black/15 bg-neutral-50 px-2 text-[13px] font-bold text-black/85"}>
                       {c.flagship && <Shirt className="size-3.5 shrink-0" />}
                       <span className="truncate">{c.label}</span>
                     </span>
                   </li>
                 ))}
               </ul>
-              <p className="mt-2 text-[11.5px] text-black/50">Have something else? <Link href="/contact" className="font-semibold text-primary underline underline-offset-2">Tell us</Link> and we&rsquo;ll open the category for you.</p>
+              <p className="mt-2.5 text-[13px] font-medium text-black/70">Have something else? <Link href="/contact" className="font-semibold text-primary underline underline-offset-2">Tell us</Link> and we&rsquo;ll open the category for you.</p>
             </div>
 
-            <ul className="mt-7 grid grid-cols-3 gap-4 border-t border-black/10 pt-6 text-center text-xs text-black/60 md:max-w-md md:text-left">
+            <ul className="mt-7 grid grid-cols-3 gap-4 border-t-2 border-black/10 pt-6 text-center text-sm font-semibold text-black/75 md:max-w-md md:text-left">
               <li><p className="text-xl font-extrabold text-black tabular md:text-2xl">0</p><p className="mt-0.5 leading-snug">Listing fee</p></li>
               <li><p className="text-xl font-extrabold text-black tabular md:text-2xl">24h</p><p className="mt-0.5 leading-snug">Delivery, handled</p></li>
               <li><p className="text-xl font-extrabold text-black tabular md:text-2xl">Weekly</p><p className="mt-0.5 leading-snug">Payouts</p></li>
@@ -91,7 +92,7 @@ export function SellOnMana({ eyebrow, title, titleHighlight, description }: { ey
 
           {/* right: the perks — auto-scrolling marquee on mobile (duplicated list, pure CSS loop),
               2-col static grid from sm up. */}
-          <div>
+          <div className="min-w-0">
             <div className="marquee -mx-4 overflow-hidden sm:hidden" aria-label="Seller perks (auto-scrolling)">
               <div className="marquee-track flex gap-3 pb-1 pl-4 pr-1" style={{ "--marquee-s": "36s" } as React.CSSProperties}>
                 {[...PERKS, ...PERKS].map((p, i) => (
@@ -104,8 +105,8 @@ export function SellOnMana({ eyebrow, title, titleHighlight, description }: { ey
                       <p.icon className="size-4.5" strokeWidth={1.9} />
                     </span>
                     <div className="min-w-0">
-                      <h3 className="text-[13px] font-bold">{p.title}</h3>
-                      <p className="mt-0.5 line-clamp-2 text-[12px] leading-relaxed text-black/60">{p.text}</p>
+                      <h3 className="text-[15px] font-extrabold">{p.title}</h3>
+                      <p className="mt-0.5 line-clamp-2 text-[13px] font-medium leading-relaxed text-black/70">{p.text}</p>
                     </div>
                   </article>
                 ))}
@@ -122,8 +123,8 @@ export function SellOnMana({ eyebrow, title, titleHighlight, description }: { ey
                     <p.icon className="size-5" strokeWidth={1.9} />
                   </span>
                   <div className="min-w-0">
-                    <h3 className="text-sm font-bold">{p.title}</h3>
-                    <p className="mt-0.5 text-[12.5px] leading-relaxed text-black/60">{p.text}</p>
+                    <h3 className="text-base font-extrabold">{p.title}</h3>
+                    <p className="mt-0.5 text-[14px] font-medium leading-relaxed text-black/70">{p.text}</p>
                   </div>
                 </article>
               ))}

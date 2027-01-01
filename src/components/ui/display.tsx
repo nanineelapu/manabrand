@@ -37,8 +37,8 @@ export function SectionHeader({
     <div className={cn("relative flex items-end justify-between gap-4", rule && "border-b border-line pb-4 md:pb-5", className)}>
       <div className="min-w-0">
         {eyebrow && (
-          <p className="mb-2 flex items-center gap-2.5 text-[10px] font-extrabold uppercase tracking-[0.35em] text-primary md:text-[11px]">
-            <span aria-hidden className="h-px w-6 bg-primary" />{eyebrow}
+          <p className="eyebrow-outline mb-2.5 flex items-center gap-2.5 text-[13px] uppercase tracking-[0.18em] md:text-[15px]">
+            <span aria-hidden className="h-[3px] w-7 bg-primary" />{eyebrow}
           </p>
         )}
         <h2 id={id} className="flex items-center gap-2.5 text-[22px] font-black leading-none tracking-[-0.03em] md:gap-3 md:text-[30px]">
