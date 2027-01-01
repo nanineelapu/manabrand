@@ -85,5 +85,5 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/((?!studio|api/revalidate|api/store-products|sw\\.js|_next/static|_next/image|favicon/|logo\\.png|.*\\.(?:png|jpg|jpeg|gif|svg|webp|ico|webmanifest)$).*)"],
+  matcher: ["/((?!studio|api/revalidate|api/store-products|api/listing|sw\\.js|_next/static|_next/image|favicon/|logo\\.png|.*\\.(?:png|jpg|jpeg|gif|svg|webp|ico|webmanifest)$).*)"],
 };
