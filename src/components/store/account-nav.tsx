@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { usePathname } from "next/navigation";
 import { ChevronRight, Crown, Gift, Heart, LogOut, MapPin, Package, User, LifeBuoy, Wallet } from "lucide-react";
 import { SignOutButton } from "@/components/shared/sign-out-button";

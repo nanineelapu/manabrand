@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { catTitle, groupOf } from "@/lib/fashion";
 import { notFound } from "next/navigation";
 import { BadgeCheck, FileText, Scissors, Shirt, Truck } from "lucide-react";

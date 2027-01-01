@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { ArrowLeft, Clock, Crown, Users, Wallet } from "lucide-react";
 import { PageHeader, Panel } from "@/components/shared/blocks";
 import { adminGetDealBoxPasses } from "@/lib/actions/store";

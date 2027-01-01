@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { ArrowRight, ChevronRight, Crown, Gift, Package, Wallet } from "lucide-react";
 import { AccountMenuList } from "@/components/store/account-nav";
 import { OrderCard } from "@/components/store/order-card";

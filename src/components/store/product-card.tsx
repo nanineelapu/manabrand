@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { Star } from "lucide-react";
 import { ProductImage } from "@/components/brand/product-image";
 import { WishlistButton } from "./wishlist-button";
@@ -14,7 +14,7 @@ export function ProductCard({ product: p, className, priority, style }: { produc
   const tag = p.badges.includes("new") ? "New" : null;
   return (
     <article style={style} data-round className={cn("group relative", className)}>
-      <Link href={`/product/${p.slug}${p.variant ? `?color=${encodeURIComponent(p.variant)}` : ""}`} className="block" aria-label={`${p.name}, ${p.price} rupees`}>
+      <Link href={`/product/${p.slug}${p.variant ? `?color=${encodeURIComponent(p.variant)}` : ""}`} prefetch={false} className="block" aria-label={`${p.name}, ${p.price} rupees`}>
         <div className="relative aspect-[4/5] overflow-hidden rounded-lg bg-neutral-100 md:rounded-xl">
           <div className="size-full transition-transform duration-500 ease-out group-hover:scale-[1.05]">
             <ProductImage photo={p.photo} seed={p.id} color={p.colors[0].hex} src={p.colors[0].images?.[0] ?? p.images?.[0]} rounded={false} title={p.name} priority={priority} />

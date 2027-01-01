@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { LayoutGrid, SearchX, Tag } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Breadcrumb, EmptyState, Pagination } from "@/components/ui/display";

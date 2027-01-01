@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { CuratedEditsGrid } from "@/components/store/curated-edits-grid";
 import { EcommerceHero } from "@/components/store/ecommerce-hero";
 import { InstagramFollow } from "@/components/store/instagram-follow";

@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { FallbackImage as Image } from "@/components/brand/fallback-image";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { ArrowRight, X } from "lucide-react";
 import { isOptimisable } from "@/components/brand/product-image";
 import { isPromoLive, promoSignature, type PromoConfig } from "@/lib/promo";

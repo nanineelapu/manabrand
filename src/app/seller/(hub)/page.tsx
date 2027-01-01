@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { ArrowRight, CheckCircle2, Circle, PackageCheck, PackageOpen, RotateCcw, ShoppingBag, Truck, Wallet } from "lucide-react";
 import { ProductImage } from "@/components/brand/product-image";
 import { BarChart } from "@/components/shared/charts";

@@ -5,7 +5,7 @@ import { PricePerks } from "@/components/store/price-perks";
 import { OUT_OF_AREA, inServiceArea } from "@/lib/locale";
 import { DELIVERY_PROMISE } from "@/lib/delivery";
 import { groupOf } from "@/lib/fashion";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { useRouter } from "next/navigation";
 import { createContext, useContext, useEffect, useRef, useState } from "react";
 import { startRouteProgress } from "@/components/ui/route-progress";

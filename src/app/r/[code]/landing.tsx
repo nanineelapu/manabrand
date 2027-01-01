@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { useState } from "react";
 import { ArrowRight, Download, Gift, Share, Smartphone, UserPlus, X } from "lucide-react";
 import { useInstallApp } from "@/components/store/install-app";

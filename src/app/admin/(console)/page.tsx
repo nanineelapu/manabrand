@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { getSessionProfile } from "@/lib/auth/session";
 import { AlertTriangle, ArrowRight, Boxes, Crown, Download, IndianRupee, Package, ShoppingCart, Store, Users, RotateCcw, MessageSquareWarning, Eye } from "lucide-react";
 import { Donut, HBars, Legend, AreaChart } from "@/components/shared/charts";

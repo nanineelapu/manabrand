@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { notFound } from "next/navigation";
 import { ListingView } from "@/components/store/listing-view";
 import { getCategories } from "@/lib/data";

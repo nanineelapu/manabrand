@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { ProductImage } from "@/components/brand/product-image";
 import { Breadcrumb } from "@/components/ui/display";
 import { getCollections } from "@/lib/data";

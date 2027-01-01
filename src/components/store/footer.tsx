@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { Clock, Mail, Phone, Sparkles } from "lucide-react";
 import { InstagramIcon, YoutubeIcon } from "@/components/ui/brand-icons";
 import { Logo } from "@/components/brand/logo";

@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { ArrowUpRight, Clock, Flame, PackageCheck, Sparkles, Tag, TrendingUp } from "lucide-react";
 import type { Product } from "@/types";
 import { cn } from "@/lib/utils";

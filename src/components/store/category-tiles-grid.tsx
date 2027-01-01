@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { ProductImage } from "@/components/brand/product-image";
 import type { Category } from "@/types";
 import { cn } from "@/lib/utils";

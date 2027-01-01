@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { AuthShell } from "@/components/shared/auth-shell";
 import { ResetForm } from "@/components/shared/auth-forms";
 import { getSessionProfile } from "@/lib/auth/session";

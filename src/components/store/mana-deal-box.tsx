@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { ArrowRight, Check, Clock, Crown, Gift, Lock, Shield, Truck, X } from "lucide-react";
 import { SectionHeader } from "@/components/ui/display";

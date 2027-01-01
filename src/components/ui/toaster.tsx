@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { CheckCircle2, Info, XCircle, X } from "lucide-react";
 import { useToast } from "@/lib/stores";
 import { cn } from "@/lib/utils";

@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { PayNowButton } from "@/components/store/pay-now-button";
 import { MessageCircle, Printer } from "lucide-react";
 import { Button } from "@/components/ui/button";

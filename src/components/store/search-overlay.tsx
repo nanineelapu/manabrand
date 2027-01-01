@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { ArrowUpRight, Clock, Search, TrendingUp, X } from "lucide-react";
 import { ProductImage } from "@/components/brand/product-image";
 import { useRecentSearches, useUi } from "@/lib/stores";

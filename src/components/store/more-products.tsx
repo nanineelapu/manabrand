@@ -41,7 +41,7 @@ export function MoreProducts({ query, nextPage, pages, total, className }: { que
   // start the next batch a little BEFORE the shopper reaches the bottom, so they rarely wait
   useEffect(() => {
     const el = end.current; if (!el || done || failed) return;
-    const io = new IntersectionObserver((e) => { if (e[0]?.isIntersecting) void load(); }, { rootMargin: "1200px 0px" });
+    const io = new IntersectionObserver((e) => { if (e[0]?.isIntersecting) void load(); }, { rootMargin: "700px 0px" });
     io.observe(el);
     return () => io.disconnect();
   }, [load, done, failed, items.length]);

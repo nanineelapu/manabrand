@@ -2,7 +2,7 @@ import { Search } from "lucide-react";
 import { OrderDetail } from "@/components/store/order-detail";
 import { Breadcrumb } from "@/components/ui/display";
 import { Button } from "@/components/ui/button";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { getSessionProfile } from "@/lib/auth/session";
 import { getOrderByIdOrNumber } from "@/lib/data";
 

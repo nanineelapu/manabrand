@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { Users } from "lucide-react";
 import { DealBoxManager } from "@/components/admin/dealbox-manager";
 import { PageHeader } from "@/components/shared/blocks";

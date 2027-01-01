@@ -2,7 +2,7 @@
 
 import { walletToUse } from "@/lib/wallet";
 import { payWithRazorpay } from "@/lib/payments/client";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Banknote, Building2, Check, ChevronDown, CreditCard, Lock, MapPin, Plus, ShoppingBag, Smartphone, Trash2, Truck } from "lucide-react";

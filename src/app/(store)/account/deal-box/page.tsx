@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { ArrowRight, Check, Crown, Gift, Truck } from "lucide-react";
 import { AccountPageHeader } from "@/components/store/account-nav";
 import { getMyDealBoxPasses } from "@/lib/actions/store";

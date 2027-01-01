@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { Phone, ShoppingBag } from "lucide-react";
 import type { CmsSite } from "@/lib/cms/types";
 

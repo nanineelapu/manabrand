@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { ArrowUpRight } from "lucide-react";
 import { SectionHeader } from "@/components/ui/display";
 import { ProductImage } from "@/components/brand/product-image";

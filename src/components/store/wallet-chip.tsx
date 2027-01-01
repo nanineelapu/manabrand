@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { Wallet } from "lucide-react";
 import { getWalletBalance } from "@/lib/actions/store";

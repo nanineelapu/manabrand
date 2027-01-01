@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { AutoRefresh } from "@/components/shared/auto-refresh";
 import { AlertTriangle, CheckCircle2, XCircle } from "lucide-react";
 import { AreaChart, BarChart, Donut, HBars, Legend } from "@/components/shared/charts";

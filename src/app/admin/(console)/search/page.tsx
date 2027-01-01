@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { Package, ShoppingCart, Store, Users } from "lucide-react";
 import { PageHeader, Panel } from "@/components/shared/blocks";
 import { StatusBadge } from "@/components/shared/status";

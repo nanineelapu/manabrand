@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { Suspense } from "react";
 import { ArrowRight } from "lucide-react";
 import { PageHeader } from "@/components/shared/blocks";

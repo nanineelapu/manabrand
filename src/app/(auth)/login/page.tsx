@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { AuthShell } from "@/components/shared/auth-shell";
 import { LoginForm } from "@/components/shared/auth-forms";
 import { safeNext } from "@/lib/auth/validation";

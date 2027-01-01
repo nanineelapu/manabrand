@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ArrowRight, BellRing, Clock, Crown, Footprints, Gift, Grid3x3, Sparkles, Truck, Wallet } from "lucide-react";
 import { BrandMarkSlide } from "@/components/store/brand-mark-slide";

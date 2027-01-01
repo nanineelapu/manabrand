@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
 import { Bell, ChevronsLeft, ChevronsRight, ExternalLink, LogOut, Menu, MoreHorizontal, Plus, Search, Settings } from "lucide-react";

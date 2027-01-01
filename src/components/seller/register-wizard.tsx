@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { useState } from "react";
 import { CheckCircle2, Landmark, MessageCircle, Store, Truck } from "lucide-react";
 import { Logo } from "@/components/brand/logo";

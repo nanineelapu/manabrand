@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { ArrowRight, Boxes, LineChart, Megaphone, Shirt, Sparkles, Store, Truck, Wallet } from "lucide-react";
 import { ProductImage } from "@/components/brand/product-image";
 

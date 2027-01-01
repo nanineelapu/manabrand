@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { ArrowRight, ChevronLeft, ChevronRight, Star } from "lucide-react";
 import { LogoImage } from "@/components/brand/logo";
 import { cn, discountPct, formatINR, initials } from "@/lib/utils";

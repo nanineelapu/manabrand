@@ -26,7 +26,7 @@ export async function GET(req: Request) {
   try { raw = JSON.parse(url.searchParams.get("query") ?? "{}"); } catch { /* bad JSON → treated as no filters */ }
   try {
     const r = await queryProducts({ ...clean(raw), page, pageSize: 12, facets: false });
-    return Response.json({ items: r.items, pages: r.pages }, { headers: { "Cache-Control": "public, max-age=60, s-maxage=120, stale-while-revalidate=600" } });
+    return Response.json({ items: r.items, pages: r.pages }, { headers: { "Cache-Control": "public, max-age=120, s-maxage=600, stale-while-revalidate=3600" } });
   } catch {
     return Response.json({ items: [], pages: 0, error: true }, { status: 500 });
   }

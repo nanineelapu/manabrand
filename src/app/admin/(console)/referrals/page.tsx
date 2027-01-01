@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { Gift, Users } from "lucide-react";
 import { PageHeader, Panel } from "@/components/shared/blocks";
 import { adminGetReferrals } from "@/lib/actions/store";

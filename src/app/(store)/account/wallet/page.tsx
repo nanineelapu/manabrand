@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { ArrowDownLeft, ArrowUpRight, Gift, RotateCcw, SlidersHorizontal, Wallet } from "lucide-react";
 import { getWallet } from "@/lib/data";
 import { WALLET_TIERS, WELCOME_CREDIT } from "@/lib/wallet";
