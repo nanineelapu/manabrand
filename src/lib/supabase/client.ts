@@ -58,7 +58,7 @@ export async function uploadPublicImage(bucket: "product-images" | "seller-asset
   const supabase = browserClient();
   const small = await shrinkImage(file);
   return withRetry(async () => {
-    const { error } = await supabase.storage.from(bucket).upload(path, small, { contentType: small.type, upsert: true });
+    const { error } = await supabase.storage.from(bucket).upload(path, small, { contentType: small.type, upsert: true, cacheControl: "31536000" });   // file names are unique ids, so browsers and the CDN may keep a photo for a year
     if (error) throw new Error(error.message);
     return supabase.storage.from(bucket).getPublicUrl(path).data.publicUrl;
   });
