@@ -1,7 +1,6 @@
 import { MessageCircle, Phone } from "lucide-react";
 import { LogoImage } from "@/components/brand/logo";
-import { MANAGER, OWNER } from "@/lib/contact";
-import { waLink } from "@/lib/whatsapp";
+import { MANAGER, OWNER, contactHref } from "@/lib/contact";
 import type { MaintenanceConfig } from "@/lib/maintenance";
 
 /** "We're adding new products — please wait a little while." Shown to shoppers instead of the shop while maintenance mode is on. Also the live preview in the admin. */
@@ -26,9 +25,10 @@ export function MaintenancePage({ config, preview = false }: { config: Maintenan
               <li key={c.wa} className="rounded-xl border-2 border-white/10 p-3">
                 <p className="text-[12px] font-extrabold uppercase tracking-[0.14em] text-white/60">{c.label}</p>
                 <p className="mt-0.5 text-[17px] font-black tabular-nums">{c.display}</p>
-                <div className="mt-2.5 flex flex-wrap justify-center gap-2.5">
-                  <a href={waLink(c.wa, "Hi ManaBrand! I have a question.")} rel="noopener" className="inline-flex min-h-10 items-center gap-2 rounded-full bg-[#25d366] px-4 text-[14px] font-extrabold text-[#06240f]"><MessageCircle className="size-4" /> WhatsApp</a>
-                  <a href={`tel:${c.tel}`} className="inline-flex min-h-10 items-center gap-2 rounded-full border-2 border-white/35 px-4 text-[14px] font-extrabold"><Phone className="size-4" /> Call</a>
+                <div className="mt-2.5 flex justify-center">
+                  {c.kind === "call"
+                    ? <a href={contactHref(c)} className="inline-flex min-h-10 items-center gap-2 rounded-full border-2 border-white/35 px-5 text-[14px] font-extrabold"><Phone className="size-4" /> Call</a>
+                    : <a href={contactHref(c)} rel="noopener" className="inline-flex min-h-10 items-center gap-2 rounded-full bg-[#25d366] px-5 text-[14px] font-extrabold text-[#06240f]"><MessageCircle className="size-4" /> WhatsApp</a>}
                 </div>
               </li>
             ))}

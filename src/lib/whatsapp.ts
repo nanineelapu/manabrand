@@ -1,6 +1,6 @@
 /** WhatsApp click-to-chat links (wa.me). No API or account needed — they open WhatsApp with the message ready to send. */
 import { MANAGER, OWNER } from "@/lib/contact";
-/** The number single "chat with us" buttons open: customer management (the owner is also listed on every contact spot). */
+/** The number single "chat with us" buttons open: Operator & Management (the owner's number is a direct call, listed on every contact spot). */
 export const SUPPORT_WHATSAPP = MANAGER.wa;
 export const OWNER_WHATSAPP = OWNER.wa;
 

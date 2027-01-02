@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
 
 import { MANAGER } from "@/lib/contact";
-const WHATSAPP_PHONE = MANAGER.wa;   // customer management answers the chat; the owner's number is listed in the footer and on the contact page
+const WHATSAPP_PHONE = MANAGER.wa;   // Operator & Management answers the chat; the owner's number is listed in the footer and on the contact page
 const DISPLAY_PHONE = MANAGER.display;
 const DEFAULT_MESSAGE = "Hi ManaBrand! I am browsing your store and need some assistance.";
 

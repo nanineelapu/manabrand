@@ -1,6 +1,6 @@
 import Link from "@/components/ui/link";
-import { MANAGER } from "@/lib/contact";
-import { Phone, ShoppingBag } from "lucide-react";
+import { MANAGER, contactHref } from "@/lib/contact";
+import { MessageCircle, ShoppingBag } from "lucide-react";
 import type { CmsSite } from "@/lib/cms/types";
 
 /** The "_" between words, drawn as a short bar like the reference's terminal-style headline. */
@@ -34,9 +34,9 @@ export function CtaBand({ site }: { site: Pick<CmsSite, "supportPhone" | "madeIn
                   <ShoppingBag className="size-5 shrink-0 sm:size-6" strokeWidth={2} />
                 </Link>
                 {site.supportPhone ? (
-                  <a href={`tel:${MANAGER.tel}`} aria-label={`Call customer support on ${MANAGER.display}`} className="group flex size-12 shrink-0 items-center justify-center gap-3 rounded-full border-2 border-white/15 bg-white/[0.04] px-0 text-sm font-black uppercase tracking-tight hover:border-white/40 sm:size-14 sm:rounded-[22px] sm:text-base lg:size-auto lg:min-h-16 lg:w-full lg:justify-between lg:px-5 lg:text-lg" >
-                    <span className="hidden lg:inline">Call_support</span>
-                    <Phone className="size-4.5 shrink-0 text-white/70 sm:size-5" strokeWidth={2} />
+                  <a href={contactHref(MANAGER)} target="_blank" rel="noopener noreferrer" aria-label={`Chat with customer support on WhatsApp, ${MANAGER.display}`} className="group flex size-12 shrink-0 items-center justify-center gap-3 rounded-full border-2 border-white/15 bg-white/[0.04] px-0 text-sm font-black uppercase tracking-tight hover:border-white/40 sm:size-14 sm:rounded-[22px] sm:text-base lg:size-auto lg:min-h-16 lg:w-full lg:justify-between lg:px-5 lg:text-lg" >
+                    <span className="hidden lg:inline">Chat_support</span>
+                    <MessageCircle className="size-4.5 shrink-0 text-white/70 sm:size-5" strokeWidth={2} />
                   </a>
                 ) : null}
               </div>

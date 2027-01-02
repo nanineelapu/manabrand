@@ -10,8 +10,8 @@ import { Checkbox, Field, Input, Textarea } from "@/components/ui/form";
 import { registerSeller } from "@/lib/actions/manage";
 import { passwordError } from "@/lib/auth/validation";
 import { toast } from "@/lib/stores";
-import { MANAGER, OWNER } from "@/lib/contact";
-import { waLink } from "@/lib/whatsapp";
+import { MANAGER, OWNER, contactHref } from "@/lib/contact";
+
 import { cn } from "@/lib/utils";
 
 /** What kind of business the seller runs. Picked at signup so the admin can route approvals and open the right category.
@@ -116,15 +116,16 @@ export function RegisterWizard() {
           </div>
           <div className="border-2 border-line bg-card p-4">
             <p className="text-sm font-extrabold">For more details, contact the admin</p>
-            <p className="mt-0.5 text-[13px] font-medium text-muted">Fees, payouts and how selling works — ask on WhatsApp or call:</p>
+            <p className="mt-0.5 text-[13px] font-medium text-muted">Fees, payouts and how selling works — call the owner, or message Operator & Management on WhatsApp:</p>
             <ul className="mt-3 grid gap-2.5 sm:grid-cols-2">
               {[OWNER, MANAGER].map((c) => (
                 <li key={c.wa} className="border-2 border-line p-3">
                   <p className="text-[11px] font-extrabold uppercase tracking-[0.14em] text-muted">{c.label}</p>
                   <p className="mt-0.5 text-[15px] font-black tabular">{c.display}</p>
                   <div className="mt-2 flex flex-wrap gap-2">
-                    <Button href={waLink(c.wa, "Hi ManaBrand! I would like to sell on ManaBrand and have a few questions.")} target="_blank" rel="noopener noreferrer" size="sm" className="rounded-full"><MessageCircle className="size-4" /> WhatsApp</Button>
-                    <Button href={`tel:${c.tel}`} size="sm" variant="outline" className="rounded-full">Call</Button>
+                    {c.kind === "call"
+                      ? <Button href={contactHref(c)} size="sm" className="rounded-full">Call</Button>
+                      : <Button href={contactHref(c, "Hi ManaBrand! I would like to sell on ManaBrand and have a few questions.")} target="_blank" rel="noopener noreferrer" size="sm" className="rounded-full"><MessageCircle className="size-4" /> WhatsApp</Button>}
                   </div>
                 </li>
               ))}

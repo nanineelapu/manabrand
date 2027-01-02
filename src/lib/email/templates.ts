@@ -6,7 +6,7 @@ export interface Mail { subject: string; html: string; text: string }
 
 // Bold, easy-to-read look: dark secondary text (never light grey), firm divider lines.
 const BRAND = { pink: "#e0247a", ink: "#0b0b0d", muted: "#3f3f48", line: "#cfcfd8", bg: "#f2f2f5" };
-const SUPPORT = { email: "care@manabrand.co.in", phone: "+91 831 765 8309 or +91 95733 81863", hours: "Mon–Sat, 9am–8pm" };
+const SUPPORT = { email: "care@manabrand.co.in", contact: "call +91 831 765 8309 (Owner) or WhatsApp +91 95733 81863 (Operator &amp; Management)", hours: "Mon–Sat, 9am–8pm" };
 
 /** Escape anything a customer typed before it goes into HTML. */
 export const esc = (s: unknown) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
@@ -28,7 +28,7 @@ function layout(o: { title: string; preheader: string; body: string; siteUrl: st
     </td></tr>
     <tr><td style="background:#fff;padding:32px 28px;border-radius:0 0 16px 16px;font-size:16px;font-weight:500;line-height:1.65">${o.body}</td></tr>
     <tr><td style="padding:20px 8px;font-size:13px;font-weight:600;line-height:1.65;color:${BRAND.muted};font-weight:600;text-align:center">
-      Questions? Write to <a href="mailto:${SUPPORT.email}" style="color:${BRAND.muted};font-weight:600">${SUPPORT.email}</a> or call ${SUPPORT.phone} (${SUPPORT.hours}).<br>
+      Questions? Write to <a href="mailto:${SUPPORT.email}" style="color:${BRAND.muted};font-weight:600">${SUPPORT.email}</a> or ${SUPPORT.contact} (${SUPPORT.hours}).<br>
       ManaBrand · Ichapuram, Srikakulam, Andhra Pradesh 532312<br>
       ${o.reason ? esc(o.reason) + "<br>" : ""}We will never ask for your PIN or password by email.
     </td></tr>
@@ -134,7 +134,7 @@ export const contactAckEmail = (o: { name: string; topic: string; message: strin
   reason: "You are receiving this because you contacted ManaBrand.",
   body: h("Thanks for writing to us") + p(`Hi ${esc(o.name.split(" ")[0])}, we have your message and will reply within <b>24 hours</b> (${SUPPORT.hours}).`) +
     `<div style="margin:6px 0 14px;padding:14px 16px;background:${BRAND.bg};border-radius:10px;font-size:14px"><b>${esc(o.topic)}</b><br>${esc(o.message).replace(/\n/g, "<br>")}</div>` +
-    p("For anything urgent, call or WhatsApp us on " + SUPPORT.phone + "."),
+    p("For anything urgent, " + SUPPORT.contact + "."),
 }));
 
 /** To the ManaBrand inbox. Send with reply_to = the customer so "Reply" just works. */
