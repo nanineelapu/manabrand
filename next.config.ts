@@ -26,6 +26,12 @@ const nextConfig: NextConfig = {
     return [
       // the service worker must always be re-checked, so a new deploy can update it
       { source: "/sw.js", headers: [{ key: "Cache-Control", value: "no-cache, no-store, must-revalidate" }, { key: "Service-Worker-Allowed", value: "/" }] },
+      // Public product lists look the same for every visitor but Next rebuilds them on every visit (they read the filters in the address).
+      // This header is read only by Vercel's network (never sent to browsers) and lets it keep a copy for 2 minutes, refreshing quietly in the background.
+      // (Setting it from src/proxy.ts did not take effect on Vercel, so it is set here, where Vercel applies it to the route.)
+      ...["/shop", "/new", "/sale", "/men", "/women", "/category/:slug", "/collections/:slug", "/sellers/:slug"].map((source) => ({
+        source, headers: [{ key: "Vercel-CDN-Cache-Control", value: "max-age=120, stale-while-revalidate=600" }],
+      })),
     ];
   },
   turbopack: {
