@@ -39,7 +39,7 @@ export function PopularCategories({ title, eyebrow, groups }: { title: string; e
   if (!groups.length) return null;
   return (
     <section id="categories" aria-labelledby="pop-h" data-round className="scroll-mt-4 bg-white text-black">
-      <div className="container-page py-12 md:py-16">
+      <div className="container-page pb-12 pt-6 md:py-16">
         <SectionHeader id="pop-h" eyebrow={eyebrow} title={title} href="/shop" hrefLabel="Browse everything" rule />
 
         <div className="mt-7 space-y-9 md:mt-9 md:space-y-12">

@@ -2,11 +2,10 @@
 
 import Link from "@/components/ui/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ArrowRight, BellRing, Clock, Crown, Footprints, Gift, Grid3x3, Sparkles, Truck, Wallet } from "lucide-react";
+import { ArrowRight, BellRing, Footprints, Grid3x3, Sparkles } from "lucide-react";
 import { BrandMarkSlide } from "@/components/store/brand-mark-slide";
 import { ProductImage } from "@/components/brand/product-image";
 import { GROUPS, groupOf } from "@/lib/fashion";
-import { clock, magicLabel, magicState, type DealBoxConfig } from "@/lib/magic-hours";
 import type { Category } from "@/types";
 import type { HeroSlide } from "@/lib/cms/types";
 import { cn } from "@/lib/utils";
@@ -75,11 +74,10 @@ function SlideCaption({ s, k, active }: { s: HeroSlide; k: number; active: boole
 }
 
 export function EcommerceHero({
-  slides, categories, dealBox, categoryImages,
+  slides, categories, categoryImages,
 }: {
   slides: HeroSlideData[];
   categories: Category[];
-  dealBox: DealBoxConfig;
   /** category slug → photo URL, set in Sanity (Home page → Category photos). A category not listed keeps its built-in photo. */
   categoryImages?: Record<string, string>;
 }) {
@@ -158,14 +156,14 @@ export function EcommerceHero({
       </div>
 
       {/* Shopping panel — pinned to the bottom of the hero, floats above the photo */}
-      <ShoppingPanel categories={categories} dealBox={dealBox} categoryImages={categoryImages} />
+      <ShoppingPanel categories={categories} categoryImages={categoryImages} />
     </section>
   );
 }
 
 type TabId = "all" | "men" | "women" | "footwear";
 
-function ShoppingPanel({ categories, dealBox, categoryImages }: { categories: Category[]; dealBox: DealBoxConfig; categoryImages?: Record<string, string> }) {
+function ShoppingPanel({ categories, categoryImages }: { categories: Category[]; categoryImages?: Record<string, string> }) {
   const [tab, setTab] = useState<TabId>("all");
 
   // In-place filtering: tapping MEN swaps the icon rail to men's categories, same for WOMEN.
@@ -238,18 +236,6 @@ function ShoppingPanel({ categories, dealBox, categoryImages }: { categories: Ca
           <div className="py-6 text-center text-[13px] text-black/55">No categories here yet. <Link href={viewAllHref} className="font-semibold text-primary underline">Browse all products</Link></div>
         )}
       </div>
-
-      {/* Deal Box countdown / welcome strip */}
-      <DealBoxStrip dealBox={dealBox} />
-
-      {/* Honest offer strip — single line, no wrap */}
-      <div className="border-t border-black/[0.06] bg-gradient-to-r from-primary/5 via-white to-primary/5">
-        <div className="container-page flex items-center justify-center gap-4 whitespace-nowrap py-2 text-center text-[11px] font-semibold text-black/70 sm:gap-6 sm:text-[12.5px]">
-          <span className="inline-flex items-center gap-1.5"><Truck className="size-3.5 text-primary" /> Free delivery for members</span>
-          <span aria-hidden className="text-black/20">·</span>
-          <span className="inline-flex items-center gap-1.5"><Wallet className="size-3.5 text-primary" /> Cash on Delivery</span>
-        </div>
-      </div>
     </div>
   );
 }
@@ -303,66 +289,6 @@ function Tab({ id, label, active, onClick, soon }: { id: string; label: string; 
       )}
       {active && <span aria-hidden className="absolute inset-x-0 bottom-0 h-[3px] rounded-t-full bg-primary" />}
     </button>
-  );
-}
-
-function DealBoxStrip({ dealBox }: { dealBox: DealBoxConfig }) {
-  const [st, setSt] = useState<{ live: boolean; msLeft: number } | null>(null);
-
-  useEffect(() => {
-    if (dealBox.allDay) return;
-    const tick = () => setSt(magicState(dealBox));
-    tick();
-    const t = setInterval(tick, 1000);
-    return () => clearInterval(t);
-  }, [dealBox]);
-
-  if (!dealBox.enabled) return null;
-
-  const allDay = dealBox.allDay;
-  const live = allDay || (st?.live ?? false);
-  const msLeft = st?.msLeft ?? 0;
-  const label = magicLabel(dealBox);
-
-  const eyebrow = allDay
-    ? "Welcome gift"
-    : live
-      ? "Deal Box · live now"
-      : "Deal Box opens in";
-
-  const headline = allDay
-    ? "Open 24/7 · ₹500 welcome wallet"
-    : live
-      ? "Members-only deals · ends soon"
-      : `Daily magic hours · ${label}`;
-
-  const cta = allDay || !live ? "Join now" : "Shop deals";
-
-  const countdownText = !allDay && !live && st ? clock(msLeft) : !allDay && live && st ? clock(msLeft) : null;
-
-  return (
-    <Link
-      href="/#dealbox-heading"
-      aria-label={`${eyebrow}: ${headline}`}
-      className="flex items-center gap-2 border-t border-black/[0.06] bg-primary/[0.04] px-3 py-1.5 sm:px-4"
-    >
-      {allDay ? <Gift className="size-4 shrink-0 text-primary" strokeWidth={2.2} /> : live ? <Crown className="size-4 shrink-0 text-primary" strokeWidth={2.4} /> : <Clock className="size-4 shrink-0 text-primary" strokeWidth={2.2} />}
-
-      <span className="min-w-0 flex-1 truncate text-[12px] font-semibold text-black sm:text-[12.5px]">
-        {countdownText ? (
-          <>
-            <span className="font-bold text-primary tabular">{countdownText}</span>
-            <span className="ml-1 text-black/60">{live ? "left · members only" : `· opens daily ${magicLabel(dealBox)}`}</span>
-          </>
-        ) : (
-          headline
-        )}
-      </span>
-
-      <span className="inline-flex shrink-0 items-center gap-0.5 text-[11.5px] font-bold text-primary hover:underline">
-        {cta} <ArrowRight className="size-3" strokeWidth={2.4} />
-      </span>
-    </Link>
   );
 }
 

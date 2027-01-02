@@ -14,6 +14,7 @@ import { ProductRail } from "@/components/store/product-card";
 import { getHomeContent, getSiteContent } from "@/lib/cms";
 import { getCategories, getDealBox, getNewArrivals, getPromoConfig, getTrending, queryProducts } from "@/lib/data";
 import { PromoPopup } from "@/components/store/promo-popup";
+import { DealStrips } from "@/components/store/deal-strips";
 import { GROUPS, groupOf } from "@/lib/fashion";
 
 /** Home page metadata. Uses the hand-built SEO title that gives Google the "BRAND | Men's & Women's Fashion, Sarees..." look. */
@@ -45,8 +46,9 @@ export default async function HomePage() {
   return (
     <>
       <PromoPopup promo={promo} photos={popupPhotos} />
-      <EcommerceHero slides={c.slides} categories={cats} dealBox={deal} categoryImages={catImg} />
+      <EcommerceHero slides={c.slides} categories={cats} categoryImages={catImg} />
       <CuratedEditsGrid products={samples.items} tiles={c.editTiles} eyebrow={c.editsEyebrow} title={c.editsTitle} />
+      <DealStrips dealBox={deal} />
       <InstagramFollow href={site.instagram} />
       <PopularCategories title={c.categoriesCardTitle} eyebrow={c.categoriesTitle} groups={groups} />
       <section aria-labelledby="tr-h" data-round className="lazy-paint bg-white">
