@@ -6,7 +6,7 @@ export interface Mail { subject: string; html: string; text: string }
 
 // Bold, easy-to-read look: dark secondary text (never light grey), firm divider lines.
 const BRAND = { pink: "#e0247a", ink: "#0b0b0d", muted: "#3f3f48", line: "#cfcfd8", bg: "#f2f2f5" };
-const SUPPORT = { email: "care@manabrand.co.in", contact: "call +91 831 765 8309 (Owner) or WhatsApp +91 95733 81863 (Operator &amp; Management)", hours: "Mon–Sat, 9am–8pm" };
+const SUPPORT = { email: "care@manabrand.co.in", contact: "call +91 831 765 8309 (Owner) or WhatsApp +91 76618 91711 (Operator &amp; Management)", hours: "Mon–Sat, 9am–8pm" };
 
 /** Escape anything a customer typed before it goes into HTML. */
 export const esc = (s: unknown) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
