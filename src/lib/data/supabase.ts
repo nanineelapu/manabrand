@@ -9,6 +9,7 @@
 import { normalizeShipping } from "@/lib/delivery";
 import { normalizePromo, DEFAULT_PROMO } from "@/lib/promo";
 import { UNISEX_TAG, isUnisexTags, unisexMirror } from "@/lib/unisex";
+import { normalizeMaintenance } from "@/lib/maintenance";
 import { normalizeDealBox } from "@/lib/magic-hours";
 import { HIDDEN_CATEGORY_SLUGS } from "@/lib/fashion";
 import { mergePermissions } from "@/lib/permissions";
@@ -781,6 +782,13 @@ export async function getShippingConfig() {
     return normalizeShipping(row?.value);
   });
 }
+/** Is the shop switched to the "adding products, please wait" page? Nothing saved (or the migration not applied) = no. */
+export async function getMaintenanceConfig() {
+  return cachedQuery("maintenance", STORE_FRESH_LONG_MS, async () => {
+    const row = ok(await pub().from("settings").select("value").eq("key", "maintenance").maybeSingle()) as { value: unknown } | null;
+    return normalizeMaintenance(row?.value);
+  });
+}
 /** The home-page sale popup. Nothing saved yet (or the 0033 migration not applied) = no popup. */
 export async function getPromoConfig() {
   return cachedQuery("promo", STORE_FRESH_LONG_MS, async () => {
@@ -797,6 +805,7 @@ export async function getSettings() {
     commission: { default: 12, women: 12, ethnic: 10, footwear: 14, ...(m.commission ?? {}) },
     business: { name: "ManaBrand Pvt. Ltd.", supportEmail: "care@manabrand.co.in", supportPhone: "+91 831 765 8309", ...(m.business ?? {}) },
     promo: normalizePromo(m.promo, { ...DEFAULT_PROMO, enabled: false })!,
+    maintenance: normalizeMaintenance(m.maintenance),
   };
 }
 export async function getSellerPromotions() {

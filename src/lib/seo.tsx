@@ -57,7 +57,10 @@ export function organizationJsonLd() {
     description: "Local fashion for Ichapuram — men's, women's and ethnic wear from identity-verified local sellers.",
     areaServed: { "@type": "City", name: AREA.town, address: { "@type": "PostalAddress", addressLocality: AREA.town, addressRegion: AREA.state, postalCode: AREA.pincode, addressCountry: "IN" } },
     address: { "@type": "PostalAddress", addressLocality: AREA.town, addressRegion: AREA.state, postalCode: AREA.pincode, addressCountry: "IN" },
-    contactPoint: { "@type": "ContactPoint", contactType: "customer service", email: "care@manabrand.co.in", telephone: "+91 831 765 8309", areaServed: "IN", availableLanguage: ["en", "te", "hi"] },
+    contactPoint: [
+      { "@type": "ContactPoint", contactType: "customer service", email: "care@manabrand.co.in", telephone: "+91 95733 81863", areaServed: "IN", availableLanguage: ["en", "te", "hi"] },
+      { "@type": "ContactPoint", contactType: "customer service", telephone: "+91 831 765 8309", areaServed: "IN", availableLanguage: ["en", "te", "hi"] },
+    ],
     sameAs: [],
   } as const;
 }

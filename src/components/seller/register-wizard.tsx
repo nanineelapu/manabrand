@@ -10,7 +10,8 @@ import { Checkbox, Field, Input, Textarea } from "@/components/ui/form";
 import { registerSeller } from "@/lib/actions/manage";
 import { passwordError } from "@/lib/auth/validation";
 import { toast } from "@/lib/stores";
-import { SUPPORT_WHATSAPP, waLink } from "@/lib/whatsapp";
+import { MANAGER, OWNER } from "@/lib/contact";
+import { waLink } from "@/lib/whatsapp";
 import { cn } from "@/lib/utils";
 
 /** What kind of business the seller runs. Picked at signup so the admin can route approvals and open the right category.
@@ -113,9 +114,21 @@ export function RegisterWizard() {
           <div className="mt-2 grid grid-cols-2 gap-2.5 text-center text-xs">
             {[[Truck, "Free pickup", "from your door"], [Landmark, "T+2 payouts", "to your bank"]].map(([I, t, d]) => { const Icon = I as typeof Truck; return <div key={t as string} className="rounded-card bg-gold-100 p-3"><Icon className="mx-auto size-5 text-gold-500" /><p className="mt-1.5 font-semibold">{t as string}</p><p className="text-muted">{d as string}</p></div>; })}
           </div>
-          <div className="flex flex-col items-start justify-between gap-3 border-2 border-line bg-card p-4 sm:flex-row sm:items-center">
-            <div><p className="text-sm font-extrabold">For more details, contact the admin</p><p className="mt-0.5 text-[13px] font-medium text-muted">Fees, payouts and how selling works — ask on WhatsApp: <b className="text-fg">+91 83176 58309</b></p></div>
-            <Button href={waLink(SUPPORT_WHATSAPP, "Hi ManaBrand! I would like to sell on ManaBrand and have a few questions.")} target="_blank" rel="noopener noreferrer" size="md" className="shrink-0 rounded-full"><MessageCircle className="size-4" /> WhatsApp the admin</Button>
+          <div className="border-2 border-line bg-card p-4">
+            <p className="text-sm font-extrabold">For more details, contact the admin</p>
+            <p className="mt-0.5 text-[13px] font-medium text-muted">Fees, payouts and how selling works — ask on WhatsApp or call:</p>
+            <ul className="mt-3 grid gap-2.5 sm:grid-cols-2">
+              {[OWNER, MANAGER].map((c) => (
+                <li key={c.wa} className="border-2 border-line p-3">
+                  <p className="text-[11px] font-extrabold uppercase tracking-[0.14em] text-muted">{c.label}</p>
+                  <p className="mt-0.5 text-[15px] font-black tabular">{c.display}</p>
+                  <div className="mt-2 flex flex-wrap gap-2">
+                    <Button href={waLink(c.wa, "Hi ManaBrand! I would like to sell on ManaBrand and have a few questions.")} target="_blank" rel="noopener noreferrer" size="sm" className="rounded-full"><MessageCircle className="size-4" /> WhatsApp</Button>
+                    <Button href={`tel:${c.tel}`} size="sm" variant="outline" className="rounded-full">Call</Button>
+                  </div>
+                </li>
+              ))}
+            </ul>
           </div>
         </>}
 

@@ -4,8 +4,9 @@ import { useState } from "react";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
 
-const WHATSAPP_PHONE = "918317658309";
-const DISPLAY_PHONE = "+91 831 765 8309";
+import { MANAGER } from "@/lib/contact";
+const WHATSAPP_PHONE = MANAGER.wa;   // customer management answers the chat; the owner's number is listed in the footer and on the contact page
+const DISPLAY_PHONE = MANAGER.display;
 const DEFAULT_MESSAGE = "Hi ManaBrand! I am browsing your store and need some assistance.";
 
 export function WhatsAppButton() {

@@ -604,3 +604,8 @@ html::-webkit-scrollbar, body::-webkit-scrollbar, *::-webkit-scrollbar { display
 
 /* Small section labels ("SHOP BY CATEGORY", "MEMBERS ONLY · 24/7" …): black, extra bold, with a white outline around the letters so they stay readable on any background. */
 .eyebrow-outline { color: #0a0a0a; font-weight: 900; -webkit-text-stroke: 4px #fff; paint-order: stroke fill; }
+
+/* maintenance page: the thin loading bar slides back and forth */
+@keyframes maint-slide { 0% { transform: translateX(-110%); } 100% { transform: translateX(290%); } }
+.maint-bar { animation: maint-slide 1.6s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .maint-bar { animation: none; width: 60%; } }

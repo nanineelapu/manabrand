@@ -11,9 +11,10 @@ import { ShopperSync } from "@/components/store/shopper-sync";
 import { CartGuard } from "@/components/store/cart-guard";
 import { DeferredOverlays } from "@/components/store/deferred-overlays";
 import { Toaster } from "@/components/ui/toaster";
-import { getPublicCoupons, getCategories, getShippingConfig, getSubcategoryMap, getTrendingSearches, getStoreProductsLite } from "@/lib/data";
+import { getMaintenanceConfig, getPublicCoupons, getCategories, getShippingConfig, getSubcategoryMap, getTrendingSearches, getStoreProductsLite } from "@/lib/data";
 import { groupOf } from "@/lib/fashion";
 import { unisexMirror } from "@/lib/unisex";
+import { MaintenanceGate } from "@/components/store/maintenance-gate";
 
 /**
  * Public pages are cached and refreshed in the background at most once an hour. Every refresh is a billed "ISR write" on Vercel and these pages are heavy,
@@ -23,13 +24,14 @@ import { unisexMirror } from "@/lib/unisex";
 export const revalidate = 3600;
 
 export default async function StoreLayout({ children }: LayoutProps<"/">) {
-  const [categories, trending, coupons, subs, lite, shipping, [site, navContent]] = await Promise.all([
+  const [categories, trending, coupons, subs, lite, shipping, maintenance, [site, navContent]] = await Promise.all([
     getCategories(),
     getTrendingSearches(),
     getPublicCoupons(),
     getSubcategoryMap(),
     getStoreProductsLite(),
     getShippingConfig(),
+    getMaintenanceConfig(),
     Promise.all([getSiteContent(), getNavContent()]),
   ]);
   // the menu only lists Men / Women categories and sub-categories that have at least one live product
@@ -50,7 +52,7 @@ export default async function StoreLayout({ children }: LayoutProps<"/">) {
       maxDiscount,
     }));
 
-  return (
+  const shop = (
     <div data-surface="store" className="flex min-h-dvh flex-col overflow-x-clip bg-bg text-fg">
       <StoreDataProvider coupons={couponLite} shipping={shipping}>
         <RouteProgress />
@@ -68,4 +70,6 @@ export default async function StoreLayout({ children }: LayoutProps<"/">) {
       </StoreDataProvider>
     </div>
   );
+  // Maintenance mode (Admin → Settings → Maintenance): shoppers get the "adding products, please wait" page; an admin can still preview the shop
+  return maintenance.enabled ? <MaintenanceGate config={maintenance}>{shop}</MaintenanceGate> : shop;
 }

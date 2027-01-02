@@ -1,5 +1,8 @@
 /** WhatsApp click-to-chat links (wa.me). No API or account needed — they open WhatsApp with the message ready to send. */
-export const SUPPORT_WHATSAPP = "918317658309";
+import { MANAGER, OWNER } from "@/lib/contact";
+/** The number single "chat with us" buttons open: customer management (the owner is also listed on every contact spot). */
+export const SUPPORT_WHATSAPP = MANAGER.wa;
+export const OWNER_WHATSAPP = OWNER.wa;
 
 /** Strip a phone number to digits and add India's +91 when it is a 10-digit number. */
 const digits = (phone: string) => { const d = phone.replace(/\D/g, ""); return d.length === 10 ? `91${d}` : d; };

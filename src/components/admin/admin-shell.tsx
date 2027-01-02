@@ -4,10 +4,11 @@ import {
   Boxes, ImageIcon, LayoutDashboard, MessageSquareWarning, Package, RotateCcw, Settings, ShoppingCart,
   Store, Layers, Tag, TicketPercent, TrendingUp, Users, Wallet, PenSquare, Warehouse, Gift, ShieldCheck,
 } from "lucide-react";
+import Link from "@/components/ui/link";
 import { AppShell, type ShellConfig } from "@/components/shared/app-shell";
 import type { AppNotification } from "@/types";
 
-export function AdminShell({ notifications, badges, user, children }: { notifications: AppNotification[]; badges: { orders: number; sellers: number; returns: number; reviews: number }; user?: { name: string; role: string }; children: React.ReactNode }) {
+export function AdminShell({ notifications, badges, user, maintenanceOn = false, children }: { maintenanceOn?: boolean; notifications: AppNotification[]; badges: { orders: number; sellers: number; returns: number; reviews: number }; user?: { name: string; role: string }; children: React.ReactNode }) {
   const cfg: ShellConfig = {
     surface: "admin", base: "/admin",
     user: user ?? { name: "Admin", role: "Administrator" },
@@ -39,5 +40,14 @@ export function AdminShell({ notifications, badges, user, children }: { notifica
       { href: "/admin/customers", label: "Customers", icon: Users },
     ],
   };
-  return <AppShell cfg={cfg} notifications={notifications}>{children}</AppShell>;
+  return (
+    <AppShell cfg={cfg} notifications={notifications}>
+      {maintenanceOn && (
+        <Link href="/admin/settings" className="-mx-4 -mt-4 mb-4 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 bg-red-600 px-4 py-2.5 text-center text-[13px] font-extrabold text-white md:-mx-8 md:-mt-8 md:mb-6">
+          <span>Maintenance mode is ON — shoppers see the “adding products” page, not the shop.</span><span className="underline underline-offset-2">Turn it off in Settings</span>
+        </Link>
+      )}
+      {children}
+    </AppShell>
+  );
 }

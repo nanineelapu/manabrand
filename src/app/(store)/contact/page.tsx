@@ -1,11 +1,13 @@
 import { Clock, Mail, MapPin, Phone } from "lucide-react";
 import { ContactForm } from "@/components/store/contact-form";
 import { InfoPage } from "@/components/store/info-page";
+import { MANAGER, OWNER } from "@/lib/contact";
 
 export const metadata = { title: "Contact us" };
 
 const channels = [
-  { icon: Phone, t: "Call & WhatsApp", d: "+91 831 765 8309" },
+  { icon: Phone, t: "Owner · call & WhatsApp", d: OWNER.display },
+  { icon: Phone, t: "Customer management · call & WhatsApp", d: MANAGER.display },
   { icon: Mail, t: "Email", d: "care@manabrand.co.in" },
   { icon: Clock, t: "Hours", d: "Mon–Sat, 9am – 8pm IST" },
   { icon: MapPin, t: "Find us", d: "Ichapuram, Srikakulam district, Andhra Pradesh 532312" },

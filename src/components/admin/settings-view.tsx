@@ -8,6 +8,8 @@ import { DELIVERY_PROMISE, localArea } from "@/lib/delivery";
 import { Tabs } from "@/components/ui/tabs";
 import { saveSetting } from "@/lib/actions/manage";
 import { PromoCard } from "@/components/store/promo-popup";
+import { MaintenancePage } from "@/components/store/maintenance-page";
+import { normalizeMaintenance, type MaintenanceConfig } from "@/lib/maintenance";
 import { PROMO_PRESETS, normalizePromo, type PromoConfig, type PromoFrequency } from "@/lib/promo";
 import { fileExt, uploadPublicImage, validateImage } from "@/lib/supabase/client";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
@@ -53,6 +55,12 @@ export function SettingsView({ initial }: { initial: SettingsData }) {
     const clean = normalizePromo(promo)!;
     act(() => saveSetting("promo", clean as unknown as Record<string, unknown>), { success: clean.enabled ? "Sale popup saved — it is live on the home page" : "Sale popup saved (switched off)", refresh: false, onOk: () => setPromo(clean) });
   };
+  const [maint, setMaint] = useState<MaintenanceConfig>(initial.maintenance);
+  const saveMaint = (e: React.FormEvent) => {
+    e.preventDefault();
+    const clean = normalizeMaintenance(maint);
+    act(() => saveSetting("maintenance", clean as unknown as Record<string, unknown>), { success: clean.enabled ? "Maintenance mode is ON — shoppers now see the “adding products” page" : "Maintenance mode is OFF — the shop is open", refresh: true, onOk: () => setMaint(clean) });
+  };
   const [commission, setCommission] = useState({
     default: String(initial.commission.default),
     women: String(initial.commission.women ?? 12),
@@ -71,7 +79,7 @@ export function SettingsView({ initial }: { initial: SettingsData }) {
 
   return (
     <>
-      <Tabs value={tab} onChange={setTab} className="mb-5" items={[{ value: "general", label: "General" }, { value: "payments", label: "Payments" }, { value: "shipping", label: "Shipping" }, { value: "popup", label: "Sale popup" }, { value: "commission", label: "Commission" }]} />
+      <Tabs value={tab} onChange={setTab} className="mb-5" items={[{ value: "general", label: "General" }, { value: "payments", label: "Payments" }, { value: "shipping", label: "Shipping" }, { value: "popup", label: "Sale popup" }, { value: "maintenance", label: "Maintenance" }, { value: "commission", label: "Commission" }]} />
 
       {tab === "general" && (
         <Panel title="Business profile"><form onSubmit={saveGeneral} noValidate className="max-w-2xl space-y-4">
@@ -103,6 +111,31 @@ export function SettingsView({ initial }: { initial: SettingsData }) {
             <Button type="submit">Save delivery charges</Button>
           </form>
         </Panel>
+      )}
+
+      {tab === "maintenance" && (
+        <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_420px]">
+          <Panel title="Maintenance mode">
+            <form className="max-w-2xl space-y-5" onSubmit={saveMaint} noValidate>
+              <p className="text-sm text-muted">Use this when the client wants the shop paused for a while — adding products, changing prices, setting up a campaign. Instead of the shop, every shopper sees a friendly <b className="text-fg">“we’re adding new products, please wait”</b> page with your WhatsApp and phone number. <b className="text-fg">This admin panel and the seller panel keep working</b>, and you can still look at the real shop with “Preview the shop”.</p>
+              <Row title="Show the “adding products” page to shoppers" desc={maint.enabled ? "ON — the shop is closed to shoppers as soon as you press Save." : "OFF — the shop is open."}><Switch label="Maintenance mode" checked={maint.enabled} onChange={(v) => setMaint({ ...maint, enabled: v })} /></Row>
+              <Field label="Heading" htmlFor="mt-title"><Input id="mt-title" maxLength={80} value={maint.title} onChange={(e) => setMaint({ ...maint, title: e.target.value })} /></Field>
+              <Field label="Message" htmlFor="mt-msg"><Textarea id="mt-msg" rows={3} maxLength={260} value={maint.message} onChange={(e) => setMaint({ ...maint, message: e.target.value })} /></Field>
+              <Field label="When will it be back? (optional)" htmlFor="mt-back" hint="For example: Back around 6 PM today. Leave empty to show nothing."><Input id="mt-back" maxLength={60} value={maint.backAt} onChange={(e) => setMaint({ ...maint, backAt: e.target.value })} /></Field>
+              <div className="flex flex-wrap items-center gap-3">
+                <Button type="submit">{maint.enabled ? "Save and close the shop" : "Save (shop stays open)"}</Button>
+                {/* a plain link on purpose: /api/preview is a route that sets a cookie and redirects, not a page */}
+                {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
+                <a href="/api/preview" target="_blank" rel="noopener" className="inline-flex h-10 items-center border-2 border-line-strong px-4 text-sm font-bold hover:bg-bg-subtle">Preview the shop (admin only)</a>
+              </div>
+              <p className="text-xs text-muted">It can take up to 2 minutes for the change to reach every shopper, because product lists are kept briefly. Orders already paid are not affected. Payments that a shopper started just before you switched it on will still complete.</p>
+            </form>
+          </Panel>
+          <div className="lg:sticky lg:top-20">
+            <p className="mb-2 text-sm font-medium">What shoppers will see</p>
+            <div className="max-h-[680px] overflow-hidden"><MaintenancePage config={normalizeMaintenance({ ...maint, enabled: true })} preview /></div>
+          </div>
+        </div>
       )}
 
       {tab === "popup" && (
