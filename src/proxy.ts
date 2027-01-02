@@ -7,6 +7,8 @@ import { isSupabaseConfigured, supabaseAnonKey, supabaseUrl } from "@/lib/supaba
  * Public product lists. They are the same for every visitor, but they read the filters in the address, so Next builds them again on every single visit.
  * Telling Vercel's network it may keep a copy for 2 minutes (and refresh it quietly in the background) means a popular list is built about once
  * per 2 minutes instead of once per visitor. Product pages are not listed here — they are already saved and reused. Only for visitors who are not logged in.
+ * The header is `Vercel-CDN-Cache-Control`: it is read only by Vercel's network, beats the "private, no-store" that Next puts on every page built per visit,
+ * and is never sent to the browser. (A plain `Cache-Control: s-maxage` did NOT work on Vercel — the page's own header overrode it.)
  */
 const SHARED_LISTS = /^\/(shop|new|sale|men|women)\/?$|^\/(category|collections|sellers)\/[^/]+\/?$/;
 
@@ -41,7 +43,7 @@ export async function proxy(request: NextRequest) {
   // an anonymous visitor on a public page has nothing to check or refresh: skip Supabase completely (this is most traffic)
   if (!guarded && !hasLogin) {
     const res = NextResponse.next();
-    if (SHARED_LISTS.test(path)) res.headers.set("Cache-Control", "public, s-maxage=120, stale-while-revalidate=600");
+    if (SHARED_LISTS.test(path)) res.headers.set("Vercel-CDN-Cache-Control", "max-age=120, stale-while-revalidate=600");
     return res;
   }
 
